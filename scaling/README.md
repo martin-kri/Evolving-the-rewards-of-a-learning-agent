@@ -334,3 +334,59 @@ not N90.
 - The step penalty seems to act in two directions: it speeds learning by giving more feedback
   (Sowerby, Zhou and Littman 2022), and it makes the goal less attractive on big mazes (the rule).
   A one-gene sweep on the winners (E1) can show the trade-off directly.
+
+# E5: the discount factor (`discount.py`)
+
+The rule predicts, from the rewards alone, whether the goal or a trap is the best ending. The
+discount factor gamma changes that answer without touching the rewards or the maze: a higher
+gamma makes the distant goal worth more, but also lets step penalties add up over more steps.
+Over the 915 evolved schemes on 4x, the rule predicts a U shape: a trap is the best ending for
+197 schemes at gamma 0.90, 80 at 0.95 (ours) and 151 at 0.99.
+
+Most evolved schemes that the rule flips are too slow to learn 4x anyway, so the test uses the 30
+winners (which do learn) with a small progress reward (0.1) and stronger step penalties, where the
+rule's answer depends on gamma and size. The rule's predictions are computed and saved first,
+then agents are trained at each gamma.
+
+```
+python scaling/discount.py --dry-run          # count the runs, estimate the time
+python scaling/discount.py --predict-only     # only the rule's predictions (seconds)
+python scaling/discount.py                    # 30 winners x 5 steps x 2x, 3x x 3 gammas x 10 seeds = 9,000 runs
+python scaling/discount.py --resume           # continue after a stop
+python scaling/discount.py --analyze          # the tables (also while it runs)
+```
+
+Defaults: steps -0.5, -0.6, -0.7, -0.8, -1.0 (with progress 0.1, -0.3 and -0.4 almost never make
+a trap the best ending; the predictions change with gamma mostly between -0.5 and -1.0); gammas
+0.90, 0.95, 0.99; sizes 2x and 3x (on 4x these variants do not learn at all, so a prediction could
+not be checked); 500 x size episodes, seeds 6000-6009. Output in `results/discount/`
+(`predictions.csv`, `discount.csv`, `run_info.json` with the Python version).
+
+`--analyze` prints: (1) per gamma, how many variants learn where the rule says goal vs trap, with
+Fisher's exact test; (2) the variants whose prediction changes between two gammas, and whether
+their learning changes with it (sign test); (3) the share that learns by step, size and gamma,
+next to the share the rule says can.
+
+`--analyze` also prints a control for learning speed: a higher gamma slows learning on its own,
+so variants whose prediction flips are compared with variants whose prediction stays "goal".
+
+## Results (30 Nov 2026, `results/2026-11-30_e5_discount/`, 9,000 runs, Python 3.13)
+
+| gamma | Rule says goal: learn | Rule says trap: learn |
+| --- | --- | --- |
+| 0.90 | 175 of 199 (88%) | 0 of 101 |
+| 0.95 | 113 of 170 (66%) | 0 of 130 |
+| 0.99 | 88 of 168 (52%) | 0 of 132 |
+
+- The rule as a necessary condition holds without exception: 0 of 363 variant-size-gamma cells
+  learned where it says a trap (or the time limit) is the best ending (Fisher p = 1e-123 against
+  the goal cells). All winners have delay 0, where E2 also found the rule reliable.
+- A higher gamma slows learning on its own: among variants with the goal best, fewer learn at
+  higher gamma, and no variant starts learning at a higher gamma.
+- The rule's effect comes on top of that. Of the variants that learn at 0.90 and whose prediction
+  flips to "trap", all stop learning: 15 of 15 at 0.95 and 30 of 30 at 0.99, against 47 of 160
+  (29%) and 57 of 145 (39%) of the variants whose prediction stays "goal" (Fisher p = 5e-8 and 4e-11).
+- The 24 variants whose prediction flips the other way (to "goal" at a higher gamma) still do not
+  learn, because learning is slower there: the rule is necessary, not sufficient.
+- The share that learns falls with the step penalty and with gamma, and never exceeds the share
+  the rule allows (table 3 of `analysis.txt`).

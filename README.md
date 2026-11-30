@@ -226,6 +226,7 @@ learned on all 5 evaluation seeds, and the QD-score (sum over filled cells of 10
 | `results/2026-11-15_laptop/` | 10 MAP-Elites + 10 DE runs (budget 5000), re-evaluation on 30 fresh seeds, analysis |
 | `results/2026-11-26_scaling/` | The same runs + 10 random-search runs, re-evaluation and analysis, transfer test (1x to 4x), trap-vs-goal rule, scaling analysis, archive test, no-progress control |
 | `results/2026-11-29_e2_retest/` | E2: the transfer-test failures at 3x and 4x retrained with twice the episodes (`scaling/retest.py`) |
+| `results/2026-11-30_e5_discount/` | E5: the winners with progress 0.1 and stronger step penalties at gamma 0.90, 0.95 and 0.99 (`scaling/discount.py`) |
 
 To redo the analysis of a snapshot: `python analyze.py --dir results/2026-11-15_laptop`.
 To save a new experiment, move `results/evolution`, `results/reevaluation.csv` and
@@ -323,6 +324,10 @@ much more with drift than the evolved winners (100 -> 205 vs 100 -> 100-120 epis
   `scaling/README.md`, results in `results/2026-11-29_e2_retest/`): 68% of the "too slow"
   failures learn with twice the episodes, only 16% of the "trap is better" ones; the rule holds as
   a necessary condition for feedback delays under 20 steps.
+- [x] E5. The discount factor (`scaling/discount.py`, see `scaling/README.md`, results in
+  `results/2026-11-30_e5_discount/`): no variant learned where the rule says a trap is best (0 of
+  363 cells); when gamma flips the prediction to "trap", every variant that had learned stops
+  (45 of 45), against 29 to 39% of the variants whose prediction stays "goal".
 - [x] 6. Drift as a test condition (see `scaling/README.md`): a drift style in `gridmaze.py`
   ("uniform", ours and the default; "sideways", the lecture's 80% / 10% / 10%), separate training
   and test drift in `qlearning.train()` (`train_slip`), `--drift` and `--train-slip` in

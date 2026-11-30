@@ -1,0 +1,36 @@
+900 (variant, size, gamma) cells with all 10 seeds (0 still incomplete).
+'learns' = at least 80% of the seeds reach 90% success; the rule's prediction is 'goal' or 'trap' (a trap or the time limit is the best ending).
+
+1. Does learning follow the rule? (per gamma, all sizes)
+  gamma     rule says goal: learn     rule says trap: learn   Fisher p
+    0.9         175 of 199  ( 88%)           0 of 101  (  0%)    3.9e-57
+   0.95         113 of 170  ( 66%)           0 of 130  (  0%)    9.8e-40
+   0.99          88 of 168  ( 52%)           0 of 132  (  0%)    7.9e-29
+    all         376 of 537  ( 70%)           0 of 363  (  0%)   9.8e-124
+learned although the rule says trap: 0
+
+2. Variants whose prediction changes between two gammas: does their learning change with it?
+  gamma 0.9 vs 0.95:  29 variants change prediction; learning changes with it in 15, against it in 0, no change in 14 (sign test p = 6.1e-05)
+  gamma 0.9 vs 0.99:  47 variants change prediction; learning changes with it in 30, against it in 0, no change in 17 (sign test p = 1.9e-09)
+  gamma 0.95 vs 0.99:  34 variants change prediction; learning changes with it in 0, against it in 0, no change in 34
+
+   Control for learning speed (a higher gamma also slows learning): among the variants that learn at
+   the lower gamma, how many stop at the higher one, when the prediction flips goal -> trap vs when the
+   goal stays the best ending at both (control)?
+  gamma 0.9 -> 0.95: stop learning: goal -> trap 15/15 (100%), control 47/160 (29%), Fisher p = 5.1e-08; control variants that start learning at 0.95: 0; trap -> goal: 0 of 0 learn at 0.95
+  gamma 0.9 -> 0.99: stop learning: goal -> trap 30/30 (100%), control 57/145 (39%), Fisher p = 3.7e-11; control variants that start learning at 0.99: 0; trap -> goal: 0 of 8 learn at 0.99
+  gamma 0.95 -> 0.99: stop learning: goal -> trap 0/0, control 25/113 (22%); control variants that start learning at 0.99: 0; trap -> goal: 0 of 16 learn at 0.99
+
+3. Share of winners that learn, by step penalty, size and gamma (in brackets: share for which the rule says the goal is best)
+  2x         gamma 0.9        gamma 0.95        gamma 0.99
+  step -0.5        80% ( 97%)        67% ( 97%)        60% (100%)
+  step -0.6        67% ( 83%)        57% ( 83%)        53% (100%)
+  step -0.7        60% ( 67%)        53% ( 60%)        40% ( 73%)
+  step -0.8        57% ( 60%)        40% ( 53%)        30% ( 60%)
+  step -1.0        53% ( 53%)        30% ( 40%)        23% ( 30%)
+  3x         gamma 0.9        gamma 0.95        gamma 0.99
+  step -0.5        70% ( 80%)        53% ( 63%)        30% ( 77%)
+  step -0.6        60% ( 63%)        43% ( 57%)        30% ( 53%)
+  step -0.7        57% ( 60%)        27% ( 53%)        23% ( 30%)
+  step -0.8        50% ( 53%)         7% ( 30%)         3% ( 30%)
+  step -1.0        30% ( 47%)         0% ( 30%)         0% (  7%)
