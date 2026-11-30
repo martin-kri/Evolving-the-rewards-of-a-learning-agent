@@ -222,3 +222,5 @@ __marimo__/
 # Generated experiment output: ignored, except dated snapshots of complete experiments
 results/*
 !results/2026-11-15_laptop/
+!results/2026-11-26_scaling/
+!results/2026-11-29_e2_retest/

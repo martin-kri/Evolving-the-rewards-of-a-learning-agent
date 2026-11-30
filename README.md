@@ -224,6 +224,8 @@ learned on all 5 evaluation seeds, and the QD-score (sum over filled cells of 10
 | Folder | Contents |
 | --- | --- |
 | `results/2026-11-15_laptop/` | 10 MAP-Elites + 10 DE runs (budget 5000), re-evaluation on 30 fresh seeds, analysis |
+| `results/2026-11-26_scaling/` | The same runs + 10 random-search runs, re-evaluation and analysis, transfer test (1x to 4x), trap-vs-goal rule, scaling analysis, archive test, no-progress control |
+| `results/2026-11-29_e2_retest/` | E2: the transfer-test failures at 3x and 4x retrained with twice the episodes (`scaling/retest.py`) |
 
 To redo the analysis of a snapshot: `python analyze.py --dir results/2026-11-15_laptop`.
 To save a new experiment, move `results/evolution`, `results/reevaluation.csv` and
@@ -317,6 +319,10 @@ much more with drift than the evolved winners (100 -> 205 vs 100 -> 100-120 epis
 - [ ] 5. Figures: a transfer map (the MAP-Elites map coloured by each scheme's size limit, with the
   predicted failures marked) and a size curve (episodes to learn vs maze size, evolved winners vs
   hand-made baselines).
+- [x] E2. Double-budget retest of the transfer-test failures (`scaling/retest.py`, see
+  `scaling/README.md`, results in `results/2026-11-29_e2_retest/`): 68% of the "too slow"
+  failures learn with twice the episodes, only 16% of the "trap is better" ones; the rule holds as
+  a necessary condition for feedback delays under 20 steps.
 - [x] 6. Drift as a test condition (see `scaling/README.md`): a drift style in `gridmaze.py`
   ("uniform", ours and the default; "sideways", the lecture's 80% / 10% / 10%), separate training
   and test drift in `qlearning.train()` (`train_slip`), `--drift` and `--train-slip` in

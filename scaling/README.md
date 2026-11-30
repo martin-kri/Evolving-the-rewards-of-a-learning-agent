@@ -287,3 +287,50 @@ Already visible with 3 seeds: at uniform 0.3 nobody learns the small maze (best 
 but some schemes learn the 2x copy; the two winners react differently to drift (ME better than
 DE); the trap-punishing B1 and Russell & Norvig keep up best. With `--train-slip 0.3` (tested at
 0.1) everything that learned before still learns, more slowly (DE winner 140 -> 220 at 1x).
+
+# E2: double-budget retest of the failures (`retest.py`)
+
+Our scaling claim is that most failures on the bigger mazes are "too slow" (the goal is the best
+ending, but the agent did not reach 90% within 500 x size episodes), not "trap is better" (the
+rule says a trap is the best ending). If so, the "too slow" failures should often learn with more
+episodes, and the "trap is better" ones should not, however long we train.
+
+`retest.py` retrains every evolved scheme that failed a size at 3x or 4x in the transfer test
+(`results/2026-11-26_scaling`) with 1000 x size episodes, same 10 seeds, and compares the outcome
+with the rule's category.
+
+```
+python scaling/retest.py --dry-run                 # count the runs and estimate the time
+python scaling/retest.py                           # all 893 failed pairs (8,930 runs, about 2 h on 4 cores)
+python scaling/retest.py --runs 5 6 7 8 9          # or one half per computer
+python scaling/retest.py --resume                  # continue after a stop
+python scaling/retest.py --analyze                 # the tables (also while it runs)
+python scaling/retest.py --analyze --csv results/2026-11-29_e2_retest/retest.csv   # the saved run
+```
+
+With twice the episodes the exploration also lasts twice as long, so compare "learned or not",
+not N90.
+
+## Results (29 Nov 2026, all runs, `results/2026-11-29_e2_retest/`)
+
+| Failure kind | Feedback delay | Pairs | Learn with twice the episodes |
+| --- | --- | --- | --- |
+| "Too slow" (goal is the best ending) | under 20 steps | 356 | 258 (72%) |
+| "Too slow" (goal is the best ending) | 20 to 30 steps | 428 | 278 (65%) |
+| "Trap is better" (the rule) | under 20 steps | 68 | 1 (1%) |
+| "Trap is better" (the rule) | 20 to 30 steps | 41 | 16 (39%) |
+
+- Overall 68% of the "too slow" failures learn (536 of 784) against 16% of the "trap is better"
+  ones (17 of 109); Fisher's exact test p = 2.5e-26. The share of seeds that learn rose from 21%
+  to 74% for "too slow", from 10% to 22% for "trap is better".
+- The rule is a necessary condition for feedback delays under about 20 steps. With delays of 28
+  to 30 steps, a reward arrives about 30 steps after the move that earned it, and a tabular
+  learner that only sees its current cell cannot credit it correctly, so it does not maximise the
+  return the rule computes. 16 of the 17 exceptions are such schemes, and they were already
+  borderline (2 to 7 of 10 seeds had learned before).
+- A third kind of failure: in 119 "too slow" pairs (all elites) not one seed learns. They have
+  much milder trap penalties (median -0.38 vs -3.92) and weaker step penalties (-0.10 vs -0.42)
+  than the pairs that recover: the goal is right, but the agent gets too little feedback to find it.
+- The step penalty seems to act in two directions: it speeds learning by giving more feedback
+  (Sowerby, Zhou and Littman 2022), and it makes the goal less attractive on big mazes (the rule).
+  A one-gene sweep on the winners (E1) can show the trade-off directly.
