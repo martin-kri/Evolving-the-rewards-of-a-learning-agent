@@ -1,0 +1,13 @@
+#!/bin/bash
+#PBS -N rewards_reeval
+#PBS -q shortCPUQ
+#PBS -l select=1:ncpus=32:mem=16gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -o logs/
+cd "$PBS_O_WORKDIR"
+module load Python/3.11.5-GCCcore-13.2.0
+source ~/venv-rewards/bin/activate
+python reevaluate.py --runs results/hpc/evolution --seeds 30 \
+    --out results/hpc/reevaluation.csv --workers "$NCPUS" > logs/reeval.log 2>&1
+python analyze.py --dir results/hpc >> logs/reeval.log 2>&1

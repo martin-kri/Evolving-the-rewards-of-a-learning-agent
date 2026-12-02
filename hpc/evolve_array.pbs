@@ -1,0 +1,21 @@
+#!/bin/bash
+#PBS -N rewards_evo
+#PBS -q shortCPUQ
+#PBS -l select=1:ncpus=8:mem=8gb
+#PBS -l walltime=06:00:00
+#PBS -J 0-9
+#PBS -j oe
+#PBS -o logs/
+cd "$PBS_O_WORKDIR"
+module load Python/3.11.5-GCCcore-13.2.0
+source ~/venv-rewards/bin/activate
+ALGO=${ALGO:?set ALGO with: qsub -v ALGO=mapelites ...}
+BUDGET=${BUDGET:-5000}
+RUN=$PBS_ARRAY_INDEX
+if [ -n "$VARIANT" ]; then
+    python variants/run_variant.py --variant "$VARIANT" --algo "$ALGO" --run "$RUN" \
+        --budget "$BUDGET" --workers "$NCPUS"
+else
+    python run_evolution.py --algo "$ALGO" --run "$RUN" \
+        --budget "$BUDGET" --workers "$NCPUS" --out results/hpc/evolution
+fi

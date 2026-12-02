@@ -1,0 +1,12 @@
+#!/bin/bash
+#PBS -N rewards_smoke
+#PBS -q shortCPUQ
+#PBS -l select=1:ncpus=4:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o logs/
+cd "$PBS_O_WORKDIR"
+module load Python/3.11.5-GCCcore-13.2.0
+source ~/venv-rewards/bin/activate
+python run_evolution.py --algo mapelites --run 0 --budget 200 --quick \
+    --workers "$NCPUS" --out results/hpc_smoke
