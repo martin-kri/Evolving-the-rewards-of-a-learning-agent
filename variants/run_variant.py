@@ -14,6 +14,7 @@ import argparse
 import json
 import multiprocessing as mp
 import os
+import platform
 import time
 from functools import partial
 
@@ -24,8 +25,8 @@ from gridmaze import get_maze
 TRAIN_MAZE = "dyna_9x6_3traps"
 
 
-def _eval_one(x, maze_name, settings):
-    return evolve.evaluate(x, get_maze(maze_name), **settings)
+def _eval_one(x, maze_name, settings, bounds):
+    return evolve.evaluate(x, get_maze(maze_name), bounds=bounds, **settings)
 
 
 def main():
@@ -40,8 +41,7 @@ def main():
     p.add_argument("--quick", action="store_true", help="fewer training episodes, for testing the code only")
     a = p.parse_args()
 
-    variant_defs.apply(a.variant)                         # this (parent) process
-    bounds = {g: list(v) for g, v in evolve.BOUNDS.items()}
+    bounds = variant_defs.bounds_of(a.variant)           # passed to every evaluation, never set globally
     settings = dict(episodes=150) if a.quick else {}
     out = a.out or os.path.join(variant_defs.results_dir(a.variant), "evolution")
     os.makedirs(out, exist_ok=True)
@@ -53,11 +53,10 @@ def main():
 
     log(f"start: variant {a.variant}, {a.algo}, run {a.run}, budget {a.budget} evaluations, maze {a.maze}, "
         f"{a.workers} workers{' (QUICK test mode)' if a.quick else ''}")
-    log(f"gene ranges: {bounds}")
+    log(f"gene ranges: {evolve.bounds_to_json(bounds)}")
 
-    # initializer: every worker process switches to the variant before it evaluates anything
-    with mp.Pool(a.workers, initializer=variant_defs.apply, initargs=(a.variant,)) as pool:
-        evaluate_batch = partial(pool.map, partial(_eval_one, maze_name=a.maze, settings=settings))
+    with mp.Pool(a.workers) as pool:
+        evaluate_batch = partial(pool.map, partial(_eval_one, maze_name=a.maze, settings=settings, bounds=bounds))
         if a.algo == "mapelites":
             archive, history = evolve.map_elites(evaluate_batch, a.budget, seed=a.run, log=log)
             result = dict(archive=[dict(cell=list(c), **ev) for c, ev in archive.items()])
@@ -70,8 +69,8 @@ def main():
             result = dict(population=pop)
 
     result.update(algo=a.algo, run=a.run, budget=a.budget, maze=a.maze, settings=settings,
-                  variant=a.variant, bounds=bounds,
-                  best=best, best_scheme=vars(evolve.decode(best["genome"])),
+                  variant=a.variant, bounds=evolve.bounds_to_json(bounds), python=platform.python_version(),
+                  best=best, best_scheme=vars(evolve.decode(best["genome"], bounds=bounds)),
                   history=history, seconds=round(time.time() - t0))
     with open(path, "w") as f:
         json.dump(result, f, indent=1)

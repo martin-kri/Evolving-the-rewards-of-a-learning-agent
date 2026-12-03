@@ -1,8 +1,9 @@
 """Re-evaluate the winners of one variant on fresh seeds (same procedure as reevaluate.py).
 
 The genomes in the run files are stored in normalised units (0..1), so they only mean
-something together with the gene ranges they were evolved with. This script reads the
-ranges from the run files, switches evolve.py to them and then calls reevaluate.py.
+something together with the gene ranges they were evolved with. reevaluate.py decodes every
+winner with the ranges stored in its run file; this wrapper only finds the folder of a
+variant, checks that all its runs share one range, and writes the CSV next to the runs.
 
 Run from the repository folder:
     python variants/reevaluate_variant.py --variant wide_x2
@@ -31,14 +32,13 @@ def main():
     runs = variant_defs.load_runs(folder)
     if not runs:
         raise SystemExit(f"no run files found in {os.path.join(folder, 'evolution')}")
-    bounds = variant_defs.bounds_of_runs(runs)
-    variant_defs.apply_bounds(bounds)
+    bounds = variant_defs.bounds_of_runs(runs)          # stops if the folder mixes ranges
     print(f"{len(runs)} runs from {folder}")
     print(f"gene ranges: {bounds}")
 
     sys.argv = ["reevaluate.py", "--runs", os.path.join(folder, "evolution"),
                 "--out", os.path.join(folder, "reevaluation.csv"), *extra]
-    reevaluate.main()                      # decodes the winners in this process, with the ranges set above
+    reevaluate.main()                      # decodes every winner with the ranges of its run file
 
 
 if __name__ == "__main__":

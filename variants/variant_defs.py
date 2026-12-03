@@ -1,15 +1,16 @@
 """Search-space variants: the same experiment with different gene ranges.
 
-A variant only changes evolve.BOUNDS (the real-value range of each gene). The genome,
-the fitness, the algorithms, the budget and the MAP-Elites axes stay the same, so a
+A variant only changes the gene ranges (the real value of each normalised gene). The
+genome, the fitness, the algorithms, the budget and the MAP-Elites axes stay the same, so a
 variant can be compared with the default experiment.
 
-The files of the main experiment are NOT modified. A variant is applied at run time
-by overwriting evolve.BOUNDS in the current process (see apply()).
+The ranges of a variant (bounds_of()) are passed to evolve.evaluate() / evolve.decode() as
+the `bounds` argument and stored in every run file; the scripts that read run files decode
+with the stored ranges (evolve.decode_run()). Nothing is changed globally, so the worker
+processes need no special set-up on Windows or Linux.
 
 To try another range, add one line to VARIANTS and use its name with --variant.
 """
-import copy
 import glob
 import json
 import os
@@ -21,7 +22,7 @@ if ROOT not in sys.path:
 
 import evolve  # noqa: E402
 
-DEFAULT_BOUNDS = copy.deepcopy(evolve.BOUNDS)
+DEFAULT_BOUNDS = dict(evolve.DEFAULT_BOUNDS)        # a plain copy (the values are tuples)
 REWARD_GENES = ("trap", "wall", "step", "progress")   # "delay" is never widened, see below
 
 
@@ -53,22 +54,9 @@ VARIANTS = {
 def bounds_of(name):
     if name not in VARIANTS:
         raise SystemExit(f"unknown variant '{name}'. Choose one of: {', '.join(VARIANTS)}")
-    b = copy.deepcopy(DEFAULT_BOUNDS)
+    b = dict(DEFAULT_BOUNDS)
     b.update(VARIANTS[name])
     return b
-
-
-def apply_bounds(bounds):
-    """Overwrite evolve.BOUNDS in THIS process. evolve.decode() reads it at call time."""
-    evolve.BOUNDS.clear()
-    evolve.BOUNDS.update({g: tuple(v) for g, v in bounds.items()})
-
-
-def apply(name):
-    """Switch this process to a named variant. Also used as the start-up function of the
-    worker processes: on Windows every worker re-imports evolve.py with the default range,
-    so the parent's change would otherwise be lost."""
-    apply_bounds(bounds_of(name))
 
 
 def results_dir(name):
@@ -92,12 +80,12 @@ def bounds_of_runs(runs):
     Stops if the folder mixes runs with different ranges."""
     found = {}
     for r in runs:
-        b = {g: tuple(v) for g, v in r.get("bounds", DEFAULT_BOUNDS).items()}
+        b = {g: tuple(v) for g, v in evolve.bounds_of_run(r).items()}
         found[json.dumps(b, sort_keys=True)] = b
     if len(found) > 1:
         raise SystemExit("the run files in this folder were evolved with different gene ranges; "
                          "keep one variant per folder")
-    return next(iter(found.values())) if found else copy.deepcopy(DEFAULT_BOUNDS)
+    return next(iter(found.values())) if found else dict(DEFAULT_BOUNDS)
 
 
 if __name__ == "__main__":

@@ -36,6 +36,7 @@ matplotlib are needed for the statistics and the plots.
 ```
 pip install -r requirements.txt
 python run_baselines.py --quick
+python -m unittest -v            # tests of the reward timing, the drift, the gene ranges and the rule (~5 s)
 ```
 
 Full experiment, in this order:
@@ -75,8 +76,37 @@ Copy the results back from the laptop with `rsync -avzP <user>@hpc3-login1.unitn
 (and the same for `results/e2_retest_hpc` and `results/discount_hpc` into `results/`).
 
 Variants and other budgets: `qsub -v ALGO=de,VARIANT=wide_x2 hpc/evolve_array.pbs`,
-`qsub -v ALGO=de,BUDGET=2000 hpc/evolve_array.pbs`. Results go to `results/hpc/`; copy them back
-with `scp -r <user>@hpc3-login1.unitn.it:~/Evolving-the-rewards-of-a-learning-agent/results/hpc results/`.
+`qsub -v ALGO=de,BUDGET=2000 hpc/evolve_array.pbs`. Normal runs go to `results/hpc/evolution/`,
+variant runs to `results/variants/<variant>/evolution/`; copy them back with
+`scp -r <user>@hpc3-login1.unitn.it:~/Evolving-the-rewards-of-a-learning-agent/results/hpc results/`
+(and `.../results/variants results/` for variants). More run seeds: `qsub -J 10-29 -v ALGO=de hpc/evolve_array.pbs`
+(the `-J` on the command line replaces the script's `0-9`).
+
+Every run file stores its gene ranges (`bounds`) and the Python version (`python`). A genome is
+decoded with the ranges of its own run file (`evolve.decode_run`), so variant runs need no special
+handling in any script. Python 3.12+ sums floats differently from 3.11; this can flip rare ties
+between Q-values, so the same run seed gives a slightly different run on the two versions (both
+are valid runs, but do not mix versions inside one experiment).
+
+**30 runs per algorithm.** Runs 0-9 are the snapshot `results/2026-12-01_hpc`; runs 10-29 are
+added in a new folder, then the re-evaluation and the scaling analyses run on all 30:
+
+```
+mkdir -p results/hpc30/evolution
+cp results/2026-12-01_hpc/evolution/*_run[0-9].json results/hpc30/evolution/
+for A in mapelites de random; do qsub -J 10-29 -v ALGO=$A,OUT=results/hpc30/evolution hpc/evolve_array.pbs; done
+# when all 60 runs are done (qstat -t -u $USER; ls results/hpc30/evolution/*.json | wc -l gives 90):
+qsub -v DIR=results/hpc30 hpc/reeval.pbs                     # re-evaluation of all 90 winners + analyze.py
+J1=$(qsub -v DIRS=results/hpc30,TAG=hpc30,STEPS=transfer hpc/scaling.pbs)
+J2=$(qsub -W depend=afterany:$J1 -v DIRS=results/hpc30,TAG=hpc30,STEPS=transfer,RESUME=1 hpc/scaling.pbs)
+J3=$(qsub -W depend=afterok:$J2 -v DIRS=results/hpc30,TAG=hpc30,STEPS=rule+analyze+archive hpc/scaling.pbs)
+qsub -W depend=afterok:$J3 -v DIRS=results/hpc30,TAG=hpc30,STEPS=e2+e5,RESUME=1 hpc/scaling.pbs
+```
+
+The transfer test is split over two jobs because it is the longest step (about 3 times the 10-run
+job): the second job continues where the first stopped if it hit the 6 h limit, and finishes in
+a minute otherwise. The outputs are `results/hpc30/{reevaluation.csv,analysis/}` and the folders
+with the tag `hpc30` in `results/scaling/`, `results/e2_retest_hpc30/`, `results/discount_hpc30/`.
 
 Always pass `--workers $NCPUS` on the cluster: the default (`os.cpu_count()`) counts every core of
 the node, not the ones PBS assigned, and would overload a shared node. Job names must not contain
@@ -97,6 +127,7 @@ personal information (UniTN HPC usage conditions, 6.3).
 | `reevaluate.py` | Retrains the evolved winners and the baselines on 30 fresh seeds, on the training maze and on unseen mazes |
 | `variants/`, `figures/`, `multimaze/`, `scaling/`, `screening/` | Side experiments and figures, each with its own README |
 | `analyze.py` | Summary tables, Mann-Whitney U tests with Holm correction (one test per evolved scheme), Vargha-Delaney A12, quality-diversity metrics (cells filled, QD-score), boxplots, convergence curves |
+| `tests/` | Unit tests (`python -m unittest -v`): delayed-reward timing in `train()`, drift probabilities and `best_success()`, gene ranges and decoding, `scaling/rule.py` against a brute-force search |
 
 ## Mazes
 
@@ -240,8 +271,10 @@ with one value per run (the winner's mean N90 over the fresh seeds). Against the
 winner is tested on its own
 (30 vs 30 fresh seeds): the winners of different runs are different reward schemes, so pooling
 them would overstate the sample size. `stats_summary.csv` counts how many winners are
-significantly faster or slower than each baseline; `stats.csv` holds every test. All p-values are
-Holm-corrected together.
+significantly faster or slower than each baseline; `stats.csv` holds every test. The p-values are
+Holm-corrected within two families, because they answer two different questions: the algorithm
+comparisons (one value per run, 3 pairs x 12 mazes) and the scheme-vs-baseline tests (one test per
+winner, baseline and maze); each family is corrected over all mazes together.
 
 **Quality-diversity.** `qd.csv` compares what each algorithm returns on the 10x10 grid: the
 MAP-Elites archive, the random-search map and DE's final population. It reports cells filled, cells whose elite
@@ -273,7 +306,11 @@ seeds on the training maze and 12 unseen mazes. Tables and figures: `results/202
 
 N90 = episodes needed to reach 90% success (lower is better; 1000 = never learned within 500
 episodes). "Faster in k/10" = number of the 10 evolved schemes (one per run) that learn
-significantly faster than the baseline (Mann-Whitney U, Holm correction), from `stats_summary.csv`.
+significantly faster than the baseline (Mann-Whitney U, Holm correction within the scheme-vs-baseline
+tests), from `stats_summary.csv`. All runs and the re-evaluation used Python 3.11 (cluster module
+`Python/3.11.5`); the laptop snapshot `2026-11-15_laptop` used Python 3.13, so the two sets of runs
+differ slightly run by run (see the HPC section above). Counts updated on 3 Dec 2026 after the Holm
+correction was split into two families (`python analyze.py --dir results/2026-12-01_hpc`).
 
 **1. Sample efficiency on the training maze (`dyna_9x6_3traps`).** The answer to the main
 question is yes. All three searches find schemes that learn about 1.6x faster than the best
@@ -287,31 +324,36 @@ hand-made scheme and that learn in 100% of the fresh seeds:
 | A1 immediate reward only | 275 | 63% |
 | sparse Dyna, B2, A2 (delayed or sparse) | 1000 | 0-10% |
 
-Against B1, DE is faster in 10/10 runs, random search in 9/10, MAP-Elites in 7/10 (the other
+Against B1, DE and random search are faster in 10/10 runs, MAP-Elites in 7/10 (the other
 runs: no significant difference). Against every other baseline all 30 evolved schemes are faster
 (A12 0.99-1.0).
 
-**2. MAP-Elites vs DE vs random search.** As an optimiser, DE is the strongest: best training
-fitness (median of the 10 runs, mean N90 over 5 seeds) 88 for DE, 102 for MAP-Elites, 104 for
+**2. MAP-Elites vs DE vs random search.** During evolution DE reaches the best training
+fitness (median of the 10 runs, mean N90 over 5 seeds): 88 for DE, 102 for MAP-Elites, 104 for
 random search, and DE converges within about 500 evaluations while the other two flatten out
 later at a higher level (`convergence.png`). After re-evaluation on fresh seeds the three are
 tied on the training maze (median 120), so the gap during evolution is partly the winner's
-curse. MAP-Elites does not beat random search on sample efficiency: its advantage is diversity
-(point 4).
+curse. None of the 36 algorithm-vs-algorithm comparisons (3 pairs x 12 mazes, one value per run)
+is significant after Holm correction (smallest corrected p = 0.26; smallest uncorrected p = 0.007,
+DE faster than MAP-Elites on `unseen_6x8`). With 10 runs per algorithm, the differences between the
+algorithms below are therefore trends, not established results. MAP-Elites does not beat random
+search on sample efficiency: its advantage is diversity (point 4).
 
 **3. Generalisation to mazes never seen during evolution.**
 - *Same layout, bigger (18x12, 27x18) or fewer traps (9x6, 2 traps):* the evolved schemes stay
   at the top together with B1 but are no longer significantly faster than B1 (0-1/10 runs); they
   are still faster than every other baseline. At 27x18 the medians are equal (160-170).
 - *Hand-made layouts:* in `lava_7x5` median 80 vs 120 for B1, but not significant against B1
-  (0/10); in `maze_8x8` DE is the best (90 vs 135 for A1, faster in 5/10 runs, ME 2/10); in
+  (0/10); in `maze_8x8` DE has the lowest median (90 vs 135 for A1; faster than A1 in 5/10 runs,
+  random search also 5/10, ME 2/10); in
   `maze_10x10` the simple A1 is as good as or slightly better than the evolved schemes
   (155 vs 160-170, no significant difference).
 - *Unseen random layouts:* small ones (6x8, 7x7): evolved schemes faster than all baselines in
-  most runs (8-10/10). Larger ones (9x7, 11x8, 12x10): the clearest difference between the
-  algorithms. DE generalises best (median 340 / 310 / 260 vs 460 / 430 / 370 for B1, learned
-  81-96%), MAP-Elites is weaker (410 / 420 / 290, learned 63-83%), and random search breaks down
-  on 12x10 (median 370, learned 52%, slower than B1 in 5/10 runs).
+  most runs (8-10/10). Larger ones (9x7, 11x8, 12x10): here the algorithms differ most, as a
+  trend (no algorithm comparison is significant, see point 2). DE's winners have the lowest medians
+  (340 / 310 / 260 vs 460 / 430 / 370 for B1, learned 81-96%), MAP-Elites' are slower
+  (410 / 420 / 290, learned 63-83%), and random search's are mixed on 12x10 (median 370, learned
+  52%; faster than B1 in 5/10 runs and slower in the other 5).
 
 **4. Quality-diversity (`qd.csv`, mean of 10 runs).** MAP-Elites fills 62.7 cells of the map
 (58-64; 54.3 with schemes that learn) with QD-score 40,690; random search, placed in the same
@@ -321,10 +363,11 @@ similar quality at the same cost, while DE finds one very good style.
 
 **In short.** Evolved rewards learn clearly faster than hand-crafted and published ones on the
 training maze and stay among the best on unseen mazes, but their advantage over the best
-hand-made scheme (B1) disappears on bigger copies of the same maze. DE gives the best single
-scheme and the best transfer; MAP-Elites gives a diverse archive of nearly as good schemes;
-random search with the same budget already matches both on the training maze. The pairwise
-tests between the algorithms are in `stats.csv` (not summarised here).
+hand-made scheme (B1) disappears on bigger copies of the same maze. DE tends to give the best
+single scheme and the best transfer to unseen layouts, but with 10 runs per algorithm no algorithm
+difference is significant; MAP-Elites gives a diverse archive of nearly as good schemes (a clear,
+significant difference); random search with the same budget already matches both on the training
+maze. The pairwise tests between the algorithms are in `stats.csv` (rows with `unit` = per run).
 
 ## First findings
 
@@ -338,10 +381,12 @@ tests between the algorithms are in `stats.csv` (not summarised here).
 - The first test above 90% is a noisy measure of learning: the greedy policy oscillates, so we
   use the moving average of the last 3 tests (see Agent and metrics).
 
-## Next steps (plan, 23 Nov 2026)
+## Plan of 23 Nov 2026 (implemented)
 
 Direction agreed after the TA's feedback ("something extra is missing"; bigger mazes are much
-harder). Not implemented yet; the numbers below come from quick pilot checks.
+harder). Kept as the record of the plan: the steps are now implemented (checklist below), and the
+numbers in this section come from the quick pilot checks made before; the results are in the
+snapshots and in `scaling/README.md`.
 
 ### 1. How far does a reward scheme from the small maze scale?
 
@@ -410,9 +455,9 @@ much more with drift than the evolved winners (100 -> 205 vs 100 -> 100-120 epis
   with the same rewards, delays, discount and time limit as the agent; the margin of the goal, and
   the predicted size limit. Compared with the observed size limit from step 3. Two other ways to
   compute it (the lecture's simple comparison, and the same with slip) are described there.
-- [ ] 5. Figures: a transfer map (the MAP-Elites map coloured by each scheme's size limit, with the
-  predicted failures marked) and a size curve (episodes to learn vs maze size, evolved winners vs
-  hand-made baselines).
+- [x] 5. Figures: a transfer map (the MAP-Elites map coloured by each scheme's size limit, observed
+  and predicted by the rule) and a size curve (episodes to learn vs maze size, evolved winners vs
+  hand-made baselines): `fig_transfer_map` and `fig_size_curve` from `scaling/analyze_scaling.py`.
 - [x] E2. Double-budget retest of the transfer-test failures (`scaling/retest.py`, see
   `scaling/README.md`, results in `results/2026-11-29_e2_retest/`): 68% of the "too slow"
   failures learn with twice the episodes, only 16% of the "trap is better" ones; the rule holds as
@@ -443,7 +488,6 @@ Later:
   e.g. NSGA-II), as a variant.
 - Evolve directly on one big maze as a reference for the transferred schemes. Needs `--episodes` in
   `run_evolution.py` and a "never learned" penalty of 2 x episodes in `evolve.py`; server.
-- SLURM script for the server (update `run_all.slurm` from `new-branch`) once we have access.
 
 ### Open decisions
 

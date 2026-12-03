@@ -119,8 +119,15 @@ How method 2 works: for every scheme and size it finds the best return of each p
 (goal, trap, time limit) over **all** paths from the start, by dynamic programming over the steps
 left until the end. Delays are exact: a reward earned j steps before the end of the episode is paid
 at step tau - 1 - max(j - k, 0) (rewards still pending at the end are paid at the last step, as in
-`train()`). Checked against a brute-force search over every path on a small maze (40 random
-schemes with every kind of delay: identical up to 4e-15).
+`train()`). The recursion discounts from the start, G_j(s) = max_a [gamma^min(j, k) r(s, a) +
+gamma G_(j-1)(s')], so every factor is at most 1 and nothing can overflow on big mazes (until
+3 Dec 2026 it was written with factors gamma^-(j-k), which gives the same values to within 1e-11
+on every maze here; the best endings did not change). Checked against a brute-force search over
+every path on small mazes, at gamma 0.95 and 0.99, with every kind of delay and the MiniGrid goal:
+`tests/test_rule.py` (`python -m unittest tests.test_rule`). The reported path length (`len_goal`,
+`len_trap`) is the shortest path with the best return; for a trap path that first wanders until the
+trap penalty is discounted to almost nothing, many lengths give the same return to 1e-12, and the
+shortest of them is reported.
 
 Prediction: the scheme "can learn" a size if the goal is its best ending there. The **margin** is
 the best goal return minus the best other return (how much the goal is worth more). The

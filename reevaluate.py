@@ -71,7 +71,7 @@ def main():
         with open(path) as f:
             run = json.load(f)
         label = LABELS[run["algo"]]
-        candidates.append((label, evolve.decode(run["best"]["genome"], name=f"{run['algo']}_run{run['run']}")))
+        candidates.append((label, evolve.decode_run(run, name=f"{run['algo']}_run{run['run']}")))
 
     seeds = range(FRESH_SEEDS_START, FRESH_SEEDS_START + a.seeds)
     jobs = []

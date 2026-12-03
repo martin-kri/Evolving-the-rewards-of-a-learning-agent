@@ -11,6 +11,8 @@ Reads the outputs of run_evolution.py and reevaluate.py and produces (in <dir>/a
          every found scheme vs every baseline, one test per scheme (30 vs 30 fresh seeds)
        The winners of different runs are DIFFERENT reward schemes, so they are tested one by one
        and not pooled; stats_summary.csv counts how many of them are significantly faster / slower.
+       Holm correction within two families (column family_size): the algorithm comparisons and the
+       scheme-vs-baseline tests, each over all mazes.
   3. boxplot_<maze>.png      N90 of every candidate on that maze
   4. convergence.png         best fitness vs evaluations per algorithm (median + IQR)
   5. qd.csv + printed table  quality-diversity of what each algorithm returns, on the MAP-Elites grid:
@@ -199,15 +201,26 @@ def main():
         print("!! reevaluate.py found no run files: run run_evolution.py first, then reevaluate.py again.")
         print("!! Only the baseline table above was produced.")
         return
-    pvals = [mw_p(t[5], t[6]) for t in tests]
-    adj = holm(np.array(pvals))
+    # Holm correction within two families, because they answer two different questions:
+    #   "per run"    does one algorithm find better schemes than another (one value per run)?
+    #   "per scheme" is this particular found scheme faster or slower than this baseline?
+    # Pooling them would let the ~2000 scheme tests make the ~36 algorithm tests needlessly strict.
+    # Each family is corrected over all its mazes together (the more conservative choice).
+    pvals = np.array([mw_p(t[5], t[6]) for t in tests])
+    adj = np.empty(len(tests))
+    family_size = {}
+    for unit in dict.fromkeys(t[4] for t in tests):
+        idx = [i for i, t in enumerate(tests) if t[4] == unit]
+        adj[idx] = holm(pvals[idx])
+        family_size[unit] = len(idx)
     stats = []
     for (maze, group, A, B, unit, x, y), pv, pa in zip(tests, pvals, adj):
         eff = a12(x, y)
         verdict = "no difference" if pa >= ALPHA else "faster" if eff > 0.5 else "slower"
-        stats.append(dict(maze=maze, group=group, A=A, B=B, unit=unit, n_A=len(x), n_B=len(y),
+        stats.append(dict(maze=maze, group=group, A=A, B=B, unit=unit, family_size=family_size[unit],
+                          n_A=len(x), n_B=len(y),
                           median_A=float(np.median(x)), median_B=float(np.median(y)),
-                          p=pv, p_holm=pa, A12=eff, significant=pa < ALPHA, verdict=verdict))
+                          p=float(pv), p_holm=float(pa), A12=eff, significant=bool(pa < ALPHA), verdict=verdict))
     with open(os.path.join(a.out, "stats.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(stats[0]))
         w.writeheader()
@@ -234,7 +247,8 @@ def main():
         w.writeheader()
         w.writerows(agg)
 
-    print(f"\n=== Mann-Whitney U, two-sided, Holm-corrected over all {len(stats)} tests ===")
+    print("\n=== Mann-Whitney U, two-sided, Holm-corrected within each family: "
+          + ", ".join(f"{u} ({n} tests)" for u, n in family_size.items()) + " ===")
     print("  X vs Y: one value per run (mean N90 over the fresh seeds); A12 > 0.5 = X faster")
     print("  found vs baseline: every found scheme tested on its own (fresh seeds vs fresh seeds);")
     print("  shown: how many schemes are significantly faster / slower than the baseline, and their median A12")

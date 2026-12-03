@@ -9,13 +9,16 @@
 cd "$PBS_O_WORKDIR"
 module load Python/3.11.5-GCCcore-13.2.0
 source ~/venv-rewards/bin/activate
+# qsub -v ALGO=de hpc/evolve_array.pbs                                  run seeds 0-9 -> results/hpc/evolution
+# qsub -J 10-29 -v ALGO=de,OUT=results/hpc30/evolution hpc/evolve_array.pbs   other run seeds, other folder
+# qsub -v ALGO=de,VARIANT=wide_x2 hpc/evolve_array.pbs                    -> results/variants/wide_x2/evolution
 ALGO=${ALGO:?set ALGO with: qsub -v ALGO=mapelites ...}
 BUDGET=${BUDGET:-5000}
 RUN=$PBS_ARRAY_INDEX
 if [ -n "$VARIANT" ]; then
     python variants/run_variant.py --variant "$VARIANT" --algo "$ALGO" --run "$RUN" \
-        --budget "$BUDGET" --workers "$NCPUS"
+        --budget "$BUDGET" --workers "$NCPUS" ${OUT:+--out "$OUT"}
 else
     python run_evolution.py --algo "$ALGO" --run "$RUN" \
-        --budget "$BUDGET" --workers "$NCPUS" --out results/hpc/evolution
+        --budget "$BUDGET" --workers "$NCPUS" --out "${OUT:-results/hpc/evolution}"
 fi

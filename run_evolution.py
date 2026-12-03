@@ -1,7 +1,7 @@
 """Run ONE search run (MAP-Elites, DE or random search) and save it to one JSON file.
 
 One run = one algorithm + one run seed, so many runs can go in parallel
-(several terminals, or a SLURM job array on the HPC).
+(several terminals, or a PBS job array on the HPC: hpc/evolve_array.pbs).
 
 Examples:
     python run_evolution.py --algo mapelites --run 0 --budget 200 --quick   # smoke test, ~1 min
@@ -10,15 +10,19 @@ Examples:
     python run_evolution.py --algo random --run 0                           # non-evolutionary baseline
     for r in 0 1 2 3 4 5 6 7 8 9; do python run_evolution.py --algo de --run $r; done
 
-SLURM (one job per run seed):
-    #SBATCH --array=0-9
-    #SBATCH --cpus-per-task=8
-    python run_evolution.py --algo mapelites --run $SLURM_ARRAY_TASK_ID --workers 8
+HPC (PBS, one job per run seed; see hpc/evolve_array.pbs and the README):
+    qsub -v ALGO=mapelites hpc/evolve_array.pbs
+
+The run file also stores the gene ranges ("bounds") and the Python version: the genome only
+means something together with its ranges, and Python 3.12+ sums floats differently from 3.11,
+which can change rare ties between Q-values and so the course of a run.
 """
 import argparse
 import json
+import functools
 import multiprocessing as mp
 import os
+import platform
 import time
 from functools import partial
 
@@ -28,8 +32,13 @@ from gridmaze import get_maze
 TRAIN_MAZE = "dyna_9x6_3traps"
 
 
+@functools.lru_cache(maxsize=None)
+def _maze(name):
+    return get_maze(name)          # a Maze is never changed by training, so one per process is enough
+
+
 def _eval_one(x, maze_name, settings):
-    return evolve.evaluate(x, get_maze(maze_name), **settings)
+    return evolve.evaluate(x, _maze(maze_name), **settings)
 
 
 def main():
@@ -69,6 +78,7 @@ def main():
             result = dict(population=pop)
 
     result.update(algo=a.algo, run=a.run, budget=a.budget, maze=a.maze, settings=settings,
+                  bounds=evolve.bounds_to_json(), python=platform.python_version(),
                   best=best, best_scheme=vars(evolve.decode(best["genome"])),
                   history=history, seconds=round(time.time() - t0))
     with open(path, "w") as f:

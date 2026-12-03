@@ -7,7 +7,7 @@ scheme; an agent is trained on new seeds and the colour shows how many episodes 
 learn (mean over seeds, 1000 = never learned).
 
 On top:
-    - dashed box: the range the evolution searched (evolve.BOUNDS),
+    - dashed box: the range the evolution searched (the gene ranges stored in the run files),
     - circles / squares: the MAP-Elites / DE winners of every run, placed by their values of
       the two genes. Their other genes differ from the fixed ones, so this is a projection.
 
@@ -64,12 +64,17 @@ def _job(args):
 
 
 def load_winners(folder):
-    out = []
+    """(algo, winner scheme) of every run file, and the gene ranges the runs were evolved with."""
+    out, ranges = [], {}
     for path in sorted(glob.glob(os.path.join(folder, "evolution", "*.json"))):
         with open(path) as f:
             run = json.load(f)
-        out.append((run["algo"], evolve.decode(run["best"]["genome"])))
-    return out
+        out.append((run["algo"], evolve.decode_run(run)))
+        b = evolve.bounds_of_run(run)
+        ranges[json.dumps({g: list(v) for g, v in b.items()}, sort_keys=True)] = b
+    if len(ranges) > 1:
+        raise SystemExit(f"the runs in {folder} were evolved with different gene ranges")
+    return out, (next(iter(ranges.values())) if ranges else evolve.DEFAULT_BOUNDS)
 
 
 def main():
@@ -90,7 +95,7 @@ def main():
     if a.x == a.y:
         raise SystemExit("--x and --y must be different genes")
 
-    winners = load_winners(a.results)
+    winners, bounds = load_winners(a.results)
     fixed = dict(goal=evolve.GOAL, delay=0)
     for g in ("trap", "wall", "step", "progress"):
         if g not in (a.x, a.y):
@@ -141,8 +146,8 @@ def main():
     ax.set_facecolor(SURFACE)
     mesh = ax.pcolormesh(cell_edges(xs), cell_edges(ys), Z, cmap=cmap, norm=norm, shading="flat",
                          edgecolors=SURFACE, linewidth=0.3)
-    lo_x, hi_x = evolve.BOUNDS[a.x]
-    lo_y, hi_y = evolve.BOUNDS[a.y]
+    lo_x, hi_x = bounds[a.x]
+    lo_y, hi_y = bounds[a.y]
     ax.add_patch(plt.Rectangle((lo_x, lo_y), hi_x - lo_x, hi_y - lo_y, fill=False, edgecolor=INK,
                                linewidth=1.4, linestyle=(0, (4, 3)), zorder=3))
     ax.text(lo_x + 0.02 * (hi_x - lo_x), min(lo_y, hi_y), "range searched", color=INK, fontsize=8.5,

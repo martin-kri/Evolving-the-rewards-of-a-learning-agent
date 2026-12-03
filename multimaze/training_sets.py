@@ -29,7 +29,7 @@ Sets:
     B       A plus the 2x copy of the training maze (1000 episodes, 2 seeds): about 2.5x the
             cost. For later, on the server.
 
-The random mazes are stored as text in gridmaze.LAYOUTS (train_*), together with three random
+The random mazes are stored as text in gridmaze.LAYOUTS (train_*), together with five random
 mazes that are never used for training (unseen_*), for testing.
 """
 import functools
@@ -106,11 +106,12 @@ def combine_fitness(per_maze, combine="mean"):
     raise ValueError(f"unknown combine '{combine}'; choose one of {COMBINE}")
 
 
-def evaluate_on_set(x, set_name, quick=False, combine="mean"):
+def evaluate_on_set(x, set_name, quick=False, combine="mean", bounds=None):
     """Fitness and descriptors of genome x over a training set. Same keys as
     evolve.evaluate(), plus per_maze (the scaled N90 of every run, by maze).
-    quick=True trains every run for 150 episodes only (for testing the code)."""
-    scheme = evolve.decode(x)
+    quick=True trains every run for 150 episodes only (for testing the code).
+    bounds: gene ranges for evolve.decode() (None = the defaults)."""
+    scheme = evolve.decode(x, bounds=bounds)
     n90, learned, share, delay, per_maze = [], 0, [], [], {}
     for maze_name, episodes, seeds in entries_of(set_name):
         eps = 150 if quick else episodes

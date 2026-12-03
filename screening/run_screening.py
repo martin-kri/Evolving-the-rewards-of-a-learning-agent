@@ -52,7 +52,15 @@ def run_commands(a):
         for algo in a.algos:
             for r in range(a.runs):
                 out = os.path.join(folder(name), "evolution")
-                if os.path.exists(os.path.join(out, f"{algo}_run{r}.json")):
+                path = os.path.join(out, f"{algo}_run{r}.json")
+                if os.path.exists(path):
+                    with open(path) as f:
+                        old = json.load(f)
+                    old_quick = bool(old.get("settings", {}).get("quick"))
+                    if old["budget"] != a.budget or old_quick != bool(a.quick):
+                        raise SystemExit(f"{path} exists with budget {old['budget']}{' (quick)' if old_quick else ''},"
+                                         f" but this call asks for budget {a.budget}{' (quick)' if a.quick else ''}."
+                                         " Move or delete the old file (or use the same options) and start again.")
                     continue
                 cmd = [sys.executable, os.path.join(ROOT, "multimaze", "run_multimaze.py"),
                        "--set", c["set"], "--combine", c["combine"], "--variant", c["variant"],
@@ -97,11 +105,15 @@ def step_reeval(a):
 
 def _mw(x, y):
     """Two-sided Mann-Whitney p (scipy if available) and A12 = P(x faster than y)."""
+    if not x or not y:
+        return float("nan"), float("nan")
     a12 = sum((u < v) + 0.5 * (u == v) for u in x for v in y) / (len(x) * len(y))
+    if len(set(x) | set(y)) == 1:
+        return 1.0, a12                     # every value the same: no difference (older scipy gives nan)
     try:
         from scipy.stats import mannwhitneyu
         p = mannwhitneyu(x, y, alternative="two-sided").pvalue
-    except Exception:
+    except ImportError:
         p = float("nan")
     return p, a12
 

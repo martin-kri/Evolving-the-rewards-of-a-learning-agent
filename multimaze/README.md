@@ -65,7 +65,8 @@ fitness (a MAP-Elites run: about 21 instead of 17 minutes on the laptop).
 ## Other sets
 
 - `single`: the original experiment (one maze, seeds 0-4). Gives exactly the same results as
-  `run_evolution.py` (checked, also with the Windows way of starting worker processes).
+  `run_evolution.py` (checked, also with the Windows way of starting worker processes, and again on
+  3 Dec 2026 after the gene ranges became an explicit argument).
 - `A2`: set A with 2 training runs per maze (12 per evaluation, seeds 0-11). Less noise in the
   fitness (the random part shrinks by about 30%), which should reduce the winner's curse; about
   2x the cost of A (a MAP-Elites run: about 42 minutes on the laptop). For screening: A vs A2.
@@ -89,14 +90,15 @@ seeds 7000-7004), stored in `reference_n90.json`. `python multimaze/make_referen
 it (a few minutes); it covers every maze of every set.
 
 `--variant` takes the gene ranges from `variants/variant_defs.py` (e.g. `wide_progress`), as
-`variants/run_variant.py` does for single-maze runs. The ranges are stored in the run file
-(`bounds`), and the worker processes get them too (also on Windows).
+`variants/run_variant.py` does for single-maze runs. The ranges are passed to every evaluation
+(`training_sets.evaluate_on_set(..., bounds=...)`) and stored in the run file (`bounds`); nothing
+is set globally, so the worker processes need no set-up on any system.
 
 The results folder is named after the options that differ from the default:
-`results/multimaze/A`, `A_worst`, `A_wide_progress`, `A_relative_wide_progress`, ... A run with
-other gene ranges must be re-evaluated with `variants/reevaluate_variant.py --dir <folder>`
-(it decodes the winners with the ranges of their runs); `reevaluate.py` alone would use the
-default ranges.
+`results/multimaze/A`, `A_worst`, `A_wide_progress`, `A_relative_wide_progress`, ... Every script
+decodes the winners with the ranges stored in their run files, so `reevaluate.py` works on any of
+these folders; `variants/reevaluate_variant.py --dir <folder>` also checks that the folder holds
+one range only and writes `reevaluation.csv` next to the runs.
 
 To compare many of these settings cheaply before full runs, see `screening/`, which also uses
 five separate validation mazes (`valid_*`) to choose between them.

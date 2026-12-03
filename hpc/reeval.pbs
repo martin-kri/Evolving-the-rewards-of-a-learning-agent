@@ -8,6 +8,11 @@
 cd "$PBS_O_WORKDIR"
 module load Python/3.11.5-GCCcore-13.2.0
 source ~/venv-rewards/bin/activate
-python reevaluate.py --runs results/hpc/evolution --seeds 30 \
-    --out results/hpc/reevaluation.csv --workers "$NCPUS" > logs/reeval.log 2>&1
-python analyze.py --dir results/hpc >> logs/reeval.log 2>&1
+# qsub hpc/reeval.pbs                             results/hpc/evolution -> results/hpc/
+# qsub -v DIR=results/hpc30 hpc/reeval.pbs        any folder with evolution/*.json
+DIR=${DIR:-results/hpc}
+LOG=logs/reeval_$(basename "$DIR").log
+echo "commit $(git rev-parse --short HEAD 2>/dev/null || echo '?')  python $(python --version 2>&1)" > "$LOG"
+python reevaluate.py --runs "$DIR/evolution" --seeds 30 \
+    --out "$DIR/reevaluation.csv" --workers "$NCPUS" >> "$LOG" 2>&1
+python analyze.py --dir "$DIR" >> "$LOG" 2>&1

@@ -1,7 +1,7 @@
 maze,algo,baseline,schemes,faster,slower,no_difference,median_A12,median_n90_evolved,median_n90_baseline
 dyna_9x6_3traps,ME best,B1_immediate_reward_punish,10,7,0,3,0.8608333333333333,120.0,190.0
 dyna_9x6_3traps,DE best,B1_immediate_reward_punish,10,10,0,0,0.875,120.0,190.0
-dyna_9x6_3traps,RS best,B1_immediate_reward_punish,10,9,0,1,0.8744444444444445,120.0,190.0
+dyna_9x6_3traps,RS best,B1_immediate_reward_punish,10,10,0,0,0.8744444444444445,120.0,190.0
 dyna_9x6_3traps,ME best,russell_norvig_matched,10,10,0,0,0.9916666666666667,120.0,230.0
 dyna_9x6_3traps,DE best,russell_norvig_matched,10,10,0,0,0.9927777777777778,120.0,230.0
 dyna_9x6_3traps,RS best,russell_norvig_matched,10,10,0,0,0.9875,120.0,230.0
@@ -75,7 +75,7 @@ maze_8x8,ME best,A1_immediate_reward_only,10,2,0,8,0.6855555555555556,110.0,135.
 maze_8x8,DE best,A1_immediate_reward_only,10,5,0,5,0.8,90.0,135.0
 maze_8x8,RS best,A1_immediate_reward_only,10,5,0,5,0.7369444444444444,100.0,135.0
 maze_8x8,ME best,B1_immediate_reward_punish,10,2,0,8,0.6680555555555556,110.0,160.0
-maze_8x8,DE best,B1_immediate_reward_punish,10,2,0,8,0.7477777777777778,90.0,160.0
+maze_8x8,DE best,B1_immediate_reward_punish,10,3,0,7,0.7477777777777778,90.0,160.0
 maze_8x8,RS best,B1_immediate_reward_punish,10,4,0,6,0.7044444444444444,100.0,160.0
 maze_8x8,ME best,russell_norvig_matched,10,10,0,0,0.995,110.0,275.0
 maze_8x8,DE best,russell_norvig_matched,10,10,0,0,0.9980555555555556,90.0,275.0
@@ -166,17 +166,17 @@ unseen_9x7,DE best,B1_immediate_reward_punish,10,4,0,6,0.7386111111111111,340.0,
 unseen_9x7,RS best,B1_immediate_reward_punish,10,3,0,7,0.7141666666666666,380.0,460.0
 unseen_9x7,ME best,russell_norvig_matched,10,6,0,4,0.7749999999999999,410.0,1000.0
 unseen_9x7,DE best,russell_norvig_matched,10,10,0,0,0.8236111111111111,340.0,1000.0
-unseen_9x7,RS best,russell_norvig_matched,10,7,0,3,0.8044444444444444,380.0,1000.0
+unseen_9x7,RS best,russell_norvig_matched,10,8,0,2,0.8044444444444444,380.0,1000.0
 unseen_9x7,ME best,A1_immediate_reward_only,10,8,0,2,0.8563888888888889,410.0,1000.0
 unseen_9x7,DE best,A1_immediate_reward_only,10,10,0,0,0.9047222222222222,340.0,1000.0
 unseen_9x7,RS best,A1_immediate_reward_only,10,9,0,1,0.8741666666666668,380.0,1000.0
-unseen_9x7,ME best,A2_delayed_reward_only,10,8,0,2,0.8666666666666667,410.0,1000.0
+unseen_9x7,ME best,A2_delayed_reward_only,10,9,0,1,0.8666666666666667,410.0,1000.0
 unseen_9x7,DE best,A2_delayed_reward_only,10,10,0,0,0.9166666666666666,340.0,1000.0
 unseen_9x7,RS best,A2_delayed_reward_only,10,9,0,1,0.8833333333333333,380.0,1000.0
-unseen_9x7,ME best,B2_delayed_reward_punish,10,8,0,2,0.8666666666666667,410.0,1000.0
+unseen_9x7,ME best,B2_delayed_reward_punish,10,9,0,1,0.8666666666666667,410.0,1000.0
 unseen_9x7,DE best,B2_delayed_reward_punish,10,10,0,0,0.9166666666666666,340.0,1000.0
 unseen_9x7,RS best,B2_delayed_reward_punish,10,9,0,1,0.8833333333333333,380.0,1000.0
-unseen_9x7,ME best,sparse_dyna,10,8,0,2,0.8666666666666667,410.0,1000.0
+unseen_9x7,ME best,sparse_dyna,10,9,0,1,0.8666666666666667,410.0,1000.0
 unseen_9x7,DE best,sparse_dyna,10,10,0,0,0.9166666666666666,340.0,1000.0
 unseen_9x7,RS best,sparse_dyna,10,9,0,1,0.8833333333333333,380.0,1000.0
 unseen_11x8,ME best,B1_immediate_reward_punish,10,3,2,5,0.6469444444444444,420.0,430.0

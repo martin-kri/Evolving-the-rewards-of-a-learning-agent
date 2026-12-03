@@ -20,11 +20,17 @@ Statistics, per test size (unit = one run: the mean episodes of its scheme over 
     ME pick vs DE winner / DE pick, ME pick vs RS pick   Mann-Whitney U
     every pick vs each baseline   per scheme, test seeds vs test seeds (Mann-Whitney U),
                                   counted as faster / no difference / slower
-All p-values Holm-corrected together; A12 > 0.5 = the first group needs fewer episodes.
+Holm correction within two families (they answer different questions): the group comparisons
+(unit run) and the pick-vs-baseline tests (unit seed), each over all test sizes together.
+A12 > 0.5 = the first group needs fewer episodes.
 
 Run from the repository folder:
     python scaling/archive_pick.py --dirs results --transfer results/scaling/transfer_all/transfer.csv
     python scaling/archive_pick.py --runs 7 --seeds 3 --transfer results/scaling/pilot/transfer.csv --name pick_pilot
+    python scaling/archive_pick.py --name archive_pick_hpc --stats-only    # tables and tests again from test.csv, no training
+
+With several --dirs, a run is named <folder>/<condition>/<run> so runs of different folders never
+overwrite each other; the groups (ME pick, ...) then pool the runs of all folders.
 
 Output in results/scaling/<name>/: picks.csv (which scheme each run picked, genes, selection
 score), test.csv (one row per scheme, size and seed), stats.csv, and the printed tables.
@@ -159,10 +165,21 @@ def main():
     p.add_argument("--baselines", nargs="*", default=["B1_immediate", "A1", "russell_norvig_matched"])
     p.add_argument("--name", default="archive_pick")
     p.add_argument("--workers", type=int, default=os.cpu_count())
+    p.add_argument("--out", help="output folder (default: results/scaling/<name>)")
+    p.add_argument("--stats-only", action="store_true",
+                   help="no training: read <out>/test.csv and redo the tables and tests")
     a = p.parse_args()
     if a.select_scale in a.test_scales:
         raise SystemExit("the selection size must not be a test size")
-    out = os.path.join(ROOT, "results", "scaling", a.name)
+    out = a.out or os.path.join(ROOT, "results", "scaling", a.name)
+    if a.stats_only:
+        path = os.path.join(out, "test.csv")
+        if not os.path.exists(path):
+            raise SystemExit(f"--stats-only: {path} not found")
+        res = load_test(path)
+        print(f"--stats-only: {len(res)} test rows from {path}")
+        report(res, out, sorted({r["scale"] for r in res}))
+        return
     os.makedirs(out, exist_ok=True)
 
     maps = run_maps(a.dirs, a.runs)
@@ -176,6 +193,12 @@ def main():
             if int(r["scale"]) == a.select_scale and (r.get("drift") or "uniform") == "uniform" \
                     and float(r.get("slip") or 0.1) == 0.1 and r.get("train_slip", "") in ("", None):
                 sel[r["candidate"]].append(dict(learned=r["learned"] == "True", n90=float(r["n90"])))
+        found = sum(transfer.candidate_key(c) in sel for m in maps.values() for c in m["map"])
+        print(f"selection: {found} of {sum(len(m['map']) for m in maps.values())} schemes found in {a.transfer}"
+              f" at {a.select_scale}x")
+        if not found:
+            print("!! no row of the transfer file matches these runs (other folder names or other runs?):"
+                  " every scheme is trained again for the selection")
     need = [c for m in maps.values() for c in m["map"] if transfer.candidate_key(c) not in sel]
     if need:
         print(f"selection: {len(need)} schemes not in the transfer file, training them on {a.select_scale}x"
@@ -184,14 +207,19 @@ def main():
                 for c in need for s in range(transfer.SEEDS_START, transfer.SEEDS_START + a.select_seeds)]
         for r in run_jobs(jobs, a.workers, "selection"):
             sel[r["candidate"]].append(r)
+    multi = len({(m["source"], m["condition"]) for m in maps.values()}) > 1
+    if multi:
+        print("!! several folders / conditions: runs are named <folder>/<condition>/<run>, and every group"
+              " pools the runs of all of them")
     picks = []
     for m in maps.values():
         best = min(m["map"], key=lambda c: score(sel[transfer.candidate_key(c)]))
         sh, mean_n = score(sel[transfer.candidate_key(best)])
         w_sh, w_n = score(sel[transfer.candidate_key(m["winner"])])
         short = transfer.ALGO_SHORT.get(m["algo"], m["algo"])
+        run_id = f"{m['source']}/{m['condition']}/{m['run']}" if multi else str(m["run"])
         picks.append(dict(source=m["source"], condition=m["condition"], algo=m["algo"], run=m["run"],
-                          group_pick=f"{short} pick", group_winner=f"{short} winner",
+                          run_id=run_id, group_pick=f"{short} pick", group_winner=f"{short} winner",
                           pick=best["scheme"].name, pick_kind=best["kind"], pick_cell=best["cell"],
                           pick_is_winner=best is m["winner"], map_size=len(m["map"]),
                           select_learned=-sh, select_mean_n90=round(mean_n, 1),
@@ -199,9 +227,9 @@ def main():
                           **{g: getattr(best["scheme"], g) for g in GENES},
                           _pick=best, _winner=m["winner"]))
     print(f"\nselection on {a.select_scale}x (share of seeds learned / mean episodes):")
-    for pk in sorted(picks, key=lambda x: (x["algo"], x["run"])):
+    for pk in sorted(picks, key=lambda x: (x["algo"], x["run_id"])):
         same = " (= winner)" if pk["pick_is_winner"] else ""
-        print(f"  {pk['group_pick']:8s} run {pk['run']}: pick {pk['pick']:22s} {pk['select_learned']:.0%} /"
+        print(f"  {pk['group_pick']:8s} run {pk['run_id']}: pick {pk['pick']:22s} {pk['select_learned']:.0%} /"
               f" {pk['select_mean_n90']:6.0f}{same}   winner {pk['winner_select_learned']:.0%} / {pk['winner_select_mean_n90']:6.0f}")
     with open(os.path.join(out, "picks.csv"), "w", newline="") as f:
         cols = [k for k in picks[0] if not k.startswith("_")]
@@ -211,10 +239,10 @@ def main():
 
     # 2. test on bigger sizes with fresh seeds ------------------------------------
     seeds = list(range(TEST_SEEDS_START, TEST_SEEDS_START + a.seeds))
-    schemes = {}                                            # (group, run) -> scheme
+    schemes = {}                                            # (group, run id) -> scheme
     for pk in picks:
-        schemes[(pk["group_pick"], pk["run"])] = pk["_pick"]["scheme"]
-        schemes[(pk["group_winner"], pk["run"])] = pk["_winner"]["scheme"]
+        schemes[(pk["group_pick"], pk["run_id"])] = pk["_pick"]["scheme"]
+        schemes[(pk["group_winner"], pk["run_id"])] = pk["_winner"]["scheme"]
     jobs = []
     for (g, run), sch in schemes.items():
         for k in a.test_scales:
@@ -229,8 +257,23 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(res[0]))
         w.writeheader()
         w.writerows(sorted(res, key=lambda r: (r["candidate"], r["scale"], r["seed"])))
+    print(f"saved picks.csv and test.csv in {out}")
 
-    # 3. tables and tests --------------------------------------------------------
+    report(res, out, a.test_scales)
+
+
+def load_test(path):
+    """Rows of a test.csv written by this script (for --stats-only)."""
+    rows = []
+    with open(path) as f:
+        for r in csv.DictReader(f):
+            rows.append(dict(r, scale=int(r["scale"]), seed=int(r["seed"]), n90=float(r["n90"]),
+                             learned=r["learned"] == "True"))
+    return rows
+
+
+def report(res, out, test_scales):
+    """Tables and tests from the test results (one row per scheme, size and seed); writes stats.csv."""
     per = defaultdict(lambda: defaultdict(list))            # scale -> candidate -> n90 list
     for r in res:
         per[r["scale"]][r["candidate"]].append(r["n90"])
@@ -238,11 +281,15 @@ def main():
     for r in res:
         learned[r["scale"]][r["tag"]].append(r["learned"])
     stats = []
-    for k in a.test_scales:
-        print(f"\n=== {k}x ({transfer.SCALED[k]}), {a.seeds} fresh seeds; 'never' = {2 * 500 * k} episodes ===")
-        runs_of = defaultdict(dict)                          # group -> run -> mean n90
+    for k in test_scales:
+        if k not in per:
+            print(f"\n!! no test results for {k}x")
+            continue
+        n_seeds = max(len(v) for v in per[k].values())
+        print(f"\n=== {k}x ({transfer.SCALED[k]}), {n_seeds} fresh seeds; 'never' = {2 * 500 * k} episodes ===")
+        runs_of = defaultdict(dict)                          # group -> run id -> mean n90
         for cand, v in per[k].items():
-            g, run = cand.split("|")
+            g, run = cand.split("|", 1)
             runs_of[g][run] = float(np.mean(v))
         order = sorted(runs_of, key=lambda g: statistics.median(runs_of[g].values()))
         print(f"  {'group':28s}{'runs':>6s}{'median of run means':>21s}{'seeds learned':>15s}")
@@ -266,7 +313,7 @@ def main():
                                   median_A=statistics.median(x), median_B=statistics.median(y),
                                   A12=a12_smaller(x, y), p=mwu(x, y)))
         for cand, v in per[k].items():
-            g, run = cand.split("|")
+            g, run = cand.split("|", 1)
             if not g.endswith("pick"):
                 continue
             for b in (c for c in per[k] if c.endswith("|")):
@@ -274,30 +321,39 @@ def main():
                 stats.append(dict(size=k, A=cand, B=b.rstrip("|"), unit="seed", n_A=len(v), n_B=len(bv),
                                   median_A=statistics.median(v), median_B=statistics.median(bv),
                                   A12=a12_smaller(v, bv), p=mwu(v, bv)))
-    if stats:
-        for s, pa in zip(stats, holm([s["p"] for s in stats])):
-            s["p_holm"], s["significant"] = pa, pa < 0.05
-            s["verdict"] = ("faster" if s["A12"] > 0.5 else "slower") if s["significant"] else "no difference"
-        with open(os.path.join(out, "stats.csv"), "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(stats[0]))
-            w.writeheader()
-            w.writerows(stats)
-        print(f"\n=== tests, Holm-corrected over {len(stats)} tests (A12 > 0.5: A needs fewer episodes) ===")
-        for s in stats:
-            if s["unit"] != "seed":
-                print(f"  {s['size']}x  {s['A']:8s} vs {s['B']:10s} ({s['unit']:12s}) median {s['median_A']:6.0f} vs"
-                      f" {s['median_B']:6.0f}  A12 {s['A12']:.2f}  p_holm {s['p_holm']:.3g}{' *' if s['significant'] else ''}")
-        print("  picks vs each baseline (one test per pick, seeds vs seeds): faster / no difference / slower")
-        for k in a.test_scales:
-            for g in ("ME pick", "RS pick", "DE pick"):
-                for b in sorted({s["B"] for s in stats if s["unit"] == "seed"}):
-                    ss = [s for s in stats if s["size"] == k and s["unit"] == "seed" and s["B"] == b
-                          and s["A"].startswith(g + "|")]
-                    if ss:
-                        c = {v: sum(s["verdict"] == v for s in ss) for v in ("faster", "no difference", "slower")}
-                        print(f"  {k}x  {g:8s} vs {b:28s} {c['faster']:3d} / {c['no difference']:3d} / {c['slower']:3d}")
-    print(f"\nsaved picks.csv, test.csv, stats.csv in {out}")
-
+    if not stats:
+        print(f"\nno tests; saved what there is in {out}")
+        return
+    # Holm within two families: group comparisons (unit run) and pick-vs-baseline tests (unit seed)
+    family_size = {}
+    for fam in ("groups", "pick vs baseline"):
+        idx = [i for i, s in enumerate(stats) if (s["unit"] == "seed") == (fam == "pick vs baseline")]
+        for i, pa in zip(idx, holm([stats[i]["p"] for i in idx])):
+            stats[i].update(family=fam, p_holm=float(pa), significant=bool(pa < 0.05))
+        family_size[fam] = len(idx)
+    for s in stats:
+        s["verdict"] = ("faster" if s["A12"] > 0.5 else "slower") if s["significant"] else "no difference"
+    with open(os.path.join(out, "stats.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(stats[0]))
+        w.writeheader()
+        w.writerows(stats)
+    print("\n=== tests, Holm-corrected within each family: "
+          + ", ".join(f"{fam} ({n} tests)" for fam, n in family_size.items() if n)
+          + " (A12 > 0.5: A needs fewer episodes) ===")
+    for s in stats:
+        if s["unit"] != "seed":
+            print(f"  {s['size']}x  {s['A']:8s} vs {s['B']:10s} ({s['unit']:12s}) median {s['median_A']:6.0f} vs"
+                  f" {s['median_B']:6.0f}  A12 {s['A12']:.2f}  p_holm {s['p_holm']:.3g}{' *' if s['significant'] else ''}")
+    print("  picks vs each baseline (one test per pick, seeds vs seeds): faster / no difference / slower")
+    for k in test_scales:
+        for g in ("ME pick", "RS pick", "DE pick"):
+            for b in sorted({s["B"] for s in stats if s["unit"] == "seed"}):
+                ss = [s for s in stats if s["size"] == k and s["unit"] == "seed" and s["B"] == b
+                      and s["A"].startswith(g + "|")]
+                if ss:
+                    c = {v: sum(s["verdict"] == v for s in ss) for v in ("faster", "no difference", "slower")}
+                    print(f"  {k}x  {g:8s} vs {b:28s} {c['faster']:3d} / {c['no difference']:3d} / {c['slower']:3d}")
+    print(f"\nsaved stats.csv in {out}")
 
 if __name__ == "__main__":
     main()

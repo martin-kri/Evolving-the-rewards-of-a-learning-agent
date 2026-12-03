@@ -21,9 +21,14 @@ the goal is the best ending, with every smaller size too (as the observed size l
 transfer.py).
 
 How the delays are handled exactly: for a path that ends after tau steps, a reward earned j steps
-before the end is paid at step tau - 1 - max(j - k, 0). So the return is
-    gamma^(tau-1) * (R_end + sum over steps of gamma^(-max(j-k, 0)) * r_step)
-and the sum is maximised by dynamic programming over j (steps left), for every tau at once.
+before the end is paid at step tau - 1 - max(j - k, 0), i.e. it is discounted by
+gamma^(tau-1-max(j-k, 0)) = gamma^(j' + min(j, k)) with j' = tau - 1 - j the step it was earned at.
+Dynamic programming over j (steps left), for every tau at once:
+    G_0(s) = max_a r(s, a)        G_j(s) = max_a [ gamma^min(j, k) * r(s, a) + gamma * G_(j-1)(s') ]
+    return of a path that ends after tau = j + 1 steps = G_j(start) + gamma^j * R_end
+Every factor is <= 1, so nothing can overflow however big the maze is. (Until 3 Dec 2026 the same
+recursion was written as gamma^(tau-1) * (R_end + sum of gamma^(-max(j-k, 0)) * r), with factors
+up to gamma^-T; the results agree to within 1e-13 on every maze used here, see tests/.)
 
 What this does NOT include (see scaling/README.md for the other two methods): the 10% slip
 (method 3 would use the same search with random moves), and how fast the agent can find the
@@ -78,7 +83,8 @@ def best_returns(maze, schemes, gamma=DEFAULTS["gamma"], time_limit=None, chunk=
     """For every scheme: best return of each ending, and the length of the best path of each.
 
     Returns a list of dicts (one per scheme): ret_goal, ret_trap, ret_timeout, len_goal, len_trap.
-    -inf = this ending is impossible (e.g. no trap in the maze)."""
+    -inf = this ending is impossible (e.g. no trap in the maze). len_* is the length of the
+    shortest path with the best return of that ending (returns within a relative 1e-12 count as equal)."""
     T = time_limit or DEFAULTS["time_limit_factor"] * maze.shortest_path
     nxt, bump, progress, is_goal, is_trap = maze_arrays(maze)
     ongoing = ~(is_goal | is_trap)
@@ -95,26 +101,30 @@ def best_returns(maze, schemes, gamma=DEFAULTS["gamma"], time_limit=None, chunk=
         trap = np.array([s.trap for s in sc])
         minigrid = np.array([s.minigrid_goal for s in sc])
 
-        F = {}                                         # F[end][i, s]: best weighted sum, j steps left
-        F["goal"] = np.where(is_goal, r, -np.inf).max(axis=2)
-        F["trap"] = np.where(is_trap, r, -np.inf).max(axis=2)
-        F["timeout"] = np.where(ongoing, r, -np.inf).max(axis=2)
+        G = {}                    # G[end][i, s]: best discounted sum of the step rewards, j steps left
+        G["goal"] = np.where(is_goal, r, -np.inf).max(axis=2)
+        G["trap"] = np.where(is_trap, r, -np.inf).max(axis=2)
+        G["timeout"] = np.where(ongoing, r, -np.inf).max(axis=2)
         best = {e: np.full(n, -np.inf) for e in ENDINGS}
         length = {e: np.zeros(n, dtype=int) for e in ENDINGS}
         for j in range(T):                             # j = tau - 1: steps after the first one
             tau = j + 1
-            disc = gamma ** j
             if j > 0:
-                w = gamma ** (-np.maximum(j - k, 0.0))[:, None, None]       # weight of the new first step
+                w = (gamma ** np.minimum(k, j))[:, None, None]             # weight of the new first step
                 for e in ENDINGS:
-                    F[e] = np.where(ongoing, w * r + F[e][:, nxt], -np.inf).max(axis=2)
+                    G[e] = np.where(ongoing, w * r + gamma * G[e][:, nxt], -np.inf).max(axis=2)
             R = np.where(minigrid, goal * (1 - 0.9 * tau / T), goal)
             for e, end_reward in (("goal", R), ("trap", trap)):
-                v = disc * (F[e][:, s0] + end_reward)
-                better = v > best[e]
+                v = G[e][:, s0] + gamma ** j * end_reward
+                # strictly better by more than round-off: among equally good paths keep the SHORTEST
+                # (otherwise a 1e-14 rounding difference decides which length is reported)
+                bar = best[e].copy()
+                fin = np.isfinite(bar)
+                bar[fin] += 1e-12 * np.abs(bar[fin])
+                better = v > bar
                 best[e] = np.where(better, v, best[e])
                 length[e] = np.where(better, tau, length[e])
-        best["timeout"] = gamma ** (T - 1) * F["timeout"][:, s0]
+        best["timeout"] = G["timeout"][:, s0]
         length["timeout"][:] = T
         for i in range(n):
             out.append({f"ret_{e}": float(best[e][i]) for e in ENDINGS}

@@ -23,8 +23,7 @@ WINNERS = os.path.join(training_sets.ROOT, "results", "2026-11-15_laptop", "evol
 
 
 def _job(args):
-    maze_name, episodes, genome = args
-    scheme = evolve.decode(genome)
+    maze_name, episodes, scheme = args
     out = []
     for s in SEEDS:
         n = train(training_sets._maze(maze_name), scheme, s, episodes=episodes)["episodes_to_90"]
@@ -33,7 +32,10 @@ def _job(args):
 
 
 def main():
-    genomes = [json.load(open(p))["best"]["genome"] for p in sorted(glob.glob(os.path.join(WINNERS, "*_run*.json")))]
+    genomes = []                    # the winners, decoded with the gene ranges of their runs
+    for path in sorted(glob.glob(os.path.join(WINNERS, "*_run*.json"))):
+        with open(path) as f:
+            genomes.append(evolve.decode_run(json.load(f)))
     mazes = {}
     for entries in training_sets.SETS.values():
         for m, e, _ in entries:

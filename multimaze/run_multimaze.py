@@ -18,13 +18,14 @@ Options for screening (see screening/):
     --combine mean|relative|worst    how the mazes are combined into one fitness (training_sets.py)
     --variant NAME                   other gene ranges, from variants/variant_defs.py
 Results of non-default options go to their own folder, e.g. results/multimaze/A_worst_wide_progress/.
-Runs with a --variant must be re-evaluated with variants/reevaluate_variant.py (it reads the
-gene ranges from the run files).
+The gene ranges are stored in every run file ("bounds"); reevaluate.py and the other scripts
+decode the winners with them (evolve.decode_run), so variant runs need no special handling.
 """
 import argparse
 import json
 import multiprocessing as mp
 import os
+import platform
 import time
 from functools import partial
 
@@ -53,8 +54,7 @@ def main():
     a = p.parse_args()
 
     entries = training_sets.entries_of(a.set)
-    variant_defs.apply(a.variant)                         # this (parent) process
-    bounds = {g: list(v) for g, v in evolve.BOUNDS.items()}
+    bounds = variant_defs.bounds_of(a.variant)           # passed to every evaluation, never set globally
     tag = a.set + ("" if a.combine == "mean" else f"_{a.combine}") + ("" if a.variant == "default" else f"_{a.variant}")
     condition = f"multi-maze {a.set}" + ("" if a.combine == "mean" else f", {a.combine}") \
         + ("" if a.variant == "default" else f", {a.variant}")
@@ -74,11 +74,9 @@ def main():
         f"combine {a.combine}, gene ranges {a.variant}, {a.workers} workers{' (QUICK test mode)' if a.quick else ''}")
     log("first progress line after the initial population (can take a few minutes) ...")
 
-    # initializer: every worker process switches to the gene ranges of the variant (on Windows the
-    # workers re-import evolve.py with the default ranges)
-    with mp.Pool(a.workers, initializer=variant_defs.apply, initargs=(a.variant,)) as pool:
+    with mp.Pool(a.workers) as pool:
         evaluate_batch = partial(pool.map, partial(training_sets.evaluate_on_set, set_name=a.set,
-                                                   quick=a.quick, combine=a.combine))
+                                                   quick=a.quick, combine=a.combine, bounds=bounds))
         if a.algo == "mapelites":
             archive, history = evolve.map_elites(evaluate_batch, a.budget, seed=a.run, log=log)
             best = min(archive.values(), key=lambda e: e["fitness"])
@@ -94,9 +92,9 @@ def main():
     result.update(algo=a.algo, run=a.run, budget=a.budget, maze=f"training set {a.set}",
                   settings=dict(quick=True) if a.quick else {},
                   condition=condition, training_set=a.set, combine=a.combine,
-                  variant=a.variant, bounds=bounds,
+                  variant=a.variant, bounds=evolve.bounds_to_json(bounds), python=platform.python_version(),
                   training_mazes=[dict(maze=m, episodes=e, seeds=list(s)) for m, e, s in entries],
-                  best=best, best_scheme=vars(evolve.decode(best["genome"])),
+                  best=best, best_scheme=vars(evolve.decode(best["genome"], bounds=bounds)),
                   history=history, seconds=round(time.time() - t0))
     with open(path, "w") as f:
         json.dump(result, f, indent=1)

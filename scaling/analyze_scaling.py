@@ -14,8 +14,14 @@ predict), joined on the candidate key and the maze size, and produces:
                         best ending: no agent can learn it) and "learnability" (the goal is best,
                         the agent is too slow).
   4. genes.csv          among evolved schemes whose goal is the best ending: genes and margin of
-                        those that learned vs those that failed (medians, A12, Mann-Whitney with
-                        Holm), and a logistic regression over all sizes >= 2x.
+                        those that learned vs those that failed. The elites of one run are not
+                        independent (they come from the same map), so the test is run-aware: A12
+                        within every run that has both learned and failed schemes, then a
+                        Wilcoxon signed-rank test of those A12 against 0.5 across runs (Holm over
+                        all sizes and features). The pooled A12 / Mann-Whitney over all schemes is
+                        kept for description only.
+     logistic.csv       logistic regression over all sizes >= 2x (learned ~ standardised features),
+                        with 95% intervals from a cluster bootstrap that resamples whole runs.
   5. fig_size_curve.png/pdf     share of schemes that learn, and median episodes, vs maze size.
   6. fig_transfer_map.png/pdf   MAP-Elites map coloured by size limit: observed vs predicted
                                 (median over runs), plus random search if present.
@@ -37,7 +43,7 @@ import sys
 from collections import defaultdict
 
 import numpy as np
-from scipy.stats import mannwhitneyu, spearmanr
+from scipy.stats import mannwhitneyu, spearmanr, wilcoxon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -49,6 +55,11 @@ import evolve  # noqa: E402
 
 GENES = ["trap", "wall", "step", "progress", "delay"]
 ALGO_SHORT = {"mapelites": "ME", "de": "DE", "random": "RS"}
+BASELINE_LABEL = {"A1_immediate_reward_only": "A1", "A2_delayed_reward_only": "A2",
+                  "B1_immediate_reward_punish": "B1", "B2_delayed_reward_punish": "B2",
+                  "B1_trap10": "B1 trap10", "sparse_dyna": "sparse", "kenton": "Kenton",
+                  "russell_norvig": "R&N", "russell_norvig_matched": "R&N matched",
+                  "ai_safety": "AI safety", "ai_safety_matched": "AI safety matched", "minigrid": "MiniGrid"}
 
 
 # ---------------------------------------------------------------- helpers
@@ -72,6 +83,11 @@ def holm(pvals):
 
 def num(v):
     return 999.0 if v == "end" else float(v)
+
+
+def run_of(r):
+    """The evolutionary run a scheme comes from (its winner and elites share it)."""
+    return (r["source"], r["condition"], r["algo"], r["run"])
 
 
 def group_of(info):
@@ -252,7 +268,7 @@ def decomposition(rows, out):
     write(out, "decomposition.csv", table)
 
 
-def genes(rows, out, min_size=2):
+def genes(rows, out, min_size=2, boot=1000):
     print(f"\n=== 4. evolved schemes whose goal is the best ending: learned vs failed (sizes >= {min_size}x) ===")
     ev = [r for r in rows if r["kind"] != "baseline" and r["goal_best"] and r["scale"] >= min_size]
     feats = GENES + ["margin"]
@@ -264,22 +280,49 @@ def genes(rows, out, min_size=2):
         if len(L) < 3 or len(F) < 3:
             print(f"  {k}x: {len(L)} learned, {len(F)} failed: too few for a test")
             continue
+        by_run = defaultdict(lambda: ([], []))                # run -> (learned, failed)
+        for r in rs:
+            by_run[run_of(r)][0 if r["learned"] else 1].append(r)
+        mixed = {run: v for run, v in by_run.items() if v[0] and v[1]}
         for f in feats:
             x, y = [num(r[f]) for r in L], [num(r[f]) for r in F]
-            p = 1.0 if len(set(x + y)) == 1 else mannwhitneyu(x, y, alternative="two-sided").pvalue
+            p_pooled = 1.0 if len(set(x + y)) == 1 else mannwhitneyu(x, y, alternative="two-sided").pvalue
+            # run-aware: A12 inside every run with both outcomes, tested against 0.5 across runs
+            within = [a12([num(r[f]) for r in lv], [num(r[f]) for r in fv]) for lv, fv in mixed.values()]
+            d = np.array(within) - 0.5
+            if len(within) < 5:
+                p_runs = float("nan")
+            elif np.all(d == 0):
+                p_runs = 1.0
+            else:
+                p_runs = wilcoxon(d).pvalue
             tests.append(dict(size=k, feature=f, n_learned=len(L), n_failed=len(F),
                               median_learned=statistics.median(x), median_failed=statistics.median(y),
-                              A12_learned_larger=round(a12(x, y), 3), p=p))
+                              A12_learned_larger=round(a12(x, y), 3), p_pooled=p_pooled,
+                              runs_total=len(by_run), runs_with_both=len(within),
+                              median_A12_within_run=round(float(np.median(within)), 3) if within else "",
+                              runs_A12_above_half=int((d > 0).sum()), runs_A12_below_half=int((d < 0).sum()),
+                              p_runs=p_runs))
     if tests:
-        for t, pa in zip(tests, holm([t["p"] for t in tests])):
-            t["p_holm"] = pa
-            t["significant"] = pa < 0.05
-        print(f"{'size':>5s}{'feature':>10s}{'median learned':>16s}{'median failed':>15s}{'A12':>7s}{'p_holm':>9s}")
+        ok = [i for i, t in enumerate(tests) if not math.isnan(t["p_runs"])]
+        adj = holm([tests[i]["p_runs"] for i in ok]) if ok else []
         for t in tests:
+            t["p_holm"], t["significant"] = "", False
+        for i, pa in zip(ok, adj):
+            tests[i]["p_holm"], tests[i]["significant"] = float(pa), bool(pa < 0.05)
+        print("run-aware: A12 inside each run that has learned AND failed schemes, Wilcoxon of (A12 - 0.5) across runs")
+        print(f"{'size':>5s}{'feature':>10s}{'median learned':>16s}{'median failed':>15s}{'A12 pooled':>11s}"
+              f"{'runs':>6s}{'A12 in run':>11s}{'up/down':>9s}{'p_holm':>9s}")
+        for t in tests:
+            ph = f"{t['p_holm']:9.3g}" if t["p_holm"] != "" else f"{'n/a':>9s}"
+            mw = f"{t['median_A12_within_run']:11.2f}" if t["median_A12_within_run"] != "" else f"{'':>11s}"
             print(f"{t['size']:>4d}x{t['feature']:>10s}{t['median_learned']:16.3f}{t['median_failed']:15.3f}"
-                  f"{t['A12_learned_larger']:7.2f}{t['p_holm']:9.3g}{' *' if t['significant'] else ''}")
-        print("  A12 = P(the feature is larger in a scheme that learned than in one that failed);"
-              " delay 'end' = 999; * = p_holm < 0.05")
+                  f"{t['A12_learned_larger']:11.2f}{t['runs_with_both']:6d}{mw}"
+                  f"{t['runs_A12_above_half']:>5d}/{t['runs_A12_below_half']:<3d}{ph}{' *' if t['significant'] else ''}")
+        print("  A12 = P(the feature is larger in a scheme that learned than in one that failed); delay 'end' = 999;")
+        print("  runs = runs with both outcomes at that size (fewer than 5: no test); up/down = runs with A12 above /"
+              " below 0.5;\n  * = p_holm < 0.05 (Holm over all sizes and features). 'A12 pooled' treats every"
+              " scheme as independent: description only.")
         write(out, "genes.csv", tests)
     # logistic regression over all sizes >= min_size: which features predict learning?
     if len(ev) >= 20 and 0 < sum(r["learned"] for r in ev) < len(ev):
@@ -287,14 +330,37 @@ def genes(rows, out, min_size=2):
         X = np.array([[num(r[f]) for f in feats] + [r["path"]] for r in ev])
         sd = X.std(axis=0)
         keep = sd > 0
-        Xs = (X[:, keep] - X[:, keep].mean(axis=0)) / sd[keep]
+        mu = X[:, keep].mean(axis=0)
+        Xs = (X[:, keep] - mu) / sd[keep]
         y = np.array([r["learned"] for r in ev], float)
         w = logistic(Xs, y)
-        print(f"  logistic regression (learned ~ standardised features), {len(ev)} cases:")
-        coef = [(n, c) for n, c in zip([n for n, k in zip(names, keep) if k], w[1:])]
-        print("   " + "  ".join(f"{n} {c:+.2f}" for n, c in coef))
-        print("   positive = a larger value makes learning more likely (comparable sizes: features are standardised)")
-        write(out, "logistic.csv", [dict(feature=n, coefficient=round(c, 4)) for n, c in coef])
+        kept = [n for n, k in zip(names, keep) if k]
+        # cluster bootstrap: resample whole runs (with all their schemes and sizes), refit
+        runs = sorted({run_of(r) for r in ev})
+        idx_of = defaultdict(list)
+        for i, r in enumerate(ev):
+            idx_of[run_of(r)].append(i)
+        rng = np.random.default_rng(0)
+        coefs = []
+        for _ in range(boot):
+            pick = rng.integers(len(runs), size=len(runs))
+            idx = np.concatenate([idx_of[runs[j]] for j in pick])
+            if 0 < y[idx].sum() < len(idx):
+                coefs.append(logistic(Xs[idx], y[idx])[1:])
+        coefs = np.array(coefs)
+        lo, hi = (np.percentile(coefs, [2.5, 97.5], axis=0) if len(coefs) else
+                  (np.full(len(kept), np.nan), np.full(len(kept), np.nan)))
+        print(f"  logistic regression (learned ~ standardised features), {len(ev)} cases from {len(runs)} runs;"
+              f" 95% interval from {len(coefs)} cluster-bootstrap fits (whole runs resampled):")
+        for n, c, l, h in zip(kept, w[1:], lo, hi):
+            flag = " *" if l > 0 or h < 0 else ""
+            print(f"   {n:9s} {c:+6.2f}  [{l:+6.2f}, {h:+6.2f}]{flag}")
+        print("   positive = a larger value makes learning more likely (features standardised);"
+              " * = the interval excludes 0")
+        write(out, "logistic.csv", [dict(feature=n, coefficient=round(float(c), 4), ci_low=round(float(l), 4),
+                                         ci_high=round(float(h), 4), excludes_zero=bool(l > 0 or h < 0),
+                                         cases=len(ev), runs=len(runs), bootstrap_fits=len(coefs))
+                                    for n, c, l, h in zip(kept, w[1:], lo, hi)])
 
 
 # ---------------------------------------------------------------- figures
@@ -323,7 +389,7 @@ def figures(rows, lims, path_of, out):
         if any(r["learned"] for r in rs):
             med = [statistics.median(r["n90"] for r in rs if r["scale"] == k) for k in ks]
             a2.plot([path_of[k] for k in ks], med, "--", marker=".", lw=1, color="#bbbbbb")
-            a2.annotate(b.split("_")[0], (path_of[ks[-1]], med[-1]), fontsize=6, color="#888888")
+            a2.annotate(BASELINE_LABEL.get(b, b), (path_of[ks[-1]], med[-1]), fontsize=6, color="#888888")
     a1.set_xlabel("shortest path (steps)")
     a1.set_ylabel("share of schemes that learn")
     a1.set_ylim(-0.02, 1.02)

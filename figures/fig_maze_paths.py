@@ -126,12 +126,12 @@ def choose_schemes(maze, a):
               ("baseline", "Published: Russell & Norvig step cost", base["russell_norvig_matched"])]
     de = load_run(a.results, "de", a.run)
     me = load_run(a.results, "mapelites", a.run)
-    panels.append(("DE", f"DE winner (run {a.run})", evolve.decode(de["best"]["genome"])))
-    panels.append(("ME", f"MAP-Elites winner (run {a.run})", evolve.decode(me["best"]["genome"])))
+    panels.append(("DE", f"DE winner (run {a.run})", evolve.decode_run(de)))
+    panels.append(("ME", f"MAP-Elites winner (run {a.run})", evolve.decode_run(me)))
     cell = list(a.elite_cell)
     elite = [e for e in me["archive"] if e["cell"] == cell]
     if elite:
-        panels.append(("ME", f"MAP-Elites elite, map cell ({cell[0]}, {cell[1]})", evolve.decode(elite[0]["genome"])))
+        panels.append(("ME", f"MAP-Elites elite, map cell ({cell[0]}, {cell[1]})", evolve.decode_run(me, elite[0]["genome"])))
     else:
         print(f"map cell {cell} is empty in MAP-Elites run {a.run}; panel left out")
     return panels

@@ -39,7 +39,7 @@ GRIDS = {
     "wall": [0, -1.25, -2.5, -5, -10, -20],
 }
 SEEDS_START = 2000          # evolution used seeds 0-4, the re-evaluation 1000-1029
-ALGO_LABEL = {"mapelites": "ME winners", "de": "DE winners"}
+ALGO_LABEL = {"mapelites": "ME winners", "de": "DE winners", "random": "RS winners"}
 
 
 def _job(args):
@@ -50,11 +50,10 @@ def _job(args):
                 episodes_to_90=n90 if n90 is not None else evolve.PENALTY, converged=n90 is not None)
 
 
-def winner_scheme(run, bounds):
+def winner_scheme(run):
     if "best_scheme" in run:
         return RewardScheme(**run["best_scheme"])
-    variant_defs.apply_bounds(bounds)
-    return evolve.decode(run["best"]["genome"])
+    return evolve.decode_run(run)
 
 
 def summarise(rows):
@@ -84,8 +83,8 @@ def plot(summary, bounds, path):
     import matplotlib.pyplot as plt
 
     ink, muted, grid, surface = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
-    colour = {"ME winners": "#2a78d6", "DE winners": "#eb6834"}
-    marker = {"ME winners": "o", "DE winners": "s"}
+    colour = {"ME winners": "#2a78d6", "DE winners": "#eb6834", "RS winners": "#2a9d8f"}
+    marker = {"ME winners": "o", "DE winners": "s", "RS winners": "^"}
     genes = list(GRIDS)
     fig, axes = plt.subplots(2, len(genes), figsize=(3.4 * len(genes), 6.2), sharex="col", facecolor=surface)
     for c, gene in enumerate(genes):
@@ -140,7 +139,7 @@ def main():
     if not runs:
         raise SystemExit(f"no run files found in {a.runs}")
     bounds = variant_defs.bounds_of_runs(runs)
-    winners = [(r["algo"], r["run"], winner_scheme(r, bounds)) for r in runs]
+    winners = [(r["algo"], r["run"], winner_scheme(r)) for r in runs]
     seeds = range(SEEDS_START, SEEDS_START + a.seeds)
 
     jobs = [(a.maze, "as evolved", 0, algo, run, s, seed) for algo, run, s in winners for seed in seeds]

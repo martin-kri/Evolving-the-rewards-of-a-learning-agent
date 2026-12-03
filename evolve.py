@@ -18,8 +18,8 @@ Behaviour descriptors (MAP-Elites axes), measured during training, averaged over
     punishment_share     share of all feedback that was negative       [0, 1]
     mean_feedback_delay  average steps between an event and its reward  [0, MAX_DELAY]
 """
-import math
 import random
+from types import MappingProxyType
 
 from qlearning import DEFAULTS, train
 from rewards import RewardScheme
@@ -27,14 +27,18 @@ from rewards import RewardScheme
 GOAL = 10.0
 MAX_DELAY = 30                      # largest delay in steps (about 2x the shortest path)
 GENES = ["trap", "wall", "step", "progress", "delay"]
-BOUNDS = {                          # real value = low + x * (high - low)
+# Gene ranges of the main experiment: real value = low + x * (high - low).
+# Read-only on purpose: other ranges (variants/variant_defs.py) are passed to decode() and
+# evaluate() as the `bounds` argument and stored in every run file, never set globally.
+DEFAULT_BOUNDS = MappingProxyType({
     "trap": (-20.0, 0.0),           # up to 2x the goal
     "wall": (-5.0, 0.0),
     "step": (-1.0, 0.0),            # -1 per step = shortest path costs more than the goal
     "progress": (0.0, 1.0),         # potential-based shaping weight
     "delay": (0, MAX_DELAY),        # integer number of steps; 0 = immediate
-}
-PENALTY = 2 * DEFAULTS["episodes"]  # fitness of a seed that never learns
+})
+BOUNDS = DEFAULT_BOUNDS             # old name, kept for scripts that only read it
+PENALTY = 2 * DEFAULTS["episodes"]  # fitness of a seed that never learns (500 episodes -> 1000)
 EVAL_SEEDS = (0, 1, 2, 3, 4)        # seeds used DURING evolution (fresh ones for re-evaluation)
 GRID = (10, 10)                     # MAP-Elites cells along (punishment_share, delay)
 
@@ -42,14 +46,40 @@ GRID = (10, 10)                     # MAP-Elites cells along (punishment_share, 
 # ---------------------------------------------------------------------------
 # Genome <-> reward scheme
 # ---------------------------------------------------------------------------
-def decode(x, name="evolved"):
-    """Normalised genome (list of 5 floats in [0, 1]) -> RewardScheme."""
+def decode(x, name="evolved", bounds=None):
+    """Normalised genome (list of 5 floats in [0, 1]) -> RewardScheme.
+
+    bounds: gene -> (low, high), the ranges the genome was evolved with; None = DEFAULT_BOUNDS.
+    A genome means nothing without its ranges, so for a genome read from a run file use
+    decode_run(), which takes the ranges stored in the file.
+    """
+    bounds = DEFAULT_BOUNDS if bounds is None else bounds
     v = {}
     for g, xi in zip(GENES, x):
-        lo, hi = BOUNDS[g]
+        lo, hi = bounds[g]
         v[g] = lo + min(1.0, max(0.0, xi)) * (hi - lo)
     return RewardScheme(name, goal=GOAL, trap=v["trap"], wall=v["wall"], step=v["step"],
                         progress=v["progress"], delay=int(round(v["delay"])))
+
+
+def bounds_of_run(run):
+    """The gene ranges a run file was evolved with. Every run file written since 3 Dec 2026
+    stores them ("bounds"); older files of the main experiment do not and used the defaults
+    (older variant and multi-maze files always stored theirs)."""
+    return run.get("bounds") or DEFAULT_BOUNDS
+
+
+def decode_run(run, genome=None, name="evolved"):
+    """Decode a genome of a run file (default: its winner) with the ranges of that run."""
+    if genome is None:
+        genome = run["best"]["genome"]
+    return decode(genome, name=name, bounds=bounds_of_run(run))
+
+
+def bounds_to_json(bounds=None):
+    """Plain dict gene -> [low, high], for storing in a run file (None = the defaults)."""
+    bounds = DEFAULT_BOUNDS if bounds is None else bounds
+    return {g: list(bounds[g]) for g in GENES}
 
 
 def random_genome(rng):
@@ -59,11 +89,14 @@ def random_genome(rng):
 # ---------------------------------------------------------------------------
 # Fitness + descriptors
 # ---------------------------------------------------------------------------
-def evaluate(x, maze, seeds=EVAL_SEEDS, **settings):
-    """Train one agent per seed. Returns a dict with fitness and descriptors."""
-    scheme = decode(x)
+def evaluate(x, maze, seeds=EVAL_SEEDS, bounds=None, **settings):
+    """Train one agent per seed. Returns a dict with fitness and descriptors.
+    bounds: gene ranges for decode() (None = the defaults). A seed that never reaches 90 %
+    counts 2 x the training episodes (= PENALTY with the normal 500 episodes)."""
+    scheme = decode(x, bounds=bounds)
     runs = [train(maze, scheme, s, **settings) for s in seeds]
-    n90 = [r["episodes_to_90"] if r["episodes_to_90"] is not None else PENALTY for r in runs]
+    penalty = 2 * settings.get("episodes", DEFAULTS["episodes"])
+    n90 = [r["episodes_to_90"] if r["episodes_to_90"] is not None else penalty for r in runs]
     return dict(
         genome=list(x),
         fitness=sum(n90) / len(n90),

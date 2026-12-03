@@ -76,7 +76,7 @@ def main():
             result = dict(population=pop)
 
     result.update(algo=a.algo, run=a.run, budget=a.budget, maze=a.maze, settings={},
-                  best=best, best_scheme=vars(evolve.decode(best["genome"])),
+                  bounds=evolve.bounds_to_json(), best=best, best_scheme=vars(evolve.decode(best["genome"])),
                   history=history, seconds=round(time.time() - t0), trace=trace)
 
     if a.check:

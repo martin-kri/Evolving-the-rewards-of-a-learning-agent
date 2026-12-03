@@ -76,16 +76,8 @@ ALGO_SHORT = {"mapelites": "ME", "de": "DE", "random": "RS"}
 
 # ---------------------------------------------------------------- candidates
 def _decode(genome, bounds, name):
-    """Decode with the gene ranges the run was evolved with (variant runs store their own)."""
-    if not bounds:
-        return evolve.decode(genome, name=name)
-    saved = dict(evolve.BOUNDS)
-    evolve.BOUNDS.update({g: tuple(v) for g, v in bounds.items()})
-    try:
-        return evolve.decode(genome, name=name)
-    finally:
-        evolve.BOUNDS.clear()
-        evolve.BOUNDS.update(saved)
+    """Decode with the gene ranges the run was evolved with (None = the defaults)."""
+    return evolve.decode(genome, name=name, bounds=bounds or None)
 
 
 def load_candidates(dirs, elites="learning", runs=None):
@@ -189,21 +181,25 @@ def summarize(csv_path, threshold, out_dir=None, limit_rule="monotone"):
     per = []
     for (key, cond), sc in by.items():
         row = dict(info[key], drift_condition=cond)
+        exact = {}                                       # unrounded shares: every decision uses these
         limit, ok_so_far = 0, True
         for k in scales:
             v = sc.get(k, [])
             share = sum(l for l, _ in v) / len(v) if v else float("nan")
-            row[f"learned_{k}x"] = round(share, 2) if v else ""
+            row[f"learned_{k}x"] = round(share, 2) if v else ""     # rounded for the table only
+            if v:
+                exact[k] = share
             row[f"n90_{k}x"] = statistics.median(n for _, n in v) if v else ""
             if v and share >= threshold and (ok_so_far or limit_rule == "biggest"):
                 limit = k
             elif v:
                 ok_so_far = False
         row["size_limit"] = limit
+        row["_share"] = exact
         per.append(row)
     if out_dir:
         with open(os.path.join(out_dir, "summary.csv"), "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=list(per[0]))
+            w = csv.DictWriter(f, fieldnames=[c for c in per[0] if not c.startswith("_")], extrasaction="ignore")
             w.writeheader()
             w.writerows(per)
 
@@ -242,7 +238,7 @@ def summarize(csv_path, threshold, out_dir=None, limit_rule="monotone"):
             rs = groups[g]
             cells = []
             for k in scales:
-                sh = [r[f"learned_{k}x"] for r in rs if r[f"learned_{k}x"] != ""]
+                sh = [r["_share"][k] for r in rs if k in r["_share"]]
                 nn = [r[f"n90_{k}x"] for r in rs if r[f"n90_{k}x"] != ""]
                 if not sh:
                     cells.append(f"{'-':>12s}")
@@ -323,8 +319,9 @@ def main():
 
     done = set()
     if a.resume and os.path.exists(csv_path):
-        with open(csv_path) as f:
-            done = {(r["candidate"], int(r["scale"]), int(r["seed"]), _condition(r)) for r in csv.DictReader(f)}
+        with open(csv_path, newline="") as f:
+            done = {(r["candidate"], int(r["scale"]), int(r["seed"]), _condition(r)) for r in csv.DictReader(f)
+                    if r.get("trap_falls") not in (None, "")}
         jobs = [j for j in jobs if (j[0], j[1], j[4], drift_label(j[6], j[7], "" if j[8] is None else j[8]))
                 not in done]
     per_scale = defaultdict(int)
@@ -342,6 +339,13 @@ def main():
     columns = ["candidate", "source", "condition", "kind", "algo", "run", "cell", "scheme", "train_fitness",
                *GENES, "scale", "maze", "episodes", "seed", "drift", "slip", "train_slip", "learned", "n90",
                "final_success", "trap_falls"]
+    if a.resume and os.path.exists(csv_path):     # keep only complete rows (a job stopped by the time
+        with open(csv_path, newline="") as f:       # limit can leave half a line at the end), then append
+            keep = [r for r in csv.DictReader(f) if r.get("trap_falls") not in (None, "")]
+        with open(csv_path, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(keep)
     new_file = not (a.resume and os.path.exists(csv_path))
     t0, n = time.time(), 0
     with open(csv_path, "w" if new_file else "a", newline="") as f, mp.Pool(a.workers) as pool:

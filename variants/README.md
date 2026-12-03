@@ -1,9 +1,10 @@
 # Variants: trying other search ranges
 
 Side experiments for two open design questions. Nothing in the main experiment is changed:
-these scripts import the files of the repository and only overwrite the gene ranges
-(`evolve.BOUNDS`) at run time. If we decide to keep a variant, the only change needed in
-the main code is the `BOUNDS` table in `evolve.py`.
+a variant is a different set of gene ranges (`variant_defs.bounds_of()`), passed to
+`evolve.evaluate()` / `evolve.decode()` as the `bounds` argument and stored in every run file.
+If we decide to keep a variant, the only change needed in the main code is the
+`DEFAULT_BOUNDS` table in `evolve.py`.
 
 **Question 1: are the gene ranges wide enough?** In the first full experiment 6 of the 10 DE
 winners had the progress gene at the upper edge of its range (0.95 or more out of 1.0).
@@ -149,9 +150,10 @@ Two cheaper options:
 - `--variant default` reproduces `run_evolution.py` exactly (checked: same best genome and
   history for the same run seed).
 - Genomes in the run files are stored in 0..1, so they only mean something together with
-  their ranges. `run_variant.py` saves the ranges in every run file (`variant`, `bounds`)
-  and `reevaluate_variant.py` reads them from there. Do not use the plain `reevaluate.py`
-  on a variant folder: it would decode the winners with the default ranges.
-- For the same reason `plot_archive.py --gene ...` shows wrong gene values for a variant.
-  The fitness map without `--gene` is fine.
+  their ranges. Every run file stores its ranges (`bounds`; variant runs also `variant`), and
+  every script decodes a genome with the ranges of its own run file (`evolve.decode_run`):
+  `reevaluate.py`, `plot_archive.py --gene`, the figures and `scaling/` all work on variant
+  folders. `reevaluate_variant.py` only adds the folder of a variant and a check that all its
+  runs share one range. (Before 3 Dec 2026 the ranges were set globally in `evolve.BOUNDS`, and
+  `reevaluate.py` or `plot_archive.py --gene` alone used the default ranges on a variant folder.)
 - Keep one variant per folder.

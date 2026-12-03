@@ -101,8 +101,10 @@ Every step skips what already exists (a run file, a `reevaluation.csv`), so it c
 started again, and more runs or configurations can be added later. After adding runs to a
 configuration, redo its re-evaluation with `reeval --force`.
 
-On the server, `run --print-commands` prints one command per run, to start them in parallel (one
-SLURM array task each), then `reeval` and `compare` at the end.
+On the server, `run --print-commands` prints one command per run, to start them in parallel (for
+example one PBS job each, see `hpc/`), then `reeval` and `compare` at the end. A run file that
+already exists with another budget or quick setting stops `run` with a message instead of being
+skipped silently.
 
 Output in `results/screening/` (ignored by git):
 

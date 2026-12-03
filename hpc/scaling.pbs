@@ -14,6 +14,13 @@
 #   qsub hpc/scaling.pbs                         # everything, about 1-2 h on 32 cores
 #   qsub -v STEPS=e2+e5 hpc/scaling.pbs          # only some steps, joined by + (qsub -v allows no commas)
 #   qsub -v RESUME=1 hpc/scaling.pbs             # continue the training steps after a stop
+#   qsub -v DIRS=results/hpc30,TAG=hpc30,STEPS=transfer hpc/scaling.pbs   # another run set (30 runs:
+#        split the steps over several jobs to stay under 6 h; see the README, "30 runs per algorithm")
+#
+# Only the statistics changed (no training): redo them in a few seconds on the laptop, after copying
+# the results back (no computing on the login node):
+#   python scaling/analyze_scaling.py --transfer results/scaling/transfer_hpc/transfer.csv --rule results/scaling/rule_hpc/rule.csv
+#   python scaling/archive_pick.py --name archive_pick_hpc --stats-only
 #
 # Results (results/ is ignored by git; copy them back with rsync, see hpc/README or the main README):
 #   results/scaling/transfer_hpc/        transfer test 1x-4x (+ analysis/ from analyze_scaling.py)

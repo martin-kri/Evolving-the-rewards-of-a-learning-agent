@@ -14,7 +14,6 @@ Output: next to the first file, e.g. results/evolution/archive_mapelites_run0.pn
 import argparse
 import json
 import os
-import statistics
 
 import matplotlib
 matplotlib.use("Agg")
@@ -32,7 +31,7 @@ def load_grid(path, gene=None):
     for e in run["archive"]:
         i, j = e["cell"]
         if gene:
-            grid[i, j] = getattr(evolve.decode(e["genome"]), gene)
+            grid[i, j] = getattr(evolve.decode_run(run, e["genome"]), gene)
         else:
             grid[i, j] = e["fitness"]
         unconverged[i, j] = e["converged"] < len(e["n90"])

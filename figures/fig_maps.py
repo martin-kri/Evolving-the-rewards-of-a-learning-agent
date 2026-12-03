@@ -111,8 +111,8 @@ def main():
     if os.path.exists(de_trace_path):
         de = load(de_trace_path)
         de_cells = best_per_cell(de["trace"])
-        last_new = max(i for i, n in enumerate(coverage_curve(de["trace"])) if i == 0 or
-                       n > coverage_curve(de["trace"])[i - 1]) + 1
+        cov = coverage_curve(de["trace"])                  # computed once (it was recomputed per point)
+        last_new = max(i for i, n in enumerate(cov) if i == 0 or n > cov[i - 1]) + 1
         de_title = f"(b) DE, run {a.run}: cells it evaluated ({len(de_cells)})"
     else:
         print(f"no trace for DE run {a.run} in {a.trace_dir}: drawing the final population only")
@@ -161,7 +161,10 @@ def main():
                             [max(c[k] for c in rc) for k in range(m)], color=RS_COLOUR, alpha=0.15, lw=0)
         ax_cov.plot(range(1, m + 1), rmed, color=RS_COLOUR, lw=2, label=f"random-search map ({len(rc)} run{'s' if len(rc) > 1 else ''})")
         ax_cov.text(m, rmed[-1] - 2.5, f"{rmed[-1]:.0f}", color=INK, fontsize=8.5, ha="right", va="top")
-    de_traces = [load(f) for f in sorted(glob.glob(os.path.join(a.trace_dir, "de_run*.json")))]
+    # the trace of the --run run first: it is the one drawn bold, labelled and annotated
+    trace_files = sorted(glob.glob(os.path.join(a.trace_dir, "de_run*.json")),
+                         key=lambda f: os.path.basename(f) != f"de_run{a.run}.json")
+    de_traces = [load(f) for f in trace_files]
     for k, d in enumerate(de_traces):
         c = coverage_curve(d["trace"])
         ax_cov.plot(range(1, len(c) + 1), c, color=DE_COLOUR, lw=2 if k == 0 else 1.2, alpha=1 if k == 0 else 0.6,

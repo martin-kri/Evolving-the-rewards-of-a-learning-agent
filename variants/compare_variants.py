@@ -47,7 +47,11 @@ def per_winner_medians(folder):
 
 def mann_whitney(x, y):
     """Two-sided p-value and A12 = chance that a winner of x learns FASTER than one of y."""
+    if not x or not y:
+        return float("nan"), float("nan")
     wins = sum((a < b) + 0.5 * (a == b) for a in x for b in y) / (len(x) * len(y))
+    if len(set(x) | set(y)) == 1:
+        return 1.0, wins                    # every value the same: no difference (older scipy gives nan)
     try:
         from scipy.stats import mannwhitneyu
         p = mannwhitneyu(x, y, alternative="two-sided").pvalue
@@ -59,7 +63,6 @@ def mann_whitney(x, y):
 def describe(folder):
     runs = variant_defs.load_runs(folder)
     bounds = variant_defs.bounds_of_runs(runs)
-    variant_defs.apply_bounds(bounds)
     fresh = per_winner_medians(folder)
     mazes = sorted({m for m, _ in fresh}, key=lambda m: (m != TRAIN_MAZE, m))
     rows = []
@@ -83,7 +86,7 @@ def describe(folder):
                 sum(e["converged"] == len(e["n90"]) for e in r["archive"]) for r in rs)
         else:
             row["cells_filled"] = row["cells_learning"] = ""
-        schemes = [evolve.decode(r["best"]["genome"]) for r in rs]
+        schemes = [evolve.decode_run(r) for r in rs]
         for i, g in enumerate(evolve.GENES):
             row[f"gene_{g}"] = round(statistics.median(getattr(s, g) for s in schemes), 2)
             if g in variant_defs.REWARD_GENES and bounds[g][0] != bounds[g][1]:
@@ -116,7 +119,7 @@ def main():
             if d == dirs[0]:
                 ref[row["algo"]] = (train, row["budget"], row["runs"])
                 row["p_vs_reference"] = row["faster_than_reference"] = ""
-            elif row["algo"] in ref and train:
+            elif row["algo"] in ref and train and ref[row["algo"]][0]:
                 pv, a12 = mann_whitney(train, ref[row["algo"]][0])
                 row["p_vs_reference"], row["faster_than_reference"] = round(pv, 4), round(a12, 2)
                 if (row["budget"], row["runs"]) != ref[row["algo"]][1:]:
@@ -130,7 +133,7 @@ def main():
         for r in table:
             print("  ".join(f"{str(r.get(c, '')):>{w}s}" for c, w in zip(cols, width)))
 
-    mazes = [c for c in table[0] if c.startswith("n90_")]
+    mazes = list(dict.fromkeys(c for r in table for c in r if c.startswith("n90_")))   # every folder's mazes
     base = ["folder", "algo", "runs", "budget"]
     show("Learning speed of the winners on fresh seeds (median episodes to learn; lower is better)",
          base + ["evolution_fitness"] + mazes + ["pct_learned_train"],
