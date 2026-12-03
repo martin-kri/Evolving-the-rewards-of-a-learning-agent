@@ -1,0 +1,31 @@
+pairs with all 10 seeds: 2625 of 2625 started
+
+A scheme learns a size if at least 80% of its seeds reach 90% success.
+'trap is better' = the rule says a trap (or the time limit) is the best ending at that size;
+'too slow' = the goal is the best ending, but the scheme failed with 500 x size episodes.
+
+ size failure kind      pairs  learn now   share  seeds learning: before   after
+   3x trap is better       75          3      4%                      6%     11%
+   3x too slow            915        594     65%                     24%     71%
+   4x trap is better      237         45     19%                     11%     27%
+   4x too slow           1398       1002     72%                     18%     76%
+  all trap is better      312         48     15%                     10%     23%
+  all too slow           2313       1596     69%                     20%     74%
+
+Fisher's exact test, learn now vs still fail, 'trap is better' vs 'too slow': p = 3.2e-75
+
+by feedback delay (the rule assumes the agent maximises the true return; with long delays a
+tabular learner cannot credit a reward to the move that earned it):
+  delay 0 to 20      trap is better    173 pairs, learn now    1 (1%)
+  delay 0 to 20      too slow         1060 pairs, learn now  775 (73%)
+  delay 20 or more   trap is better    139 pairs, learn now   47 (34%)
+  delay 20 or more   too slow         1253 pairs, learn now  821 (66%)
+
+'too slow' pairs: learn now 1596, some seeds 373, not one seed 344 (a possible third kind of failure)
+  medians, learn now vs not one seed:
+    margin       +0.68    +0.45
+    trap         -3.88    -0.39
+    wall         -0.31    -0.20
+    step         -0.41    -0.08
+    progress     +0.04    +0.07
+    delay       +20.00   +22.00

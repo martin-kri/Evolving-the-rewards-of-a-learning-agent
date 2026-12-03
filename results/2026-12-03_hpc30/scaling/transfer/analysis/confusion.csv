@@ -1,0 +1,6 @@
+size,schemes,ok_learned,ok_failed,fail_failed,fail_learned,fail_prediction_correct,failures_explained_by_rule
+1,2741,2613,128,0,0,,0.0
+2,2741,2352,368,21,0,1.0,0.054
+3,2741,1745,918,75,3,0.962,0.076
+4,2741,1091,1401,237,12,0.952,0.145
+all,10964,7801,2815,333,15,0.957,0.106

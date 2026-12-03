@@ -1,0 +1,29 @@
+size,group,schemes,failed,incentive,learnability
+1,DE winners,30,0,0,0
+1,ME elites,1601,92,0,92
+1,ME winners,30,0,0,0
+1,RS elites,1044,32,0,32
+1,RS winners,30,0,0,0
+1,hand-made,6,4,0,4
+1,all evolved,2735,124,0,124
+2,DE winners,30,0,0,0
+2,ME elites,1601,277,17,260
+2,ME winners,30,0,0,0
+2,RS elites,1044,109,4,105
+2,RS winners,30,0,0,0
+2,hand-made,6,3,0,3
+2,all evolved,2735,386,21,365
+3,DE winners,30,0,0,0
+3,ME elites,1601,684,58,626
+3,ME winners,30,0,0,0
+3,RS elites,1044,306,17,289
+3,RS winners,30,0,0,0
+3,hand-made,6,3,0,3
+3,all evolved,2735,990,75,915
+4,DE winners,30,0,0,0
+4,ME elites,1601,1088,188,900
+4,ME winners,30,0,0,0
+4,RS elites,1044,547,49,498
+4,RS winners,30,0,0,0
+4,hand-made,6,3,0,3
+4,all evolved,2735,1635,237,1398
