@@ -62,8 +62,17 @@ qsub -v ALGO=mapelites hpc/evolve_array.pbs    # job array, run seeds 0..9, 8 co
 qsub -v ALGO=de        hpc/evolve_array.pbs
 qsub -v ALGO=random    hpc/evolve_array.pbs
 qsub hpc/reeval.pbs                            # reevaluate.py (30 fresh seeds) + analyze.py, 32 cores
+qsub -v QUICK=1 hpc/scaling.pbs                # smoke test of the scaling analyses, ~5-10 min
+qsub hpc/scaling.pbs                           # transfer test, rule, scaling analysis, archive test, E2, E5 (~1-2 h)
 qstat -t -u $USER                              # status of every run
 ```
+
+`hpc/scaling.pbs` runs the scaling analyses on the HPC runs (`results/2026-12-01_hpc`) in order and
+writes `results/scaling/{transfer,rule,archive_pick}_hpc/`, `results/e2_retest_hpc/` and
+`results/discount_hpc/`; `qsub -v STEPS=e2+e5 hpc/scaling.pbs` runs only some steps, `RESUME=1`
+continues after a stop, `STEPS=...+drift+noprog` adds the drift test and the no-progress transfer.
+Copy the results back from the laptop with `rsync -avzP <user>@hpc3-login1.unitn.it:Evolving-the-rewards-of-a-learning-agent/results/scaling/ results/scaling/`
+(and the same for `results/e2_retest_hpc` and `results/discount_hpc` into `results/`).
 
 Variants and other budgets: `qsub -v ALGO=de,VARIANT=wide_x2 hpc/evolve_array.pbs`,
 `qsub -v ALGO=de,BUDGET=2000 hpc/evolve_array.pbs`. Results go to `results/hpc/`; copy them back

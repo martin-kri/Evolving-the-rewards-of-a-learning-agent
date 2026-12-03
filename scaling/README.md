@@ -309,7 +309,9 @@ python scaling/retest.py --analyze --csv results/2026-11-29_e2_retest/retest.csv
 ```
 
 With twice the episodes the exploration also lasts twice as long, so compare "learned or not",
-not N90.
+not N90. For another run set, give its runs, transfer test and rule: `--dirs results/2026-12-01_hpc
+--transfer results/scaling/transfer_hpc/transfer.csv --rule results/scaling/rule_hpc/rule.csv
+--out results/e2_retest_hpc` (this is what `hpc/scaling.pbs` does).
 
 ## Results (29 Nov 2026, all runs, `results/2026-11-29_e2_retest/`)
 
@@ -355,6 +357,9 @@ python scaling/discount.py                    # 30 winners x 5 steps x 2x, 3x x 
 python scaling/discount.py --resume           # continue after a stop
 python scaling/discount.py --analyze          # the tables (also while it runs)
 ```
+
+For another run set: `--dirs results/2026-12-01_hpc --out results/discount_hpc` (as in
+`hpc/scaling.pbs`).
 
 Defaults: steps -0.5, -0.6, -0.7, -0.8, -1.0 (with progress 0.1, -0.3 and -0.4 almost never make
 a trap the best ending; the predictions change with gamma mostly between -0.5 and -1.0); gammas

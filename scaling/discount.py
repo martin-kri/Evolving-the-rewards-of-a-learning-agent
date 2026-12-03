@@ -20,7 +20,8 @@ Run from the repository folder (Python 3.12 or newer, like the other runs):
     python scaling/discount.py --analyze           # the tables (also while it runs)
 
 Writes results/discount/predictions.csv, results/discount/discount.csv and run_info.json
-(results/ is ignored by git). Seeds 6000-6009, as in the transfer test; 500 x size episodes.
+(results/ is ignored by git). Another run set, e.g. the HPC runs:
+    python scaling/discount.py --dirs results/2026-12-01_hpc --out results/discount_hpc Seeds 6000-6009, as in the transfer test; 500 x size episodes.
 Pilot (3 seeds): where the rule said trap, 0 of 51 variants learned; where it said goal, 11 of 29.
 
 Why these step penalties: with progress 0.1, steps of -0.3 and -0.4 almost never make a trap the
@@ -63,7 +64,7 @@ SEC = {2: 0.2, 3: 0.4}          # seconds per run on one core (measured: 360 run
 
 def variants(a):
     """(winner candidate, variant scheme) for every winner and step penalty."""
-    winners = [c for c in transfer.load_candidates([SNAP], "none", a.runs) if c["kind"] == "winner"]
+    winners = [c for c in transfer.load_candidates(a.dirs, "none", a.runs) if c["kind"] == "winner"]
     out = []
     for c in winners:
         for s in a.steps:
@@ -275,7 +276,11 @@ def analyze(a):
 
 
 def main():
+    global OUT, PRED_CSV, RUNS_CSV
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--dirs", nargs="+", default=[SNAP],
+                   help="folder(s) with the runs whose winners are used (default: 2026-11-26_scaling)")
+    p.add_argument("--out", default=OUT, help="output folder (default: results/discount)")
     p.add_argument("--gammas", nargs="+", type=float, default=[0.90, 0.95, 0.99])
     p.add_argument("--steps", nargs="+", type=float, default=[-0.5, -0.6, -0.7, -0.8, -1.0])
     p.add_argument("--progress", type=float, default=0.1)
@@ -290,6 +295,7 @@ def main():
     p.add_argument("--analyze", action="store_true")
     p.add_argument("--csv", help="--analyze: the discount.csv to read (default: results/discount/discount.csv)")
     a = p.parse_args()
+    OUT, PRED_CSV, RUNS_CSV = a.out, os.path.join(a.out, "predictions.csv"), os.path.join(a.out, "discount.csv")
     if a.analyze:
         analyze(a)
     else:

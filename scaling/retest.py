@@ -13,6 +13,10 @@ Run from the repository folder (Python 3.12 or newer, like the other runs):
     python scaling/retest.py --dry-run             # only count the runs
     python scaling/retest.py --analyze --csv results/2026-11-29_e2_retest/retest.csv   # the saved run
 
+Another run set (e.g. the HPC runs), with its own transfer test and rule:
+    python scaling/retest.py --dirs results/2026-12-01_hpc --transfer results/scaling/transfer_hpc/transfer.csv \
+        --rule results/scaling/rule_hpc/rule.csv --out results/e2_retest_hpc
+
 Reads results/2026-11-26_scaling (the transfer test and the rule), writes
 results/e2_retest/retest.csv (same columns as transfer.csv; results/ is ignored by git).
 The run of 29 Nov 2026 (all 893 pairs, Python 3.13) is saved in results/2026-11-29_e2_retest/.
@@ -71,10 +75,10 @@ def short(key):
 def run(a):
     pairs, info, _ = failed_pairs(set(a.scales), set(a.runs or []), a.threshold)
     schemes = {short(transfer.candidate_key(c)): c["scheme"]
-               for c in transfer.load_candidates([SNAP], "learning", None)}
+               for c in transfer.load_candidates(a.dirs, "learning", None)}
     missing = [k for k, _ in pairs if short(k) not in schemes]
     if missing:
-        raise SystemExit(f"{len(missing)} failed schemes not found in {SNAP}/evolution, e.g. {missing[0]}")
+        raise SystemExit(f"{len(missing)} failed schemes not found in {a.dirs}, e.g. {missing[0]}")
     seeds = list(range(transfer.SEEDS_START, transfer.SEEDS_START + a.seeds))
     done = set()
     if a.resume and os.path.exists(OUT_CSV):
@@ -193,7 +197,13 @@ def analyze(a):
 
 
 def main():
+    global TRANSFER_CSV, RULE_CSV, OUT_DIR, OUT_CSV
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--dirs", nargs="+", default=[SNAP],
+                   help="folder(s) with the runs (evolution/*.json) the transfer test used (default: 2026-11-26_scaling)")
+    p.add_argument("--transfer", default=TRANSFER_CSV, help="the transfer.csv whose failures are retested")
+    p.add_argument("--rule", default=RULE_CSV, help="the rule.csv for the same runs (failure kind)")
+    p.add_argument("--out", default=OUT_DIR, help="output folder (default: results/e2_retest)")
     p.add_argument("--runs", nargs="+", type=int, help="only these run numbers (default: all)")
     p.add_argument("--scales", nargs="+", type=int, default=[3, 4])
     p.add_argument("--factor", type=int, default=2, help="episodes = factor x 500 x size (default 2)")
@@ -206,6 +216,8 @@ def main():
     p.add_argument("--csv", help="--analyze: the retest.csv to read (default: results/e2_retest/retest.csv)")
     p.add_argument("--delay-split", type=float, default=20, help="--analyze: delay (steps) where the table splits")
     a = p.parse_args()
+    TRANSFER_CSV, RULE_CSV = a.transfer, a.rule
+    OUT_DIR, OUT_CSV = a.out, os.path.join(a.out, "retest.csv")
     if a.analyze:
         analyze(a)
     else:

@@ -1,0 +1,88 @@
+#!/bin/bash
+#PBS -N rewards_scaling
+#PBS -q shortCPUQ
+#PBS -l select=1:ncpus=32:mem=16gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -o logs/
+#
+# The scaling analyses on one run set (default: the HPC runs in results/2026-12-01_hpc), in order:
+#   transfer  rule  analyze  archive  e2  e5          (default)
+#   drift  noprog                                     (optional, add them to STEPS)
+#
+#   qsub -v QUICK=1 hpc/scaling.pbs              # smoke test first: run 0 only, 2 seeds, ~10 min
+#   qsub hpc/scaling.pbs                         # everything, about 1-2 h on 32 cores
+#   qsub -v STEPS=e2+e5 hpc/scaling.pbs          # only some steps, joined by + (qsub -v allows no commas)
+#   qsub -v RESUME=1 hpc/scaling.pbs             # continue the training steps after a stop
+#
+# Results (results/ is ignored by git; copy them back with rsync, see hpc/README or the main README):
+#   results/scaling/transfer_hpc/        transfer test 1x-4x (+ analysis/ from analyze_scaling.py)
+#   results/scaling/rule_hpc/            trap-vs-goal rule, compared with the transfer test
+#   results/scaling/archive_pick_hpc/    archive test: pick on 2x, test on 3x and 4x with fresh seeds
+#   results/e2_retest_hpc/               E2: failures at 3x/4x retrained with twice the episodes
+#   results/discount_hpc/                E5: the winners' variants at gamma 0.90, 0.95, 0.99
+#   results/scaling/drift_hpc/           (drift) winners at 4 drift levels
+#   results/scaling/transfer_noprog_hpc/ (noprog) needs the no-progress runs first:
+#        qsub -v ALGO=mapelites,VARIANT=no_progress hpc/evolve_array.pbs   (and ALGO=de)
+
+cd "${PBS_O_WORKDIR:-.}"
+if command -v module >/dev/null 2>&1; then module load Python/3.11.5-GCCcore-13.2.0; fi
+if [ -f "$HOME/venv-rewards/bin/activate" ]; then source "$HOME/venv-rewards/bin/activate"; fi
+set -euo pipefail
+
+PY=${PY:-python}
+DIRS=${DIRS:-results/2026-12-01_hpc}
+TAG=${TAG:-hpc}
+STEPS=${STEPS:-transfer+rule+analyze+archive+e2+e5}
+W=${NCPUS:-8}
+RES=""; if [ "${RESUME:-0}" = "1" ]; then RES="--resume"; fi
+
+# full settings
+RUNS=""; SEEDS=10; SCALES="1 2 3 4"; ARCH_TEST="3 4"; ARCH_SEEDS=20; E2_SCALES="3 4"; E5_EXTRA=""
+if [ "${QUICK:-0}" = "1" ]; then           # smoke test: small but every step runs
+    TAG="${TAG}_quick"; RUNS="--runs 0"; SEEDS=2; SCALES="1 2 3"; ARCH_TEST="3"; ARCH_SEEDS=2
+    E2_SCALES="3"; E5_EXTRA="--scales 2 --steps -0.6 -0.8 --gammas 0.95 0.99"
+fi
+
+T=results/scaling/transfer_$TAG/transfer.csv
+R=results/scaling/rule_$TAG/rule.csv
+echo "commit $(git rev-parse --short HEAD 2>/dev/null || echo '?')  python $($PY --version 2>&1)  workers $W"
+echo "runs: $DIRS ${RUNS:-(all)}  steps: $STEPS  tag: $TAG"
+
+step() { echo; echo "=== $1  $(date '+%Y-%m-%d %H:%M:%S')"; }
+has() { [[ "+$STEPS+" == *"+$1+"* ]]; }
+
+if has transfer; then step transfer
+    $PY -u scaling/transfer.py --dirs $DIRS $RUNS --seeds $SEEDS --scales $SCALES \
+        --name transfer_$TAG --workers $W $RES
+fi
+if has rule; then step rule
+    $PY -u scaling/rule.py --dirs $DIRS $RUNS --scales $SCALES --transfer $T --name rule_$TAG
+fi
+if has analyze; then step analyze
+    $PY -u scaling/analyze_scaling.py --transfer $T --rule $R
+fi
+if has archive; then step archive
+    $PY -u scaling/archive_pick.py --dirs $DIRS $RUNS --transfer $T --test-scales $ARCH_TEST \
+        --seeds $ARCH_SEEDS --name archive_pick_$TAG --workers $W
+fi
+if has e2; then step "e2 (double budget)"
+    $PY -u scaling/retest.py --dirs $DIRS --transfer $T --rule $R --out results/e2_retest_$TAG \
+        $RUNS --scales $E2_SCALES --seeds $SEEDS --workers $W $RES
+    $PY -u scaling/retest.py --transfer $T --rule $R --out results/e2_retest_$TAG \
+        --scales $E2_SCALES --seeds $SEEDS --analyze | tee results/e2_retest_$TAG/analysis.txt
+fi
+if has e5; then step "e5 (discount factor)"
+    $PY -u scaling/discount.py --dirs $DIRS --out results/discount_$TAG $RUNS --seeds $SEEDS \
+        $E5_EXTRA --workers $W $RES
+    $PY -u scaling/discount.py --out results/discount_$TAG --analyze | tee results/discount_$TAG/analysis.txt
+fi
+if has drift; then step drift
+    $PY -u scaling/transfer.py --dirs $DIRS $RUNS --elites none --seeds $SEEDS --scales $SCALES \
+        --drift uniform:0.1 uniform:0.2 uniform:0.3 sideways:0.2 --name drift_$TAG --workers $W $RES
+fi
+if has noprog; then step "noprog (transfer of the no-progress winners)"
+    $PY -u scaling/transfer.py --dirs results/variants/no_progress $RUNS --elites none --seeds $SEEDS \
+        --scales $SCALES --name transfer_noprog_$TAG --workers $W $RES
+fi
+step done
