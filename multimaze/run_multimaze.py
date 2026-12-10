@@ -10,7 +10,8 @@ Run from the repository folder:
     python multimaze/run_multimaze.py --algo mapelites --run 0                          # full run, set A
     python multimaze/run_multimaze.py --algo de --run 0
     python multimaze/run_multimaze.py --algo random --run 0
-    python multimaze/run_multimaze.py --set B --algo mapelites --run 0                  # later, server
+    python multimaze/run_multimaze.py --set S --algo mapelites --run 0                  # set S ("sizes")
+On the cluster: hpc/multimaze_array.pbs (all three algorithms of one run number per job).
 
 --set single gives exactly the same numbers as run_evolution.py (a check of this code).
 

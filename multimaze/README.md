@@ -1,18 +1,176 @@
 # Multi-maze evolution
 
-Step 2 of the plan in the main README. In the main experiment every reward scheme is scored on
-one maze (`dyna_9x6_3traps`), and the evolved schemes are specialists for that maze: they beat
-the hand-made schemes there, but mostly not on unseen mazes, and on the 3x bigger copy the
-hand-made B1 is as fast. Here the fitness is measured on a **set of mazes of different sizes and
-layouts**, so evolution has to find schemes that work across them, as in Singh et al. (2010) and
-Niekum (2010), who measure fitness over a distribution of environments.
-
-Question: do schemes evolved on several small mazes learn bigger and unseen mazes faster than
-the single-maze schemes and the hand-made ones?
+In the main experiment every reward scheme is scored on one maze (`dyna_9x6_3traps`), and the
+evolved schemes are specialists for that maze: they beat the hand-made schemes there, but mostly
+not on unseen mazes, and on the 4x bigger copy their lead over the hand-made B1 is gone. The
+trap-vs-goal rule (`scaling/`) says why: the reward terms that depend on the path length (step
+cost, the margin of the goal over a trap) are tuned to a path of 16 steps. Here the fitness is
+measured on a **set of mazes**, so evolution has to find schemes that work across them, as in
+Singh et al. (2010) and Niekum (2010), who measure fitness over a distribution of environments.
 
 Nothing else changes: same genome and ranges, same algorithms (MAP-Elites, DE, random search),
-same budget of 5000 evaluations, same output format. The existing runs in
-`results/2026-11-15_laptop` are the **single-maze** condition.
+same budget of 5000 evaluations, same output format. The 30 runs per algorithm in
+`results/2026-12-03_hpc30` are the **single-maze** condition.
+
+## The experiment (plan written on 5 Dec 2026, committed on 7 Dec 2026)
+
+Everything in this section except "Deviations" and "How to run it" was written on 5 Dec 2026,
+before we had seen any multi-maze result, and has not been changed since. It was committed on
+7 Dec 2026, after the first 10 runs per algorithm of set A had been made and looked at (see
+"Deviations"). Any later change is listed under "Deviations" with a reason.
+
+### Question
+
+**What kind of training variety makes evolved rewards transfer: different layouts, different
+sizes, or both?**
+
+### Conditions
+
+| Condition | Set | Small-maze runs per evaluation | 2x runs (1000 episodes) | Runs per evaluation |
+| --- | --- | --- | --- | --- |
+| Single | `single` (existing runs, `results/2026-12-03_hpc30`) | `dyna_9x6_3traps`, seeds 0-4 | none | 5 |
+| Layouts | `A` | `dyna_9x6_3traps` + 5 random mazes, 1 seed each (0-5) | none | 6 |
+| Sizes | `S` | `dyna_9x6_3traps`, seeds 0-5 | `dyna_18x12_3traps`, seeds 6, 7 | 8 |
+| Both | `B` | as Layouts | as Sizes | 8 |
+
+The four conditions form a 2x2 design: Sizes and Both differ only in whether the six small runs
+are on one layout or on six; Layouts and Both differ only in the 2x runs. (Single has 5 small runs
+instead of 6; it is kept because it is the main experiment of the report.)
+
+Every condition: 30 runs per algorithm (run numbers 0-29, as in Single), budget 5000 evaluations,
+`--combine mean`, the default gene ranges, Python 3.11.5 on the cluster. The run number sets the
+starting genomes, so run N of every condition starts from the same genomes as run N of Single.
+
+### Tests: what is held out
+
+| Maze | Single | Layouts | Sizes | Both | Used as |
+| --- | --- | --- | --- | --- | --- |
+| 1x (`dyna_9x6_3traps`) | trained | trained | trained | trained | cost of being a generalist |
+| 2x (`dyna_18x12_3traps`) | held out | held out | trained | trained | reported, not a main test |
+| 3x, 4x (`dyna_27x18_3traps`, `dyna_36x24_3traps`) | held out | held out | held out | held out | **main test (bigger mazes)** |
+| 5 unseen random mazes (`unseen_*`) | held out | held out | held out | held out | **main test (other layouts)** |
+
+All tests use the protocols the Single condition was already tested with, so its numbers are
+reused and nothing is retrained for it:
+
+- 3x and 4x: `scaling/archive_pick.py`, 20 fresh seeds (8000-8019), 500 episodes per size step
+  (1500 at 3x, 2000 at 4x), a seed that never reaches 90% counts as 2 x episodes.
+- Unseen mazes and 1x: `reevaluate.py`, 30 fresh seeds (1000-1029), 500 episodes, 1000 for a seed
+  that never reaches 90%.
+
+### Main outcomes and tests
+
+The unit is one run: the winner of the run (best training fitness), and its mean episodes to 90%
+over the test seeds.
+
+| Outcome | Value per run |
+| --- | --- |
+| O1 | the winner's mean episodes on the 3x copy |
+| O2 | the winner's mean episodes on the 4x copy |
+| O3 | the mean over the 5 unseen random mazes of the winner's mean episodes on each |
+
+Each multi-maze condition is compared with Single on each outcome: 3 conditions x 3 outcomes = 9
+tests, two-sided Mann-Whitney U, effect size A12 (the probability that a winner of the condition
+needs fewer episodes than a single-maze winner), Holm correction over the 9 tests, alpha 0.05. The
+three algorithms are pooled (90 winners per condition, 30 of each algorithm in every condition),
+because the question is about the training set, not the algorithm.
+
+### Predictions (from the trap-vs-goal rule)
+
+| | O1 (3x) | O2 (4x) | O3 (unseen layouts) |
+| --- | --- | --- | --- |
+| Layouts vs Single | no gain (A12 near 0.5) | no gain | faster |
+| Sizes vs Single | faster | faster | no prediction |
+| Both vs Single | faster | faster | faster |
+
+- Mechanism: the Sizes and Both winners have a smaller step cost, more progress shaping and a
+  larger margin of the goal at 3x and 4x than the Single winners.
+- Cost: on the 1x maze the multi-maze winners are not faster than the Single winners, possibly
+  slower.
+
+How the results are read: "size variety helps on bigger mazes" if Sizes vs Single is significant
+with A12 > 0.5 at both 3x and 4x; if only at 3x, it helps up to 1.5 times the largest training
+size; otherwise there is no evidence that it helps. The same reading for Both on O1/O2 and for
+Layouts and Both on O3. A result against a prediction is reported as it is.
+
+### Secondary analyses (reported, not used for the main conclusion)
+
+1. The same 9 tests per algorithm (27 tests, Holm over the 27).
+2. The 2x2 contrasts: Both vs Layouts on O1/O2 (does the 2x copy help when the layouts already
+   vary?) and Both vs Sizes on O3 (do varied layouts help when the sizes already vary?).
+3. Two remedies with the same information (the 2x copy): the Sizes winners vs the picks from the
+   single-maze maps (ME pick, RS pick in `results/2026-12-03_hpc30/scaling/archive_pick`) on O1 and
+   O2. The pick uses the 2x copy after evolution, Sizes during evolution.
+4. Every winner vs B1 on 3x and 4x (per winner, Mann-Whitney U over the 20 seeds, counted as
+   faster / no difference / slower), as in `archive_pick.py`.
+5. The cost on the 1x maze: each condition vs Single (reevaluation, 30 seeds).
+6. The share of the MAP-Elites and random-search elites that learn each size (transfer test, at
+   least 8 of 10 seeds), per condition.
+7. The genes and the rule's margins of the winners, per condition.
+8. A tuned hand-made baseline: B1 with its progress weight and step cost chosen by a grid search
+   on each training set (same fitness and seeds as evolution), then tested like a winner.
+
+### Fixed rules
+
+- All 30 runs per algorithm and condition count. A run that crashes is run again with the same
+  run number. No run is added or removed after looking at the results.
+- The comparison script and the tuned B1 (secondary 8) are written after the runs; they follow
+  this plan and do not change it.
+
+### Deviations from the plan
+
+1. **Set A, runs 0-9, were made before this plan was committed** (snapshot
+   `results/2026-12-07_multimaze/A`), with the code that was on GitHub then. Their settings are the
+   ones in this plan (training mazes and seeds, budget, fitness, gene ranges), and that code gives
+   the same numbers as this version: the fitness of three of the winners (one per algorithm),
+   recomputed with this version, is identical, and the baselines in their re-evaluation are
+   identical to those of the single-maze runs. They are kept as runs 0-9 of the Layouts condition.
+2. **Their re-evaluation was looked at before the commit.** On 10 runs per algorithm against
+   Single: O3 (unseen layouts) A12 = 0.62, p = 0.058; no difference on the 1x, 2x and 3x mazes (3x
+   with 500 episodes, not the O1 protocol); the step cost of the winners is stronger than in Single
+   (median -0.78 vs -0.61). Nothing in the plan was changed after seeing this.
+3. **Order:** Layouts is completed first (runs 10-29), then Sizes and Both.
+
+### How to run it (cluster)
+
+`hpc/multimaze_array.pbs` runs one run number per job, all three algorithms one after another
+(about 30 min for A and 1 h for S and B with 8 cores). The queue accepts about 30 jobs per user, so
+one set at a time.
+
+**Step 1, Layouts (set A), runs 10-29.** Runs 0-9 are copied from the snapshot into the working
+folder, so that the tests run once on all 30 runs per algorithm:
+
+```
+mkdir -p results/multimaze/A/evolution
+cp results/2026-12-07_multimaze/A/evolution/*.json results/multimaze/A/evolution/
+qsub -J 0-1 -v SET=A,BUDGET=200,QUICK=1,OUT=results/mm_smoke/A/evolution hpc/multimaze_array.pbs   # smoke test, a few minutes
+# when both jobs are done (qstat -u $USER): 6 files in results/mm_smoke/A/evolution and no "!!" in the
+# job output (logs/), then: rm -r results/mm_smoke
+qsub -J 10-29 -v SET=A hpc/multimaze_array.pbs     # 20 jobs -> results/multimaze/A/evolution
+# when ls results/multimaze/A/evolution/*.json | wc -l gives 90:
+qsub -v DIR=results/multimaze/A hpc/reeval.pbs
+qsub -v DIRS=results/multimaze/A,TAG=mm_A,STEPS=transfer+rule+analyze+archive hpc/scaling.pbs
+```
+
+**Step 2, Sizes (S) and Both (B):**
+
+```
+qsub -v SET=S hpc/multimaze_array.pbs        # runs 0-29 -> results/multimaze/S/evolution
+# when ls results/multimaze/S/evolution/*.json | wc -l gives 90:
+qsub -v SET=B hpc/multimaze_array.pbs
+# when results/multimaze/B/evolution has 90 files: the tests (4 jobs, 32 cores each)
+for S in S B; do
+  qsub -v DIR=results/multimaze/$S hpc/reeval.pbs
+  qsub -v DIRS=results/multimaze/$S,TAG=mm_$S,STEPS=transfer+rule+analyze+archive hpc/scaling.pbs
+done
+```
+
+A job that stopped can be submitted again: finished runs are skipped (`qsub -J 7-8 -v SET=S ...`
+redoes run numbers 7 and 8). If a scaling job stops at the 6 h limit, submit it again with
+`RESUME=1` added to its `-v` list (it continues the transfer test where it stopped). Outputs:
+`results/multimaze/<set>/{evolution,reevaluation.csv,analysis}` and
+`results/scaling/{transfer,rule,archive_pick}_mm_<set>/`. Copy them back with
+`rsync -avzP <user>@hpc3-login1.unitn.it:Evolving-the-rewards-of-a-learning-agent/results/ results/`.
 
 ## The training set (set A)
 
@@ -71,7 +229,9 @@ fitness (a MAP-Elites run: about 21 instead of 17 minutes on the laptop).
   fitness (the random part shrinks by about 30%), which should reduce the winner's curse; about
   2x the cost of A (a MAP-Elites run: about 42 minutes on the laptop). For screening: A vs A2.
 - `B`: set A plus the 2x copy of the training maze (`dyna_18x12_3traps`, 1000 episodes, 2 seeds).
-  About 2.5x the cost. For later, on the server.
+  About 2.5x the cost. "Both" in the experiment above.
+- `S`: the training maze with 6 seeds plus the same 2x entry as B (8 runs per evaluation, like B).
+  About the cost of B. "Sizes" in the experiment above.
 
 To make a new set, add an entry to `SETS` in `training_sets.py`.
 
@@ -103,9 +263,10 @@ one range only and writes `reevaluation.csv` next to the runs.
 To compare many of these settings cheaply before full runs, see `screening/`, which also uses
 five separate validation mazes (`valid_*`) to choose between them.
 
-## How to run
+## How to run on the laptop
 
-From the repository folder (PowerShell):
+For tests and small checks (the experiment runs on the cluster, see above). From the repository
+folder (PowerShell):
 
 ```
 python multimaze/run_multimaze.py --algo mapelites --run 0 --budget 200 --quick     # smoke test, ~20 s
@@ -113,6 +274,7 @@ python multimaze/run_multimaze.py --algo mapelites --run 0 --budget 200 --quick 
 0..9 | ForEach-Object { python multimaze/run_multimaze.py --algo mapelites --run $_ }
 0..9 | ForEach-Object { python multimaze/run_multimaze.py --algo de --run $_ }
 0..9 | ForEach-Object { python multimaze/run_multimaze.py --algo random --run $_ }
+python multimaze/run_multimaze.py --set S --algo de --run 0                          # another set
 
 python reevaluate.py --runs results/multimaze/A/evolution --out results/multimaze/A/reevaluation.csv
 python analyze.py --dir results/multimaze/A
@@ -120,15 +282,13 @@ python analyze.py --dir results/multimaze/A
 
 Results go to `results/multimaze/<set>/` (ignored by git, like all of `results/`).
 
-To compare single-maze and multi-maze winners, both have to be re-evaluated on the same mazes and
-seeds. The saved snapshot was re-evaluated before the scaled and the unseen random mazes existed,
-so re-evaluate a copy of its runs (the snapshot itself stays unchanged):
+To compare single-maze and multi-maze winners, both have to be tested on the same mazes and seeds.
+The single-maze condition (`results/2026-12-03_hpc30`) was already re-evaluated with the current
+test mazes and seeds, so only the multi-maze folders need `reevaluate.py`. A quick side-by-side
+look (the planned tests come from the comparison script written after the runs):
 
 ```
-New-Item -ItemType Directory -Force results/single/evolution
-Copy-Item results/2026-11-15_laptop/evolution/*_run*.json results/single/evolution/
-python reevaluate.py --runs results/single/evolution --out results/single/reevaluation.csv
-python variants/compare_variants.py --dirs results/single results/multimaze/A
+python variants/compare_variants.py --dirs results/2026-12-03_hpc30 results/multimaze/A results/multimaze/S results/multimaze/B
 ```
 
 `compare_variants.py` prints the fresh-seed learning speed of the winners on every test maze, a

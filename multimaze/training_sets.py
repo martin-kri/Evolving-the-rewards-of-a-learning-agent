@@ -27,7 +27,10 @@ Sets:
     A2      A with 2 training runs per maze (12 per evaluation): less noise in the fitness,
             about 2x the cost of A.
     B       A plus the 2x copy of the training maze (1000 episodes, 2 seeds): about 2.5x the
-            cost. For later, on the server.
+            cost. "Both" (layouts and sizes) in the multi-maze experiment (README).
+    S       dyna_9x6_3traps with 6 seeds plus the same 2x entry as B: 8 runs per evaluation,
+            like B. "Sizes" in the multi-maze experiment: S and B differ only in whether the
+            six small runs are on one layout or on six.
 
 The random mazes are stored as text in gridmaze.LAYOUTS (train_*), together with five random
 mazes that are never used for training (unseen_*), for testing.
@@ -59,6 +62,10 @@ SETS = {
     "A": _A,
     "A2": [(m, e, (s[0], s[0] + 6)) for m, e, s in _A],      # A with 2 runs per maze (seeds 0-11)
     "B": _A + [("dyna_18x12_3traps", 1000, (6, 7))],
+    # S ("sizes"): the training maze at two sizes, no other layouts. Same number of runs and the
+    # same 2x entry as B, so S and B differ only in the six small runs (one layout vs six).
+    "S": [("dyna_9x6_3traps", 500, (0, 1, 2, 3, 4, 5)),
+          ("dyna_18x12_3traps", 1000, (6, 7))],
 }
 
 

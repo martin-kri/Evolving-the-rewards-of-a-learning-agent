@@ -1,0 +1,61 @@
+#!/bin/bash
+#PBS -N rewards_mm
+#PBS -q shortCPUQ
+#PBS -l select=1:ncpus=8:mem=8gb
+#PBS -l walltime=06:00:00
+#PBS -J 0-29
+#PBS -j oe
+#PBS -o logs/
+#
+# Multi-maze evolution (multimaze/README.md): one job = one run number, all three algorithms
+# one after another (MAP-Elites, DE, random search). An array of 30 jobs = one training set.
+# About 30 min per job for set A and 1 h for S and B (from the runs made so far).
+# The full order of the runs and tests is in multimaze/README.md ("How to run it").
+#
+#   qsub -J 0-1 -v SET=A,BUDGET=200,QUICK=1,OUT=results/mm_smoke/A/evolution hpc/multimaze_array.pbs
+#                                       smoke test first: 2 jobs, a few minutes, then delete results/mm_smoke
+#   qsub -J 10-29 -v SET=A hpc/multimaze_array.pbs   runs 10-29 -> results/multimaze/A/evolution
+#   qsub -v SET=S hpc/multimaze_array.pbs     runs 0-29 -> results/multimaze/S/evolution
+#   qsub -v SET=B hpc/multimaze_array.pbs     (the queue allows about 30 jobs per user:
+#                                              submit the next set when the previous one is done)
+#   qsub -J 7-8 -v SET=S hpc/multimaze_array.pbs   redo run numbers 7 and 8 (finished runs are skipped)
+#
+# Options (qsub -v, joined by commas): SET (required), ALGOS (default "mapelites de random",
+# separate several with + because qsub -v allows no commas or spaces: ALGOS=de+random),
+# BUDGET (default 5000), OUT (default results/multimaze/<SET>/evolution), QUICK=1 (150 episodes
+# per training run, only to test the code).
+# A run whose result file already exists is skipped, so a job can be resubmitted after a stop.
+# Log of every run: logs/mm_<SET>_<algo>_run<N>.log
+
+cd "${PBS_O_WORKDIR:-.}"
+if command -v module >/dev/null 2>&1; then module load Python/3.11.5-GCCcore-13.2.0; fi
+if [ -f "$HOME/venv-rewards/bin/activate" ]; then source "$HOME/venv-rewards/bin/activate"; fi
+set -uo pipefail
+
+PY=${PY:-python}
+SET=${SET:?set SET with: qsub -v SET=S ...}
+ALGOS=${ALGOS:-mapelites+de+random}
+BUDGET=${BUDGET:-5000}
+OUT=${OUT:-results/multimaze/$SET/evolution}
+RUN=${PBS_ARRAY_INDEX:?run as an array job (qsub -J ...)}
+W=${NCPUS:-8}
+QUICKFLAG=""; if [ "${QUICK:-0}" = "1" ]; then QUICKFLAG="--quick"; fi
+mkdir -p logs "$OUT"
+
+status=0
+for ALGO in ${ALGOS//+/ }; do
+    if [ -f "$OUT/${ALGO}_run${RUN}.json" ]; then
+        echo "skip $ALGO run $RUN: $OUT/${ALGO}_run${RUN}.json exists"
+        continue
+    fi
+    LOG=logs/mm_${SET}_${ALGO}_run${RUN}.log
+    echo "commit $(git rev-parse --short HEAD 2>/dev/null || echo '?')  python $($PY --version 2>&1)  set $SET  $ALGO run $RUN" > "$LOG"
+    echo "$(date '+%H:%M:%S') start $ALGO run $RUN (log $LOG)"
+    if ! $PY -u multimaze/run_multimaze.py --set "$SET" --algo "$ALGO" --run "$RUN" \
+            --budget "$BUDGET" --workers "$W" --out "$OUT" $QUICKFLAG >> "$LOG" 2>&1; then
+        echo "!! $ALGO run $RUN failed, see $LOG"
+        status=1                                  # go on with the other algorithms
+    fi
+done
+echo "$(date '+%H:%M:%S') done"
+exit $status

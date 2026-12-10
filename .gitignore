@@ -227,4 +227,5 @@ results/*
 !results/2026-11-30_e5_discount/
 !results/2026-12-01_hpc/
 !results/2026-12-03_hpc30/
+!results/2026-12-07_multimaze/
 logs/

@@ -27,6 +27,7 @@ immediate vs delayed) and with reward schemes from textbooks and benchmark paper
 - [x] Re-evaluation on fresh seeds and unseen mazes, statistics and plots (`reevaluate.py`, `analyze.py`)
 - [x] Full experiment: 10 MAP-Elites + 10 DE + 10 random-search runs on the UniTN HPC cluster (`hpc/`, results in `results/2026-12-01_hpc/`)
 - [x] 30 runs per algorithm, re-evaluation and all scaling analyses (transfer, rule, archive, E2, E5) on the cluster (`results/2026-12-03_hpc30/`)
+- [ ] Multi-maze experiment: which training variety (layouts, sizes, both) makes evolved rewards transfer; plan in `multimaze/README.md`, runs with `hpc/multimaze_array.pbs`. Set A runs 0-9 done (`results/2026-12-07_multimaze/A`); next: set A runs 10-29, then sets S and B
 - [ ] Report
 
 ## Quick start
@@ -115,6 +116,11 @@ E2 1 h 20 min); if it ever stops at the 6 h limit, submit it again with `RESUME=
 Always pass `--workers $NCPUS` on the cluster: the default (`os.cpu_count()`) counts every core of
 the node, not the ones PBS assigned, and would overload a shared node. Job names must not contain
 personal information (UniTN HPC usage conditions, 6.3).
+
+**Multi-maze experiment** (planned on 5 Dec 2026): `hpc/multimaze_array.pbs`, one set at a time:
+first set A runs 10-29 (`qsub -J 10-29 -v SET=A hpc/multimaze_array.pbs`, after copying runs 0-9
+into the working folder), then `S` and `B`; the commands, the plan and the tests are in
+`multimaze/README.md`.
 
 ## Files
 
@@ -296,6 +302,7 @@ learned on all 5 evaluation seeds, and the QD-score (sum over filled cells of 10
 | `results/2026-11-30_e5_discount/` | E5: the winners with progress 0.1 and stronger step penalties at gamma 0.90, 0.95 and 0.99 (`scaling/discount.py`) |
 | `results/2026-12-01_hpc/` | Full experiment on the UniTN HPC cluster: 10 MAP-Elites + 10 DE + 10 random-search runs (budget 5000), re-evaluation on 30 fresh seeds on 13 mazes, analysis |
 | `results/2026-12-03_hpc30/` | **Final results.** 30 runs per algorithm (runs 0-9 = `2026-12-01_hpc`), re-evaluation and analysis, transfer test (1x to 4x), trap-vs-goal rule, scaling analysis, archive test, E2 and E5; see its `README.md` |
+| `results/2026-12-07_multimaze/` | Multi-maze set A (layouts): 10 runs per algorithm (runs 0-9), re-evaluation on 30 fresh seeds on 13 mazes, analysis; see `multimaze/README.md` |
 
 To redo the analysis of a snapshot: `python analyze.py --dir results/2026-11-15_laptop`.
 To save a new experiment, move `results/evolution`, `results/reevaluation.csv` and
@@ -516,8 +523,8 @@ Optional:
 
 Later:
 
-- Multi-maze evolution with a 2x maze in the training set (about 2.5x the cost; server), to
-  compare with step 2.
+- Multi-maze evolution with a 2x maze in the training set: now part of the multi-maze experiment
+  (sets S and B, see `multimaze/README.md`).
 - Evolve the training drift together with the reward scheme (two objectives: speed and safety,
   e.g. NSGA-II), as a variant.
 - Evolve directly on one big maze as a reference for the transferred schemes. Needs `--episodes` in
@@ -528,7 +535,8 @@ Later:
 - Multi-maze training set: chosen for now (see `multimaze/README.md`): the training maze plus five
   random mazes from 6x6 to 12x8 with 2 to 6 traps, one run each, plain mean of N90. Screening
   compares it with 2 runs per maze (`A2`), the `relative` and `worst` combinations, and a wider
-  progress range; set B (with the 2x maze) later on the server.
+  progress range. Decided on 5 Dec 2026 for the multi-maze experiment: sets A, S and B with the
+  plain mean, 30 runs per algorithm (`multimaze/README.md`).
 - Screening protocol: chosen for now (see `screening/README.md`, with alternatives and how to
   switch): 3 runs per algorithm, budget 2000, MAP-Elites and DE, winners re-evaluated on the 5
   validation mazes with 10 seeds, scored by the mean episodes to 90%, `single` as the reference.
