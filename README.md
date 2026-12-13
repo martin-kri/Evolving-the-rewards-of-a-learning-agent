@@ -27,8 +27,10 @@ immediate vs delayed) and with reward schemes from textbooks and benchmark paper
 - [x] Re-evaluation on fresh seeds and unseen mazes, statistics and plots (`reevaluate.py`, `analyze.py`)
 - [x] Full experiment: 10 MAP-Elites + 10 DE + 10 random-search runs on the UniTN HPC cluster (`hpc/`, results in `results/2026-12-01_hpc/`)
 - [x] 30 runs per algorithm, re-evaluation and all scaling analyses (transfer, rule, archive, E2, E5) on the cluster (`results/2026-12-03_hpc30/`)
-- [ ] Multi-maze experiment: which training variety (layouts, sizes, both) makes evolved rewards transfer; plan in `multimaze/README.md`, runs with `hpc/multimaze_array.pbs`. Set A runs 0-9 done (`results/2026-12-07_multimaze/A`); next: set A runs 10-29, then sets S and B
-- [ ] Report
+- [x] Multi-maze experiment: which training variety (layouts, sizes, both) makes evolved rewards transfer; plan in `multimaze/README.md`, runs with `hpc/multimaze_array.pbs`, 30 runs per algorithm for sets A, S and B (10-13 Dec 2026); comparison script and result snapshots still to be added
+- [ ] Budget test: MAP-Elites vs random search with 1000 instead of 5000 evaluations; plan in `budget/README.md`
+- [ ] Tuned-B1 baseline (multi-maze plan, secondary analysis 8); snapshots of the multi-maze results
+- [ ] Report (what to cut and future work: "Report planning" below)
 
 ## Quick start
 
@@ -121,6 +123,9 @@ personal information (UniTN HPC usage conditions, 6.3).
 first set A runs 10-29 (`qsub -J 10-29 -v SET=A hpc/multimaze_array.pbs`, after copying runs 0-9
 into the working folder), then `S` and `B`; the commands, the plan and the tests are in
 `multimaze/README.md`.
+
+**Budget test** (planned on 13 Dec 2026): the same script with `SET=single` or `SET=A` and
+`BUDGET=1000`; the commands and the plan are in `budget/README.md`.
 
 ## Files
 
@@ -594,9 +599,67 @@ The PDFs are in the shared `papers-for-project` folder.
   the true distance, while without any guidance the agent never learns).
 
 
+## Report planning (13 Dec 2026)
+
+### If the budget test succeeds: what to cut from the report
+
+The budget test (`budget/README.md`) would make the comparison of MAP-Elites and random search a
+main result: one more figure panel (best training score against evaluations, with the fresh-seed
+results at 1000 and 5000 evaluations) and a paragraph in RQ2. The report
+(`Project-Report-LaTeX/main.tex`) is already about one column over 4 pages and the multi-maze
+results still have to go in, so some of these cuts are needed anyway. In this order:
+
+1. **E5 (discount factor):** the E5 sentence in "Interventions" and Fig. 2(d) go, or become one
+   sentence. E2 is enough causal evidence for the trap-vs-goal rule.
+2. **Table II:** drop the hand-made test mazes (fewer traps, no traps, lava, 8x8, 10x10); keep the
+   training maze, the 2x and 3x copies and the five random mazes (or their mean).
+3. **RQ2 diversity details:** the QD-score and the cell counts become one sentence ("MAP-Elites
+   fills about 50% more cells than random search, DE collapses to one or two").
+4. **RQ1 side results:** the delayed and sparse rewards and the no-progress control, one sentence
+   each.
+5. **"RQ3: unseen mazes":** shortened to the main point (the winners are specialists); the
+   multi-maze results take over this role.
+6. **Multi-maze section (to be written):** keep the main table (3 conditions x 3 outcomes), the
+   step-cost result and "map pick vs Sizes"; leave out the per-algorithm results, the per-maze
+   results and the elite shares.
+7. **Difficulties:** shorten "Compute"; rewrite "Finding the real question" (multi-maze is now
+   run).
+8. The references that only the cut parts use.
+
+If the budget test does not succeed, it becomes one sentence in RQ2 ("with 1000 evaluations the
+training lead of MAP-Elites was also lost on fresh seeds").
+
+### Future work
+
+Random search is as good as MAP-Elites here because the space is small (five genes), good rewards
+are everywhere (a wide plateau), and the five-seed fitness is noisier than the differences between
+good rewards. A wider search should favour MAP-Elites; the multi-maze runs already point that way
+(its training lead over random search grew from 100 vs 104 on the single maze to 122 vs 134 on
+Layouts).
+
+1. **Richer reward genome:** state-dependent rewards, e.g. weights for the distance to the nearest
+   trap, the distance to the goal, revisiting a cell and standing next to a wall; in the extreme
+   one reward value per cell (54 genes for the 9x6 maze); also the curiosity bonus of the first
+   design. With dozens of genes most random combinations are bad, while MAP-Elites mutates rewards
+   that are known to work.
+2. **Deceptive mazes:** mazes where following the progress signal leads into a dead end, the
+   classic test for novelty search and quality diversity (Lehman & Stanley, 2011). Progress shaping
+   itself becomes the trap and good rewards are rare; the trap-vs-goal rule could predict which
+   rewards fail.
+3. **More behaviour dimensions:** a third descriptor (how much the agent explores, how often it
+   falls into traps), so that many niches are rarely hit by random sampling.
+4. **Less noise:** more training seeds per evaluation (or a fitness computed exactly where
+   possible), so that a better optimiser's lead survives fresh seeds; the winner's curse is why
+   DE's training lead disappeared.
+5. **Picking from the archive:** a scheme picked from the single-maze map after a short check on
+   the 2x copy beat evolving with the 2x copy in the fitness; picking from the multi-maze maps gave
+   nothing extra. Worth testing again with a richer genome, where the maps differ more.
+6. Co-evolution of mazes and rewards (POET) and maze compression: see "Ideas for later" above.
+
 ## References
 
 - Mouret & Clune (2015), Illuminating search spaces by mapping elites (MAP-Elites)
+- Lehman & Stanley (2011), Abandoning objectives: evolution through the search for novelty alone (novelty search, deceptive mazes)
 - Auerbach, Iacca & Floreano (2016), Gaining Insight into Quality Diversity
 - Singh, Lewis & Barto (2009), Where Do Rewards Come From?
 - Niekum, Barto & Spector (2010), Genetic Programming for Reward Function Search

@@ -19,13 +19,15 @@
 #   qsub -v SET=B hpc/multimaze_array.pbs     (the queue allows about 30 jobs per user:
 #                                              submit the next set when the previous one is done)
 #   qsub -J 7-8 -v SET=S hpc/multimaze_array.pbs   redo run numbers 7 and 8 (finished runs are skipped)
+#   qsub -v SET=single,BUDGET=1000,OUT=results/budget1000/single/evolution hpc/multimaze_array.pbs
+#                                       budget test (budget/README.md); SET=single uses run_evolution.py
 #
-# Options (qsub -v, joined by commas): SET (required), ALGOS (default "mapelites de random",
+# Options (qsub -v, joined by commas): SET (required: single, A, A2, B or S), ALGOS (default "mapelites de random",
 # separate several with + because qsub -v allows no commas or spaces: ALGOS=de+random),
 # BUDGET (default 5000), OUT (default results/multimaze/<SET>/evolution), QUICK=1 (150 episodes
 # per training run, only to test the code).
 # A run whose result file already exists is skipped, so a job can be resubmitted after a stop.
-# Log of every run: logs/mm_<SET>_<algo>_run<N>.log
+# Log of every run: logs/mm_<SET>_<algo>_run<N>.log (with _b<BUDGET> added when BUDGET is not 5000)
 
 cd "${PBS_O_WORKDIR:-.}"
 if command -v module >/dev/null 2>&1; then module load Python/3.11.5-GCCcore-13.2.0; fi
@@ -40,6 +42,9 @@ OUT=${OUT:-results/multimaze/$SET/evolution}
 RUN=${PBS_ARRAY_INDEX:?run as an array job (qsub -J ...)}
 W=${NCPUS:-8}
 QUICKFLAG=""; if [ "${QUICK:-0}" = "1" ]; then QUICKFLAG="--quick"; fi
+# SET=single runs run_evolution.py, the script of the main experiment (results/2026-12-03_hpc30)
+if [ "$SET" = "single" ]; then SCRIPT=(run_evolution.py); else SCRIPT=(multimaze/run_multimaze.py --set "$SET"); fi
+SUFFIX=""; if [ "$BUDGET" != "5000" ]; then SUFFIX="_b$BUDGET"; fi   # keep the logs of the 5000 runs
 mkdir -p logs "$OUT"
 
 status=0
@@ -48,10 +53,10 @@ for ALGO in ${ALGOS//+/ }; do
         echo "skip $ALGO run $RUN: $OUT/${ALGO}_run${RUN}.json exists"
         continue
     fi
-    LOG=logs/mm_${SET}_${ALGO}_run${RUN}.log
+    LOG=logs/mm_${SET}_${ALGO}_run${RUN}${SUFFIX}.log
     echo "commit $(git rev-parse --short HEAD 2>/dev/null || echo '?')  python $($PY --version 2>&1)  set $SET  $ALGO run $RUN" > "$LOG"
     echo "$(date '+%H:%M:%S') start $ALGO run $RUN (log $LOG)"
-    if ! $PY -u multimaze/run_multimaze.py --set "$SET" --algo "$ALGO" --run "$RUN" \
+    if ! $PY -u "${SCRIPT[@]}" --algo "$ALGO" --run "$RUN" \
             --budget "$BUDGET" --workers "$W" --out "$OUT" $QUICKFLAG >> "$LOG" 2>&1; then
         echo "!! $ALGO run $RUN failed, see $LOG"
         status=1                                  # go on with the other algorithms

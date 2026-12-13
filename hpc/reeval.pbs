@@ -10,9 +10,14 @@ module load Python/3.11.5-GCCcore-13.2.0
 source ~/venv-rewards/bin/activate
 # qsub hpc/reeval.pbs                             results/hpc/evolution -> results/hpc/
 # qsub -v DIR=results/hpc30 hpc/reeval.pbs        any folder with evolution/*.json
+# qsub -v DIR=results/multimaze/A,MAZES=train_6x6+train_8x6,CSV=reevaluation_train.csv hpc/reeval.pbs
+#     other mazes (joined by +) into another file of the folder; analyze.py runs only for reevaluation.csv
 DIR=${DIR:-results/hpc}
-LOG=logs/reeval_$(basename "$DIR").log
+CSV=${CSV:-reevaluation.csv}
+MAZEARG=""; if [ -n "${MAZES:-}" ]; then MAZEARG="--mazes ${MAZES//+/ }"; fi
+NAME=$(echo "${DIR#results/}" | tr '/' '_'); if [ "$CSV" != "reevaluation.csv" ]; then NAME="${NAME}_${CSV%.csv}"; fi
+LOG=logs/reeval_$NAME.log
 echo "commit $(git rev-parse --short HEAD 2>/dev/null || echo '?')  python $(python --version 2>&1)" > "$LOG"
-python reevaluate.py --runs "$DIR/evolution" --seeds 30 \
-    --out "$DIR/reevaluation.csv" --workers "$NCPUS" >> "$LOG" 2>&1
-python analyze.py --dir "$DIR" >> "$LOG" 2>&1
+python reevaluate.py --runs "$DIR/evolution" --seeds 30 $MAZEARG \
+    --out "$DIR/$CSV" --workers "$NCPUS" >> "$LOG" 2>&1
+if [ "$CSV" = "reevaluation.csv" ]; then python analyze.py --dir "$DIR" >> "$LOG" 2>&1; fi
