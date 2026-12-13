@@ -185,6 +185,76 @@ B1), scored with the evolution fitness of each training set; the best per set is
 winner (fresh seeds 1000-1029 on all test mazes, seeds 8000-8019 on the 3x and 4x copies). It
 re-tests B1 itself on the training maze as a check against the main experiment.
 
+## Results (13 Dec 2026)
+
+Data: `results/2026-12-13_multimaze` (sets A, S and B, 30 runs per algorithm each, commit
+a80890d, Python 3.11.5 on the cluster; runs 0-9 of set A are Giorgia's runs of 7 Dec, identical
+settings) and `results/2026-12-03_hpc30` (Single). In every condition the baselines give exactly
+the numbers of Single (re-evaluation 156/156, 3x/4x test 6/6), so the conditions compare directly.
+All numbers: `python multimaze/compare_conditions.py --dir results/2026-12-13_multimaze`
+(output in `results/2026-12-13_multimaze/comparison/`). Values are medians over the 90 winners of
+their mean episodes to 90% (lower is better).
+
+### Main tests (Holm over the 9 tests; A12 > 0.5 = faster than Single)
+
+| | O1: 3x copy | O2: 4x copy | O3: unseen layouts |
+| --- | --- | --- | --- |
+| Single | 243.2 | 324.8 | 282.5 |
+| Layouts (A) | 250.8 (A12 0.40, Holm p 0.10) | 326.0 (0.44, 0.63) | **268.2 (0.63, 0.022)** |
+| Sizes (S) | 241.0 (0.57, 0.63) | **309.8 (0.62, 0.032)** | 299.6 (0.47, 1) |
+| Both (B) | 244.0 (0.49, 1) | 312.8 (0.57, 0.63) | **268.1 (0.64, 0.011)** |
+
+Read by the rules fixed in advance:
+
+- **Layouts:** faster on unseen layouts (predicted); no gain on the 3x and 4x copies (predicted;
+  at 3x even slower before correction, p = 0.017, not significant after).
+- **Sizes:** significantly faster at 4x but not at 3x (A12 0.57, p = 0.13). The rule asked for
+  both, so this is **no evidence that size variety helps on bigger mazes** by our own criterion;
+  the 4x gain is reported as it is. No difference on unseen layouts (no prediction).
+- **Both:** faster on unseen layouts (predicted); no gain on 3x and 4x (predicted faster: not met).
+- **Mechanism:** the step cost of the winners moved as the rule predicts for Sizes (median -0.50
+  vs -0.61 in Single, p = 0.001), the other way for Layouts (-0.69, p = 0.008), and Both is in
+  between (-0.59). The predicted changes in progress weight (0.83 in every condition) and goal
+  margin did not happen.
+- **Cost on the training maze:** none for Layouts (120 vs 119 episodes) and Sizes (116); Both is
+  slightly slower (121, A12 0.39, p = 0.013 before correction).
+
+### Secondary results
+
+- **2x2 contrasts:** Sizes is faster than Layouts at 3x and 4x (A12 0.67 and 0.68, p < 0.001) and
+  Layouts faster than Sizes on unseen layouts (A12 0.64 for Layouts, p = 0.001). Adding the 2x copy
+  to Layouts helps at 3x and 4x (Both vs Layouts: A12 0.60 and 0.62), adding layouts to Sizes helps
+  on unseen layouts (Both vs Sizes: 0.65, p < 0.001). Each kind of variety helps in its own
+  direction; in Both the two effects partly cancel on the big mazes.
+- **Two remedies with the 2x copy:** a scheme picked from the single-maze maps after evolution beats
+  evolving with the 2x copy in the fitness: 217 vs 241 episodes at 3x (A12 0.20) and 284 vs 310 at
+  4x (A12 0.16), p < 10^-9 (picks of MAP-Elites and random search, vs the Sizes winners).
+- **Winners vs B1 on 3x and 4x:** no winner of any condition is faster than B1; slower than B1 at
+  4x: 9 (Single), 13 (Layouts), 2 (Sizes), 9 (Both) of 90.
+- **Map elites that learn the 4x copy:** a larger share in every multi-maze map (MAP-Elites: 0.32
+  Single, 0.45 Layouts, 0.46 Sizes, 0.52 Both; all p < 10^-7). In number per run (counted after the
+  results): 17, 19, 25 and 22.5, so only the Sizes maps hold clearly more schemes that work at 4x;
+  the Layouts maps are smaller (42 vs 53 elites) and mainly lose the specialists.
+- **Per algorithm:** no single per-algorithm test is significant after Holm over the 27.
+- **Tuned B1 (secondary 8, `multimaze/tuned_b1.py`, `results/2026-12-13_tuned_b1`):** the grid
+  picks progress 0.8 / step -0.5 for Single and Both, 0.7 / -0.5 for Sizes and 0.6 / -0.7 for
+  Layouts. On the training maze the Single-tuned B1 needs 115 episodes (winners 119, B1 186), and no
+  winner differs from it significantly; at 3x and 4x it is faster than most winners (228.5 and 293
+  vs 243 and 325), and B1 without a step cost is still best at 4x (281.5). The Layouts-tuned B1,
+  with the strongest step cost, is much slower at 3x and 4x (311 and 411; 42 and 37 winners
+  significantly faster): the same step-cost effect as in the evolved winners.
+
+### Exploratory (not in the plan, looked at after the results)
+
+- **Picks from every map:** MAP-Elites and random-search picks beat their own winners by 20-30
+  episodes at 3x and 4x in every condition, DE picks hardly (collapsed population); picks from the
+  multi-maze maps are no better than picks from the single-maze maps.
+- **MAP-Elites vs random search per condition:** MAP-Elites has the better training scores at every
+  point of the run (after 5000 evaluations e.g. 100 vs 104 on Single, 122 vs 134 on Layouts) and
+  fills more cells (43-55 vs 26-36 cells that learn), but its winners are not faster on fresh seeds
+  (one exception: Both at 3x and 4x, A12 0.70, p about 0.009 before correction). Followed up by the
+  budget test (`budget/README.md`): not successful.
+
 ## The training set (set A)
 
 The original training maze plus five random mazes of different sizes, one training run each:

@@ -1,0 +1,171 @@
+conditions: Single (90 runs), Layouts (90 runs), Sizes (90 runs), Both (90 runs)
+check Layouts: baselines identical to Single: re-evaluation 156/156, archive test 6/6; seeds per maze [30]; archive test present: True
+check Sizes: baselines identical to Single: re-evaluation 156/156, archive test 6/6; seeds per maze [30]; archive test present: True
+check Both: baselines identical to Single: re-evaluation 156/156, archive test 6/6; seeds per maze [30]; archive test present: True
+
+=== MAIN: each condition vs Single, algorithms pooled; A12 > 0.5 = condition faster ===
+Layouts
+  O1 3x copy                       250.8 (n=90)   Single   243.2 (n=90)   A12=0.40  p=0.017  Holm p=0.102
+  O2 4x copy                       326.0 (n=90)   Single   324.8 (n=90)   A12=0.44  p=0.172  Holm p=0.629
+  O3 unseen mazes (mean of 5)      268.2 (n=90)   Single   282.5 (n=90)   A12=0.63  p=0.00269  Holm p=0.0215
+Sizes
+  O1 3x copy                       241.0 (n=90)   Single   243.2 (n=90)   A12=0.57  p=0.126  Holm p=0.629
+  O2 4x copy                       309.8 (n=90)   Single   324.8 (n=90)   A12=0.62  p=0.00462  Holm p=0.0323
+  O3 unseen mazes (mean of 5)      299.6 (n=90)   Single   282.5 (n=90)   A12=0.47  p=0.526  Holm p=1
+Both
+  O1 3x copy                       244.0 (n=90)   Single   243.2 (n=90)   A12=0.49  p=0.908  Holm p=1
+  O2 4x copy                       312.8 (n=90)   Single   324.8 (n=90)   A12=0.57  p=0.128  Holm p=0.629
+  O3 unseen mazes (mean of 5)      268.1 (n=90)   Single   282.5 (n=90)   A12=0.64  p=0.0012  Holm p=0.0108
+  (Holm over the 9 main tests present; the plan's family is 9 when Layouts, Sizes and Both are all there)
+
+=== SECONDARY 1: per algorithm (Holm over all per-algorithm tests present) ===
+  Layouts ME O1 3x copy            249.8 (n=30)   Single   243.8 (n=30)   A12=0.40  p=0.206  Holm p=1
+  Layouts DE O1 3x copy            248.0 (n=30)   Single   244.2 (n=30)   A12=0.43  p=0.333  Holm p=1
+  Layouts RS O1 3x copy            262.2 (n=30)   Single   243.0 (n=30)   A12=0.37  p=0.0748  Holm p=1
+  Layouts ME O2 4x copy            321.0 (n=30)   Single   306.8 (n=30)   A12=0.41  p=0.237  Holm p=1
+  Layouts DE O2 4x copy            319.2 (n=30)   Single   327.8 (n=30)   A12=0.55  p=0.539  Holm p=1
+  Layouts RS O2 4x copy            341.5 (n=30)   Single   326.2 (n=30)   A12=0.39  p=0.156  Holm p=1
+  Layouts ME O3 unseen maze        271.8 (n=30)   Single   306.6 (n=30)   A12=0.70  p=0.00796  Holm p=0.207
+  Layouts DE O3 unseen maze        267.3 (n=30)   Single   268.1 (n=30)   A12=0.58  p=0.261  Holm p=1
+  Layouts RS O3 unseen maze        268.2 (n=30)   Single   288.8 (n=30)   A12=0.63  p=0.0933  Holm p=1
+  Sizes ME O1 3x copy              239.5 (n=30)   Single   243.8 (n=30)   A12=0.57  p=0.367  Holm p=1
+  Sizes DE O1 3x copy              245.8 (n=30)   Single   244.2 (n=30)   A12=0.55  p=0.544  Holm p=1
+  Sizes RS O1 3x copy              241.2 (n=30)   Single   243.0 (n=30)   A12=0.57  p=0.325  Holm p=1
+  Sizes ME O2 4x copy              307.2 (n=30)   Single   306.8 (n=30)   A12=0.52  p=0.773  Holm p=1
+  Sizes DE O2 4x copy              312.5 (n=30)   Single   327.8 (n=30)   A12=0.66  p=0.0326  Holm p=0.718
+  Sizes RS O2 4x copy              310.5 (n=30)   Single   326.2 (n=30)   A12=0.68  p=0.0173  Holm p=0.397
+  Sizes ME O3 unseen maze          300.1 (n=30)   Single   306.6 (n=30)   A12=0.53  p=0.717  Holm p=1
+  Sizes DE O3 unseen maze          321.3 (n=30)   Single   268.1 (n=30)   A12=0.41  p=0.214  Holm p=1
+  Sizes RS O3 unseen maze          293.1 (n=30)   Single   288.8 (n=30)   A12=0.51  p=0.935  Holm p=1
+  Both ME O1 3x copy               239.8 (n=30)   Single   243.8 (n=30)   A12=0.53  p=0.684  Holm p=1
+  Both DE O1 3x copy               241.0 (n=30)   Single   244.2 (n=30)   A12=0.53  p=0.701  Holm p=1
+  Both RS O1 3x copy               252.0 (n=30)   Single   243.0 (n=30)   A12=0.41  p=0.22  Holm p=1
+  Both ME O2 4x copy               306.2 (n=30)   Single   306.8 (n=30)   A12=0.55  p=0.52  Holm p=1
+  Both DE O2 4x copy               310.5 (n=30)   Single   327.8 (n=30)   A12=0.69  p=0.0112  Holm p=0.269
+  Both RS O2 4x copy               330.8 (n=30)   Single   326.2 (n=30)   A12=0.47  p=0.734  Holm p=1
+  Both ME O3 unseen maze           268.1 (n=30)   Single   306.6 (n=30)   A12=0.69  p=0.0103  Holm p=0.258
+  Both DE O3 unseen maze           271.4 (n=30)   Single   268.1 (n=30)   A12=0.49  p=0.918  Holm p=1
+  Both RS O3 unseen maze           264.8 (n=30)   Single   288.8 (n=30)   A12=0.70  p=0.00682  Holm p=0.184
+
+=== SECONDARY 2: the 2x2 contrasts (A12 > 0.5 = first condition faster) ===
+  Both vs Layouts O1 3x copy                     244.0 vs   250.8   A12=0.60  p=0.0236
+  Both vs Layouts O2 4x copy                     312.8 vs   326.0   A12=0.62  p=0.00466
+  Both vs Sizes O3 unseen mazes (mean of 5)    268.1 vs   299.6   A12=0.65  p=0.000457
+  Sizes vs Layouts O1 3x copy                     241.0 vs   250.8   A12=0.67  p=9.74e-05
+  Sizes vs Layouts O2 4x copy                     309.8 vs   326.0   A12=0.68  p=2.23e-05
+  Sizes vs Layouts O3 unseen mazes (mean of 5)    299.6 vs   268.2   A12=0.36  p=0.00109
+
+=== SECONDARY 3: two remedies with the 2x copy: Sizes winners vs picks from the single-maze maps ===
+  3x  Sizes winners  241.0 (n=90)  vs single-maze ME pick      217.0 (n=30)   A12=0.20  p=1e-06   [single-maze winners of the same algorithms  243.8]
+  3x  Sizes winners  241.0 (n=90)  vs single-maze RS pick      216.8 (n=30)   A12=0.19  p=5.2e-07   [single-maze winners of the same algorithms  243.0]
+  3x  Sizes winners  241.0 (n=90)  vs single-maze ME+RS picks  216.8 (n=60)   A12=0.20  p=3.5e-10   [single-maze winners of the same algorithms  243.2]
+  4x  Sizes winners  309.8 (n=90)  vs single-maze ME pick      283.5 (n=30)   A12=0.18  p=1.66e-07   [single-maze winners of the same algorithms  306.8]
+  4x  Sizes winners  309.8 (n=90)  vs single-maze RS pick      284.8 (n=30)   A12=0.14  p=5.93e-09   [single-maze winners of the same algorithms  326.2]
+  4x  Sizes winners  309.8 (n=90)  vs single-maze ME+RS picks  284.2 (n=60)   A12=0.16  p=2.6e-12   [single-maze winners of the same algorithms  317.2]
+
+=== SECONDARY 5: cost on the 1x training maze, and the other test mazes (fresh seeds, 500 episodes) ===
+  Layouts 1x                       120.3 (n=90)   Single   119.3 (n=90)   A12=0.46  p=0.324
+  Layouts dyna_18x12_3traps        140.7 (n=90)   Single   140.8 (n=90)   A12=0.47  p=0.501
+  Layouts dyna_27x18_3traps        166.3 (n=90)   Single   162.3 (n=90)   A12=0.43  p=0.127
+  Layouts unseen_6x8               121.0 (n=90)   Single   125.8 (n=90)   A12=0.66  p=0.000213
+  Layouts unseen_7x7               111.5 (n=90)   Single   112.0 (n=90)   A12=0.50  p=0.918
+  Layouts unseen_9x7               451.0 (n=90)   Single   461.3 (n=90)   A12=0.55  p=0.255
+  Layouts unseen_11x8              383.0 (n=90)   Single   385.0 (n=90)   A12=0.50  p=0.966
+  Layouts unseen_12x10             268.5 (n=90)   Single   279.7 (n=90)   A12=0.60  p=0.0178
+  Layouts dyna_9x6_2traps          101.3 (n=90)   Single   100.3 (n=90)   A12=0.44  p=0.184
+  Layouts dyna_9x6                  30.7 (n=90)   Single    30.7 (n=90)   A12=0.49  p=0.726
+  Layouts lava_7x5                  83.3 (n=90)   Single    84.0 (n=90)   A12=0.50  p=0.99
+  Layouts maze_8x8                 102.7 (n=90)   Single    95.2 (n=90)   A12=0.41  p=0.0306
+  Layouts maze_10x10               156.8 (n=90)   Single   158.5 (n=90)   A12=0.50  p=0.91
+  Sizes 1x                         116.3 (n=90)   Single   119.3 (n=90)   A12=0.56  p=0.184
+  Sizes dyna_18x12_3traps          136.0 (n=90)   Single   140.8 (n=90)   A12=0.62  p=0.00599
+  Sizes dyna_27x18_3traps          160.3 (n=90)   Single   162.3 (n=90)   A12=0.59  p=0.0412
+  Sizes unseen_6x8                 126.2 (n=90)   Single   125.8 (n=90)   A12=0.50  p=0.928
+  Sizes unseen_7x7                 108.8 (n=90)   Single   112.0 (n=90)   A12=0.57  p=0.121
+  Sizes unseen_9x7                 430.7 (n=90)   Single   461.3 (n=90)   A12=0.57  p=0.123
+  Sizes unseen_11x8                383.2 (n=90)   Single   385.0 (n=90)   A12=0.51  p=0.841
+  Sizes unseen_12x10               300.7 (n=90)   Single   279.7 (n=90)   A12=0.45  p=0.23
+  Sizes dyna_9x6_2traps            100.0 (n=90)   Single   100.3 (n=90)   A12=0.57  p=0.0863
+  Sizes dyna_9x6                    30.7 (n=90)   Single    30.7 (n=90)   A12=0.49  p=0.807
+  Sizes lava_7x5                    83.3 (n=90)   Single    84.0 (n=90)   A12=0.54  p=0.299
+  Sizes maze_8x8                    87.3 (n=90)   Single    95.2 (n=90)   A12=0.63  p=0.00232
+  Sizes maze_10x10                 153.3 (n=90)   Single   158.5 (n=90)   A12=0.60  p=0.0205
+  Both 1x                          121.3 (n=90)   Single   119.3 (n=90)   A12=0.39  p=0.0128
+  Both dyna_18x12_3traps           139.3 (n=90)   Single   140.8 (n=90)   A12=0.54  p=0.299
+  Both dyna_27x18_3traps           163.0 (n=90)   Single   162.3 (n=90)   A12=0.52  p=0.722
+  Both unseen_6x8                  121.0 (n=90)   Single   125.8 (n=90)   A12=0.63  p=0.00333
+  Both unseen_7x7                  111.7 (n=90)   Single   112.0 (n=90)   A12=0.50  p=0.979
+  Both unseen_9x7                  438.3 (n=90)   Single   461.3 (n=90)   A12=0.60  p=0.0208
+  Both unseen_11x8                 382.8 (n=90)   Single   385.0 (n=90)   A12=0.51  p=0.742
+  Both unseen_12x10                264.5 (n=90)   Single   279.7 (n=90)   A12=0.61  p=0.0122
+  Both dyna_9x6_2traps             103.0 (n=90)   Single   100.3 (n=90)   A12=0.40  p=0.0179
+  Both dyna_9x6                     30.7 (n=90)   Single    30.7 (n=90)   A12=0.46  p=0.294
+  Both lava_7x5                     83.5 (n=90)   Single    84.0 (n=90)   A12=0.50  p=1
+  Both maze_8x8                     94.3 (n=90)   Single    95.2 (n=90)   A12=0.48  p=0.648
+  Both maze_10x10                  156.3 (n=90)   Single   158.5 (n=90)   A12=0.54  p=0.385
+
+=== SECONDARY 4: every winner vs B1 on 3x and 4x (Mann-Whitney over the 20 seeds, Holm per condition) ===
+  Single   3x: faster than B1  0, no difference 90, slower  0   (B1 mean 254 episodes)
+  Single   4x: faster than B1  0, no difference 81, slower  9   (B1 mean 282 episodes)
+  Layouts  3x: faster than B1  0, no difference 89, slower  1   (B1 mean 254 episodes)
+  Layouts  4x: faster than B1  0, no difference 77, slower 13   (B1 mean 282 episodes)
+  Sizes    3x: faster than B1  0, no difference 90, slower  0   (B1 mean 254 episodes)
+  Sizes    4x: faster than B1  0, no difference 88, slower  2   (B1 mean 282 episodes)
+  Both     3x: faster than B1  0, no difference 90, slower  0   (B1 mean 254 episodes)
+  Both     4x: faster than B1  0, no difference 81, slower  9   (B1 mean 282 episodes)
+
+=== SECONDARY 6: map elites that learn each size (transfer test, >= 8 of 10 seeds), per run ===
+  Layouts  ME 1x: median share 1.00 (elites per run 42)   Single 0.94 (53)   A12=0.97  p=4.54e-11
+  Layouts  ME 2x: median share 0.98 (elites per run 42)   Single 0.84 (53)   A12=1.00  p=3.13e-11
+  Layouts  ME 3x: median share 0.74 (elites per run 42)   Single 0.57 (53)   A12=0.99  p=7.34e-11
+  Layouts  ME 4x: median share 0.45 (elites per run 42)   Single 0.32 (53)   A12=0.92  p=2.1e-08
+  Layouts  RS 1x: median share 1.00 (elites per run 25)   Single 0.97 (35)   A12=0.78  p=1.73e-05
+  Layouts  RS 2x: median share 0.98 (elites per run 25)   Single 0.90 (35)   A12=0.87  p=5.44e-07
+  Layouts  RS 3x: median share 0.80 (elites per run 25)   Single 0.71 (35)   A12=0.83  p=1.4e-05
+  Layouts  RS 4x: median share 0.56 (elites per run 25)   Single 0.47 (35)   A12=0.74  p=0.0014
+  Sizes    ME 1x: median share 0.98 (elites per run 54)   Single 0.94 (53)   A12=0.86  p=1.42e-06
+  Sizes    ME 2x: median share 0.97 (elites per run 54)   Single 0.84 (53)   A12=1.00  p=3.45e-11
+  Sizes    ME 3x: median share 0.77 (elites per run 54)   Single 0.57 (53)   A12=1.00  p=2.98e-11
+  Sizes    ME 4x: median share 0.46 (elites per run 54)   Single 0.32 (53)   A12=0.97  p=3.96e-10
+  Sizes    RS 1x: median share 1.00 (elites per run 34)   Single 0.97 (35)   A12=0.63  p=0.0641
+  Sizes    RS 2x: median share 0.97 (elites per run 34)   Single 0.90 (35)   A12=0.93  p=9.37e-09
+  Sizes    RS 3x: median share 0.83 (elites per run 34)   Single 0.71 (35)   A12=0.91  p=3.74e-08
+  Sizes    RS 4x: median share 0.61 (elites per run 34)   Single 0.47 (35)   A12=0.90  p=1.34e-07
+  Both     ME 1x: median share 1.00 (elites per run 44)   Single 0.94 (53)   A12=0.97  p=2.4e-11
+  Both     ME 2x: median share 1.00 (elites per run 44)   Single 0.84 (53)   A12=1.00  p=4.1e-12
+  Both     ME 3x: median share 0.84 (elites per run 44)   Single 0.57 (53)   A12=1.00  p=3e-11
+  Both     ME 4x: median share 0.52 (elites per run 44)   Single 0.32 (53)   A12=0.99  p=8.94e-11
+  Both     RS 1x: median share 1.00 (elites per run 26)   Single 0.97 (35)   A12=0.80  p=1.95e-06
+  Both     RS 2x: median share 1.00 (elites per run 26)   Single 0.90 (35)   A12=0.96  p=2.18e-10
+  Both     RS 3x: median share 0.88 (elites per run 26)   Single 0.71 (35)   A12=0.95  p=1.68e-09
+  Both     RS 4x: median share 0.63 (elites per run 26)   Single 0.47 (35)   A12=0.94  p=3.44e-09
+
+=== SECONDARY 7: winners' genes and the rule's goal margin (margin = goal return - best other ending) ===
+  Layouts  trap      median  -5.89   Single  -5.19   p=0.0465
+  Layouts  wall      median  -1.59   Single  -1.18   p=0.0584
+  Layouts  step      median  -0.69   Single  -0.61   p=0.0077
+  Layouts  progress  median   0.83   Single   0.83   p=0.556
+  Layouts  delay     median   0.00   Single   0.00   p=1
+  Layouts  goal margin 1x: median   8.31   Single   7.79   p=0.0153
+  Layouts  goal margin 2x: median   4.59   Single   4.23   p=0.00468
+  Layouts  goal margin 3x: median   2.49   Single   2.18   p=0.000557
+  Layouts  goal margin 4x: median   1.16   Single   1.03   p=0.000976
+  Sizes    trap      median  -4.41   Single  -5.19   p=0.0549
+  Sizes    wall      median  -1.27   Single  -1.18   p=0.312
+  Sizes    step      median  -0.50   Single  -0.61   p=0.00126
+  Sizes    progress  median   0.83   Single   0.83   p=0.99
+  Sizes    delay     median   0.00   Single   0.00   p=1
+  Sizes    goal margin 1x: median   7.72   Single   7.79   p=0.791
+  Sizes    goal margin 2x: median   4.15   Single   4.23   p=0.608
+  Sizes    goal margin 3x: median   2.04   Single   2.18   p=0.228
+  Sizes    goal margin 4x: median   0.99   Single   1.03   p=0.0962
+  Both     trap      median  -6.22   Single  -5.19   p=0.028
+  Both     wall      median  -1.63   Single  -1.18   p=0.0671
+  Both     step      median  -0.59   Single  -0.61   p=0.837
+  Both     progress  median   0.85   Single   0.83   p=0.314
+  Both     delay     median   0.00   Single   0.00   p=1
+  Both     goal margin 1x: median   8.59   Single   7.79   p=0.00187
+  Both     goal margin 2x: median   4.55   Single   4.23   p=0.00807
+  Both     goal margin 3x: median   2.27   Single   2.18   p=0.0148
+  Both     goal margin 4x: median   1.05   Single   1.03   p=0.0577
+

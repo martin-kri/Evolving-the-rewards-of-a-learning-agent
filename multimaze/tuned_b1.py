@@ -8,6 +8,7 @@ hand-tuned baseline (RQ1) and so every multi-maze condition gets its own tuned B
 
     python multimaze/tuned_b1.py --sets single A S B --workers 32         grid, pick, tests
     python multimaze/tuned_b1.py --report                                  compare with the winners
+    python multimaze/tuned_b1.py --report --out results/2026-12-13_tuned_b1 --conditions-dir results/2026-12-13_multimaze
     python multimaze/tuned_b1.py --sets single --quick --workers 2         test the code (minutes)
 
 1. Grid: progress 0, 0.1, ..., 1.0 x step 0, -0.1, ..., -1.0 (121 schemes; trap -5, wall -1,
@@ -161,7 +162,9 @@ def check_b1(out):
 # ---------------------------------------------------------------- report
 def report(args):
     from scipy.stats import mannwhitneyu
-    from compare_conditions import CONDITIONS, holm, path
+    from compare_conditions import CONDITIONS, holm, path, use_dir
+    if args.conditions_dir:
+        use_dir(args.conditions_dir)
     import json
 
     picks = {r["set"]: r for r in csv.DictReader(open(os.path.join(args.out, "picks.csv")))}
@@ -226,6 +229,7 @@ def main():
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--quick", action="store_true", help="150 episodes, 2 seeds, no 3x/4x test: code test only")
     ap.add_argument("--report", action="store_true", help="only compare the saved results with the winners")
+    ap.add_argument("--conditions-dir", default=None, help="for --report: snapshot folder of the multi-maze results")
     args = ap.parse_args()
     if not os.path.isabs(args.out):
         args.out = os.path.join(ROOT, args.out)

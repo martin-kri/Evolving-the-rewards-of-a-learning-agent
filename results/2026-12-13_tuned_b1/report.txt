@@ -1,0 +1,29 @@
+tuned B1 per training set (grid: progress 0-1 x step 0 to -1, trap -5, wall -1):
+  Single   progress 0.8, step -0.5   training fitness 94.0 (B1 202.0)
+  Layouts  progress 0.6, step -0.7   training fitness 123.3 (B1 355.0)
+  Sizes    progress 0.7, step -0.5   training fitness 88.1 (B1 178.8)
+  Both     progress 0.8, step -0.5   training fitness 112.5 (B1 286.2)
+
+=== Single: tuned B1 (tunedB1_single) vs the 90 winners ===
+  1x training maze   tuned B1  115.0   winners median  119.3   winners faster:  0, no difference: 90, slower:  0   (33 of 90 winners have a lower mean)
+  3x copy (O1)       tuned B1  228.5   winners median  243.2   winners faster:  0, no difference: 85, slower:  5   (14 of 90 winners have a lower mean)
+  4x copy (O2)       tuned B1  293.0   winners median  324.8   winners faster:  0, no difference: 81, slower:  9   (12 of 90 winners have a lower mean)
+  unseen mazes (O3)  tuned B1  286.8   winners median  282.5   (47 of 90 winners have a lower mean)
+
+=== Layouts: tuned B1 (tunedB1_A) vs the 90 winners ===
+  1x training maze   tuned B1  116.7   winners median  120.3   winners faster:  0, no difference: 90, slower:  0   (31 of 90 winners have a lower mean)
+  3x copy (O1)       tuned B1  311.0   winners median  250.8   winners faster: 42, no difference: 48, slower:  0   (86 of 90 winners have a lower mean)
+  4x copy (O2)       tuned B1  411.0   winners median  326.0   winners faster: 37, no difference: 53, slower:  0   (86 of 90 winners have a lower mean)
+  unseen mazes (O3)  tuned B1  288.8   winners median  268.2   (69 of 90 winners have a lower mean)
+
+=== Sizes: tuned B1 (tunedB1_S) vs the 90 winners ===
+  1x training maze   tuned B1  118.7   winners median  116.3   winners faster:  0, no difference: 90, slower:  0   (54 of 90 winners have a lower mean)
+  3x copy (O1)       tuned B1  235.0   winners median  241.0   winners faster:  0, no difference: 89, slower:  1   (30 of 90 winners have a lower mean)
+  4x copy (O2)       tuned B1  304.5   winners median  309.8   winners faster:  0, no difference: 89, slower:  1   (35 of 90 winners have a lower mean)
+  unseen mazes (O3)  tuned B1  237.7   winners median  299.6   (3 of 90 winners have a lower mean)
+
+=== Both: tuned B1 (tunedB1_B) vs the 90 winners ===
+  1x training maze   tuned B1  115.0   winners median  121.3   winners faster:  0, no difference: 90, slower:  0   (12 of 90 winners have a lower mean)
+  3x copy (O1)       tuned B1  228.5   winners median  244.0   winners faster:  0, no difference: 84, slower:  6   (13 of 90 winners have a lower mean)
+  4x copy (O2)       tuned B1  293.0   winners median  312.8   winners faster:  0, no difference: 84, slower:  6   (16 of 90 winners have a lower mean)
+  unseen mazes (O3)  tuned B1  286.8   winners median  268.1   (66 of 90 winners have a lower mean)

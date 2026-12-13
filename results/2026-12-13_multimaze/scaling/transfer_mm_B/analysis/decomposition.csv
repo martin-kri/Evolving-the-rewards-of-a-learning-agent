@@ -1,0 +1,29 @@
+size,group,schemes,failed,incentive,learnability
+1,"multi-maze B, DE winners",30,0,0,0
+1,"multi-maze B, ME elites",1304,2,0,2
+1,"multi-maze B, ME winners",30,0,0,0
+1,"multi-maze B, RS elites",776,1,0,1
+1,"multi-maze B, RS winners",30,0,0,0
+1,hand-made,6,4,0,4
+1,all evolved,2170,3,0,3
+2,"multi-maze B, DE winners",30,0,0,0
+2,"multi-maze B, ME elites",1304,4,0,4
+2,"multi-maze B, ME winners",30,0,0,0
+2,"multi-maze B, RS elites",776,6,0,6
+2,"multi-maze B, RS winners",30,0,0,0
+2,hand-made,6,3,0,3
+2,all evolved,2170,10,0,10
+3,"multi-maze B, DE winners",30,0,0,0
+3,"multi-maze B, ME elites",1304,222,2,220
+3,"multi-maze B, ME winners",30,0,0,0
+3,"multi-maze B, RS elites",776,101,1,100
+3,"multi-maze B, RS winners",30,0,0,0
+3,hand-made,6,3,0,3
+3,all evolved,2170,323,3,320
+4,"multi-maze B, DE winners",30,0,0,0
+4,"multi-maze B, ME elites",1304,631,49,582
+4,"multi-maze B, ME winners",30,0,0,0
+4,"multi-maze B, RS elites",776,278,11,267
+4,"multi-maze B, RS winners",30,0,0,0
+4,hand-made,6,3,0,3
+4,all evolved,2170,909,60,849

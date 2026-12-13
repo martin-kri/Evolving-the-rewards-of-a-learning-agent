@@ -1,0 +1,553 @@
+size,A,B,unit,n_A,n_B,median_A,median_B,A12,p,family,p_holm,significant,verdict
+3,ME pick,ME winner,run (paired),30,30,219.25,239.5,0.8077777777777778,0.00019611218645495631,groups,0.0015688974916396505,True,faster
+3,ME pick,DE winner,run,30,30,219.25,245.75,0.8022222222222222,5.955046592500023e-05,groups,0.0005955046592500023,True,faster
+3,ME pick,DE pick,run,30,30,219.25,238.0,0.785,0.0001534668216523271,groups,0.0013812013948709438,True,faster
+3,ME pick,RS pick,run,30,30,219.25,215.75,0.49444444444444446,0.9469471099269287,groups,1.0,False,no difference
+3,RS pick,RS winner,run,30,30,215.75,241.25,0.8733333333333333,7.00061378776958e-07,groups,8.400736545323495e-06,True,faster
+3,DE pick,DE winner,run,30,30,238.0,245.75,0.5422222222222223,0.5792045905903558,groups,1.0,False,no difference
+3,DE pick|0,A1_immediate_reward_only,seed,20,20,250.0,335.0,0.9525,1.0054117969045126e-06,pick vs baseline,0.0003136884806342079,True,faster
+3,DE pick|0,B1_immediate_reward_punish,seed,20,20,250.0,260.0,0.57375,0.4314535764890761,pick vs baseline,1.0,False,no difference
+3,DE pick|0,russell_norvig_matched,seed,20,20,250.0,1145.0,1.0,6.494924807098672e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|1,A1_immediate_reward_only,seed,20,20,220.0,335.0,0.92125,5.370888024282455e-06,pick vs baseline,0.0014286562144591331,True,faster
+3,DE pick|1,B1_immediate_reward_punish,seed,20,20,220.0,260.0,0.65625,0.09301424798331731,pick vs baseline,1.0,False,no difference
+3,DE pick|1,russell_norvig_matched,seed,20,20,220.0,1145.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|10,A1_immediate_reward_only,seed,20,20,235.0,335.0,0.96,6.711813469973146e-07,pick vs baseline,0.00021410684969214337,True,faster
+3,DE pick|10,B1_immediate_reward_punish,seed,20,20,235.0,260.0,0.59625,0.302242656914229,pick vs baseline,1.0,False,no difference
+3,DE pick|10,russell_norvig_matched,seed,20,20,235.0,1145.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|11,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.9475,1.3206908201381024e-06,pick vs baseline,0.00040545208178239747,True,faster
+3,DE pick|11,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.6525,0.1009739623621459,pick vs baseline,1.0,False,no difference
+3,DE pick|11,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|12,A1_immediate_reward_only,seed,20,20,230.0,335.0,0.9475,1.2981775694604575e-06,pick vs baseline,0.0003998386913938209,True,faster
+3,DE pick|12,B1_immediate_reward_punish,seed,20,20,230.0,260.0,0.61625,0.21237686515646215,pick vs baseline,1.0,False,no difference
+3,DE pick|12,russell_norvig_matched,seed,20,20,230.0,1145.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|13,A1_immediate_reward_only,seed,20,20,245.0,335.0,0.855,0.00012687641066425908,pick vs baseline,0.028166563167465516,True,faster
+3,DE pick|13,B1_immediate_reward_punish,seed,20,20,245.0,260.0,0.53875,0.6842378119821422,pick vs baseline,1.0,False,no difference
+3,DE pick|13,russell_norvig_matched,seed,20,20,245.0,1145.0,1.0,6.60629966710624e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|14,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.9575,7.696699633611918e-07,pick vs baseline,0.00024475504834885897,True,faster
+3,DE pick|14,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.67375,0.06147605983334936,pick vs baseline,1.0,False,no difference
+3,DE pick|14,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|15,A1_immediate_reward_only,seed,20,20,230.0,335.0,0.97125,3.541029657127931e-07,pick vs baseline,0.00011685397868522172,True,faster
+3,DE pick|15,B1_immediate_reward_punish,seed,20,20,230.0,260.0,0.67125,0.06455065542224994,pick vs baseline,1.0,False,no difference
+3,DE pick|15,russell_norvig_matched,seed,20,20,230.0,1145.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|16,A1_immediate_reward_only,seed,20,20,260.0,335.0,0.885,3.168841270157786e-05,pick vs baseline,0.007731972699184998,True,faster
+3,DE pick|16,B1_immediate_reward_punish,seed,20,20,260.0,260.0,0.46625,0.7240172396324014,pick vs baseline,1.0,False,no difference
+3,DE pick|16,russell_norvig_matched,seed,20,20,260.0,1145.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|17,A1_immediate_reward_only,seed,20,20,235.0,335.0,0.94625,1.4298475680054132e-06,pick vs baseline,0.00043610350824165104,True,faster
+3,DE pick|17,B1_immediate_reward_punish,seed,20,20,235.0,260.0,0.62875,0.16692560873887918,pick vs baseline,1.0,False,no difference
+3,DE pick|17,russell_norvig_matched,seed,20,20,235.0,1145.0,1.0,6.60629966710624e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|18,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.99,1.2031831966616738e-07,pick vs baseline,4.1389501965161575e-05,True,faster
+3,DE pick|18,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.72375,0.015841126476224942,pick vs baseline,1.0,False,no difference
+3,DE pick|18,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.615655383439356e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|19,A1_immediate_reward_only,seed,20,20,220.0,335.0,0.92875,3.6390605443332546e-06,pick vs baseline,0.001000741649691645,True,faster
+3,DE pick|19,B1_immediate_reward_punish,seed,20,20,220.0,260.0,0.63375,0.15097910233772602,pick vs baseline,1.0,False,no difference
+3,DE pick|19,russell_norvig_matched,seed,20,20,220.0,1145.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|2,A1_immediate_reward_only,seed,20,20,245.0,335.0,0.945,1.5301531664565894e-06,pick vs baseline,0.0004636364094363466,True,faster
+3,DE pick|2,B1_immediate_reward_punish,seed,20,20,245.0,260.0,0.5725,0.43881094649261365,pick vs baseline,1.0,False,no difference
+3,DE pick|2,russell_norvig_matched,seed,20,20,245.0,1145.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|20,A1_immediate_reward_only,seed,20,20,255.0,335.0,0.94375,1.5738423913159484e-06,pick vs baseline,0.00047372655978610045,True,faster
+3,DE pick|20,B1_immediate_reward_punish,seed,20,20,255.0,260.0,0.51875,0.8490676727946831,pick vs baseline,1.0,False,no difference
+3,DE pick|20,russell_norvig_matched,seed,20,20,255.0,1145.0,1.0,6.241376847634744e-08,pick vs baseline,3.357860744027492e-05,True,faster
+3,DE pick|21,A1_immediate_reward_only,seed,20,20,245.0,335.0,0.9325,2.985117080273235e-06,pick vs baseline,0.0008358327824765059,True,faster
+3,DE pick|21,B1_immediate_reward_punish,seed,20,20,245.0,260.0,0.54125,0.6641218079886482,pick vs baseline,1.0,False,no difference
+3,DE pick|21,russell_norvig_matched,seed,20,20,245.0,1145.0,1.0,6.550406486841375e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|22,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.9825,1.870283380752847e-07,pick vs baseline,6.321557826944623e-05,True,faster
+3,DE pick|22,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.71,0.023561100182160705,pick vs baseline,1.0,False,no difference
+3,DE pick|22,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|23,A1_immediate_reward_only,seed,20,20,215.0,335.0,0.94625,1.4331003321874073e-06,pick vs baseline,0.00043610350824165104,True,faster
+3,DE pick|23,B1_immediate_reward_punish,seed,20,20,215.0,260.0,0.66875,0.0694850156648257,pick vs baseline,1.0,False,no difference
+3,DE pick|23,russell_norvig_matched,seed,20,20,215.0,1145.0,1.0,6.625022613183119e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|24,A1_immediate_reward_only,seed,20,20,245.0,335.0,0.845,0.0001956003641444439,pick vs baseline,0.04244527901934433,True,faster
+3,DE pick|24,B1_immediate_reward_punish,seed,20,20,245.0,260.0,0.53125,0.7450786992937737,pick vs baseline,1.0,False,no difference
+3,DE pick|24,russell_norvig_matched,seed,20,20,245.0,1145.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|25,A1_immediate_reward_only,seed,20,20,240.0,335.0,0.9375,2.2822694108853107e-06,pick vs baseline,0.0006641403985676254,True,faster
+3,DE pick|25,B1_immediate_reward_punish,seed,20,20,240.0,260.0,0.5975,0.29599428247087667,pick vs baseline,1.0,False,no difference
+3,DE pick|25,russell_norvig_matched,seed,20,20,240.0,1145.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|26,A1_immediate_reward_only,seed,20,20,250.0,335.0,0.8925,2.228189204769708e-05,pick vs baseline,0.005503627335781179,True,faster
+3,DE pick|26,B1_immediate_reward_punish,seed,20,20,250.0,260.0,0.50375,0.9783710447304377,pick vs baseline,1.0,False,no difference
+3,DE pick|26,russell_norvig_matched,seed,20,20,250.0,1145.0,1.0,6.550406486841375e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|27,A1_immediate_reward_only,seed,20,20,230.0,335.0,0.9325,2.9691864488078444e-06,pick vs baseline,0.0008346246525468661,True,faster
+3,DE pick|27,B1_immediate_reward_punish,seed,20,20,230.0,260.0,0.56125,0.5150028373086232,pick vs baseline,1.0,False,no difference
+3,DE pick|27,russell_norvig_matched,seed,20,20,230.0,1145.0,1.0,6.504143285397756e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|28,A1_immediate_reward_only,seed,20,20,255.0,335.0,0.9725,3.2507920483873385e-07,pick vs baseline,0.0001076012168016209,True,faster
+3,DE pick|28,B1_immediate_reward_punish,seed,20,20,255.0,260.0,0.5675,0.47141458719906104,pick vs baseline,1.0,False,no difference
+3,DE pick|28,russell_norvig_matched,seed,20,20,255.0,1145.0,1.0,6.476521918416029e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|29,A1_immediate_reward_only,seed,20,20,195.0,335.0,0.99,1.180453387793369e-07,pick vs baseline,4.096173255642991e-05,True,faster
+3,DE pick|29,B1_immediate_reward_punish,seed,20,20,195.0,260.0,0.775,0.0029691249660673408,pick vs baseline,0.5433498687903233,False,no difference
+3,DE pick|29,russell_norvig_matched,seed,20,20,195.0,1145.0,1.0,6.485717688685576e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|3,A1_immediate_reward_only,seed,20,20,260.0,335.0,0.82625,0.00042675266651824725,pick vs baseline,0.08791104930275893,False,no difference
+3,DE pick|3,B1_immediate_reward_punish,seed,20,20,260.0,260.0,0.44625,0.5685634020903749,pick vs baseline,1.0,False,no difference
+3,DE pick|3,russell_norvig_matched,seed,20,20,260.0,1145.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|4,A1_immediate_reward_only,seed,20,20,275.0,335.0,0.855,0.0001249352389448497,pick vs baseline,0.027985493523646335,True,faster
+3,DE pick|4,B1_immediate_reward_punish,seed,20,20,275.0,260.0,0.42875,0.4476348507632446,pick vs baseline,1.0,False,no difference
+3,DE pick|4,russell_norvig_matched,seed,20,20,275.0,1145.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|5,A1_immediate_reward_only,seed,20,20,235.0,335.0,0.94,2.0077396829747045e-06,pick vs baseline,0.0005942909461605125,True,faster
+3,DE pick|5,B1_immediate_reward_punish,seed,20,20,235.0,260.0,0.63875,0.13583887692520846,pick vs baseline,1.0,False,no difference
+3,DE pick|5,russell_norvig_matched,seed,20,20,235.0,1145.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|6,A1_immediate_reward_only,seed,20,20,230.0,335.0,0.9025,1.3581063807805769e-05,pick vs baseline,0.003422428079567054,True,faster
+3,DE pick|6,B1_immediate_reward_punish,seed,20,20,230.0,260.0,0.60125,0.27782640068371767,pick vs baseline,1.0,False,no difference
+3,DE pick|6,russell_norvig_matched,seed,20,20,230.0,1145.0,1.0,6.494924807098672e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|7,A1_immediate_reward_only,seed,20,20,200.0,335.0,0.9975,7.541278282152306e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|7,B1_immediate_reward_punish,seed,20,20,200.0,260.0,0.75625,0.005636461669074162,pick vs baseline,0.9694714070807559,False,no difference
+3,DE pick|7,russell_norvig_matched,seed,20,20,200.0,1145.0,1.0,6.45816437538523e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|8,A1_immediate_reward_only,seed,20,20,195.0,335.0,0.995,8.750202148181483e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|8,B1_immediate_reward_punish,seed,20,20,195.0,260.0,0.76875,0.0036837313867456563,pick vs baseline,0.6630716496142182,False,no difference
+3,DE pick|8,russell_norvig_matched,seed,20,20,195.0,1145.0,1.0,6.494924807098672e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,DE pick|9,A1_immediate_reward_only,seed,20,20,265.0,335.0,0.8575,0.0001127646696194455,pick vs baseline,0.025710344673233573,True,faster
+3,DE pick|9,B1_immediate_reward_punish,seed,20,20,265.0,260.0,0.4425,0.5418034111841781,pick vs baseline,1.0,False,no difference
+3,DE pick|9,russell_norvig_matched,seed,20,20,265.0,1145.0,1.0,6.60629966710624e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|0,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.9925,1.0400370869278182e-07,pick vs baseline,3.619770064552789e-05,True,faster
+3,ME pick|0,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.75625,0.005674962883254058,pick vs baseline,0.9704186530364439,False,no difference
+3,ME pick|0,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.60629966710624e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|1,A1_immediate_reward_only,seed,20,20,200.0,335.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|1,B1_immediate_reward_punish,seed,20,20,200.0,260.0,0.76625,0.004005585347252326,pick vs baseline,0.712994191810914,False,no difference
+3,ME pick|1,russell_norvig_matched,seed,20,20,200.0,1145.0,1.0,6.45816437538523e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|10,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.9925,1.0371833995853263e-07,pick vs baseline,3.619770064552789e-05,True,faster
+3,ME pick|10,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.7475,0.007566387129788311,pick vs baseline,1.0,False,no difference
+3,ME pick|10,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|11,A1_immediate_reward_only,seed,20,20,240.0,335.0,0.89,2.5220799216620292e-05,pick vs baseline,0.0062043166072885915,True,faster
+3,ME pick|11,B1_immediate_reward_punish,seed,20,20,240.0,260.0,0.53875,0.6839700158355451,pick vs baseline,1.0,False,no difference
+3,ME pick|11,russell_norvig_matched,seed,20,20,240.0,1145.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|12,A1_immediate_reward_only,seed,20,20,230.0,335.0,0.985,1.5942636270985342e-07,pick vs baseline,5.436438968406002e-05,True,faster
+3,ME pick|12,B1_immediate_reward_punish,seed,20,20,230.0,260.0,0.69125,0.03944820354335035,pick vs baseline,1.0,False,no difference
+3,ME pick|12,russell_norvig_matched,seed,20,20,230.0,1145.0,1.0,6.541131032639516e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|13,A1_immediate_reward_only,seed,20,20,190.0,335.0,0.9675,4.2018833781983997e-07,pick vs baseline,0.00013698139812926783,True,faster
+3,ME pick|13,B1_immediate_reward_punish,seed,20,20,190.0,260.0,0.74875,0.0072250862868405204,pick vs baseline,1.0,False,no difference
+3,ME pick|13,russell_norvig_matched,seed,20,20,190.0,1145.0,1.0,6.223600322299773e-08,pick vs baseline,3.355953434811785e-05,True,faster
+3,ME pick|14,A1_immediate_reward_only,seed,20,20,195.0,335.0,0.96125,6.304180384168517e-07,pick vs baseline,0.00020173377229339254,True,faster
+3,ME pick|14,B1_immediate_reward_punish,seed,20,20,195.0,260.0,0.77625,0.0028747071262764518,pick vs baseline,0.5318208183611436,False,no difference
+3,ME pick|14,russell_norvig_matched,seed,20,20,195.0,1145.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|15,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.9775,2.4654349980539627e-07,pick vs baseline,8.259207243480776e-05,True,faster
+3,ME pick|15,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.695,0.035509058312581464,pick vs baseline,1.0,False,no difference
+3,ME pick|15,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|16,A1_immediate_reward_only,seed,20,20,200.0,335.0,0.93625,2.4367417206968426e-06,pick vs baseline,0.0007042183572813875,True,faster
+3,ME pick|16,B1_immediate_reward_punish,seed,20,20,200.0,260.0,0.66125,0.08260434250908709,pick vs baseline,1.0,False,no difference
+3,ME pick|16,russell_norvig_matched,seed,20,20,200.0,1145.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|17,A1_immediate_reward_only,seed,20,20,235.0,335.0,0.985,1.5815266019419288e-07,pick vs baseline,5.408820978641396e-05,True,faster
+3,ME pick|17,B1_immediate_reward_punish,seed,20,20,235.0,260.0,0.675,0.059498113992112765,pick vs baseline,1.0,False,no difference
+3,ME pick|17,russell_norvig_matched,seed,20,20,235.0,1145.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|18,A1_immediate_reward_only,seed,20,20,245.0,335.0,0.9275,3.7406943403940684e-06,pick vs baseline,0.0010249502492679747,True,faster
+3,ME pick|18,B1_immediate_reward_punish,seed,20,20,245.0,260.0,0.57,0.45553076718128893,pick vs baseline,1.0,False,no difference
+3,ME pick|18,russell_norvig_matched,seed,20,20,245.0,1145.0,1.0,6.476521918416029e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|19,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.9275,3.8928280312885375e-06,pick vs baseline,0.0010588492245104822,True,faster
+3,ME pick|19,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.68875,0.04202788567693734,pick vs baseline,1.0,False,no difference
+3,ME pick|19,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|2,A1_immediate_reward_only,seed,20,20,180.0,335.0,0.935,2.559279418363903e-06,pick vs baseline,0.0007345131930704402,True,faster
+3,ME pick|2,B1_immediate_reward_punish,seed,20,20,180.0,260.0,0.7675,0.003833234755220964,pick vs baseline,0.6861490211845526,False,no difference
+3,ME pick|2,russell_norvig_matched,seed,20,20,180.0,1145.0,1.0,6.312925256722775e-08,pick vs baseline,3.3774150123466845e-05,True,faster
+3,ME pick|20,A1_immediate_reward_only,seed,20,20,200.0,335.0,0.98,2.1353380850575533e-07,pick vs baseline,7.196089346643954e-05,True,faster
+3,ME pick|20,B1_immediate_reward_punish,seed,20,20,200.0,260.0,0.73875,0.010028767149132192,pick vs baseline,1.0,False,no difference
+3,ME pick|20,russell_norvig_matched,seed,20,20,200.0,1145.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|21,A1_immediate_reward_only,seed,20,20,220.0,335.0,0.95,1.1533870149606789e-06,pick vs baseline,0.0003567235263013804,True,faster
+3,ME pick|21,B1_immediate_reward_punish,seed,20,20,220.0,260.0,0.64,0.1324632862861276,pick vs baseline,1.0,False,no difference
+3,ME pick|21,russell_norvig_matched,seed,20,20,220.0,1145.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|22,A1_immediate_reward_only,seed,20,20,240.0,335.0,0.93875,2.0814224058178683e-06,pick vs baseline,0.0006140196097162711,True,faster
+3,ME pick|22,B1_immediate_reward_punish,seed,20,20,240.0,260.0,0.6075,0.24831238566240876,pick vs baseline,1.0,False,no difference
+3,ME pick|22,russell_norvig_matched,seed,20,20,240.0,1145.0,1.0,6.430712878901696e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|23,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.955,8.893430803864976e-07,pick vs baseline,0.0002783643841609738,True,faster
+3,ME pick|23,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.67125,0.06532311312623325,pick vs baseline,1.0,False,no difference
+3,ME pick|23,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.634401368214472e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|24,A1_immediate_reward_only,seed,20,20,230.0,335.0,0.9225,5.0254317971013266e-06,pick vs baseline,0.0013468157216231554,True,faster
+3,ME pick|24,B1_immediate_reward_punish,seed,20,20,230.0,260.0,0.59,0.3355970778173313,pick vs baseline,1.0,False,no difference
+3,ME pick|24,russell_norvig_matched,seed,20,20,230.0,1145.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|25,A1_immediate_reward_only,seed,20,20,230.0,335.0,0.9525,1.008943898767982e-06,pick vs baseline,0.00031378155251684246,True,faster
+3,ME pick|25,B1_immediate_reward_punish,seed,20,20,230.0,260.0,0.66375,0.07759615103585521,pick vs baseline,1.0,False,no difference
+3,ME pick|25,russell_norvig_matched,seed,20,20,230.0,1145.0,1.0,6.494924807098672e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|26,A1_immediate_reward_only,seed,20,20,195.0,335.0,0.9975,7.626454151613753e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|26,B1_immediate_reward_punish,seed,20,20,195.0,260.0,0.78,0.002507199496532803,pick vs baseline,0.46884630585163417,False,no difference
+3,ME pick|26,russell_norvig_matched,seed,20,20,195.0,1145.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|27,A1_immediate_reward_only,seed,20,20,180.0,335.0,0.98,2.146548411160728e-07,pick vs baseline,7.212402661500046e-05,True,faster
+3,ME pick|27,B1_immediate_reward_punish,seed,20,20,180.0,260.0,0.7825,0.0022850573372029015,pick vs baseline,0.4318758367313484,False,no difference
+3,ME pick|27,russell_norvig_matched,seed,20,20,180.0,1145.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|28,A1_immediate_reward_only,seed,20,20,200.0,335.0,1.0,6.615655383439356e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|28,B1_immediate_reward_punish,seed,20,20,200.0,260.0,0.765,0.004218943983929533,pick vs baseline,0.7467530851555273,False,no difference
+3,ME pick|28,russell_norvig_matched,seed,20,20,200.0,1145.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|29,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.94625,1.399253488951724e-06,pick vs baseline,0.00042817156761922753,True,faster
+3,ME pick|29,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.7225,0.01626267176689238,pick vs baseline,1.0,False,no difference
+3,ME pick|29,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.35800426049644e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|3,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.93375,2.7913675033496493e-06,pick vs baseline,0.0007927483709513004,True,faster
+3,ME pick|3,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.6725,0.06321984579032401,pick vs baseline,1.0,False,no difference
+3,ME pick|3,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|4,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.91625,6.930859650812332e-06,pick vs baseline,0.0018228160881636432,True,faster
+3,ME pick|4,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.6625,0.08034770538820941,pick vs baseline,1.0,False,no difference
+3,ME pick|4,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|5,A1_immediate_reward_only,seed,20,20,220.0,335.0,0.9025,1.3811065302598304e-05,pick vs baseline,0.003466577390952174,True,faster
+3,ME pick|5,B1_immediate_reward_punish,seed,20,20,220.0,260.0,0.61,0.23786561045937293,pick vs baseline,1.0,False,no difference
+3,ME pick|5,russell_norvig_matched,seed,20,20,220.0,1145.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|6,A1_immediate_reward_only,seed,20,20,190.0,335.0,0.97125,3.5679582908899307e-07,pick vs baseline,0.00011738582777027872,True,faster
+3,ME pick|6,B1_immediate_reward_punish,seed,20,20,190.0,260.0,0.73375,0.011690841353508325,pick vs baseline,1.0,False,no difference
+3,ME pick|6,russell_norvig_matched,seed,20,20,190.0,1145.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|7,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.99,1.193395969462892e-07,pick vs baseline,4.117216094646977e-05,True,faster
+3,ME pick|7,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.7175,0.019043588285091173,pick vs baseline,1.0,False,no difference
+3,ME pick|7,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|8,A1_immediate_reward_only,seed,20,20,220.0,335.0,0.9825,1.8359846903801741e-07,pick vs baseline,6.242347947292592e-05,True,faster
+3,ME pick|8,B1_immediate_reward_punish,seed,20,20,220.0,260.0,0.64875,0.1097630208703558,pick vs baseline,1.0,False,no difference
+3,ME pick|8,russell_norvig_matched,seed,20,20,220.0,1145.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,ME pick|9,A1_immediate_reward_only,seed,20,20,225.0,335.0,0.95,1.150721052585098e-06,pick vs baseline,0.0003567235263013804,True,faster
+3,ME pick|9,B1_immediate_reward_punish,seed,20,20,225.0,260.0,0.6275,0.1706001279745718,pick vs baseline,1.0,False,no difference
+3,ME pick|9,russell_norvig_matched,seed,20,20,225.0,1145.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|0,A1_immediate_reward_only,seed,20,20,195.0,335.0,0.9975,7.669354315800114e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|0,B1_immediate_reward_punish,seed,20,20,195.0,260.0,0.78125,0.002389245217274469,pick vs baseline,0.4491781008476002,False,no difference
+3,RS pick|0,russell_norvig_matched,seed,20,20,195.0,1145.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|1,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.97,3.7791107683263705e-07,pick vs baseline,0.00012395483320110497,True,faster
+3,RS pick|1,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.7225,0.016394200880801218,pick vs baseline,1.0,False,no difference
+3,RS pick|1,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.45816437538523e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|10,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.975,2.8373169182069314e-07,pick vs baseline,9.448265337629081e-05,True,faster
+3,RS pick|10,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.69125,0.039096044483692756,pick vs baseline,1.0,False,no difference
+3,RS pick|10,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.504143285397756e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|11,A1_immediate_reward_only,seed,20,20,200.0,335.0,0.9975,7.723273929811452e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|11,B1_immediate_reward_punish,seed,20,20,200.0,260.0,0.76375,0.004421558775483508,pick vs baseline,0.7745941632925971,False,no difference
+3,RS pick|11,russell_norvig_matched,seed,20,20,200.0,1145.0,1.0,6.615655383439356e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|12,A1_immediate_reward_only,seed,20,20,225.0,335.0,0.975,2.81191043226485e-07,pick vs baseline,9.391780843764599e-05,True,faster
+3,RS pick|12,B1_immediate_reward_punish,seed,20,20,225.0,260.0,0.65,0.10652113548998808,pick vs baseline,1.0,False,no difference
+3,RS pick|12,russell_norvig_matched,seed,20,20,225.0,1145.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|13,A1_immediate_reward_only,seed,20,20,240.0,335.0,0.9425,1.7553573930065707e-06,pick vs baseline,0.0005230965031159581,True,faster
+3,RS pick|13,B1_immediate_reward_punish,seed,20,20,240.0,260.0,0.61125,0.23249284701075845,pick vs baseline,1.0,False,no difference
+3,RS pick|13,russell_norvig_matched,seed,20,20,240.0,1145.0,1.0,6.541131032639516e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|14,A1_immediate_reward_only,seed,20,20,200.0,335.0,0.91375,7.861265651974842e-06,pick vs baseline,0.0020399167247880778,True,faster
+3,RS pick|14,B1_immediate_reward_punish,seed,20,20,200.0,260.0,0.665,0.07585140941021165,pick vs baseline,1.0,False,no difference
+3,RS pick|14,russell_norvig_matched,seed,20,20,200.0,1145.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|15,A1_immediate_reward_only,seed,20,20,215.0,335.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|15,B1_immediate_reward_punish,seed,20,20,215.0,260.0,0.77625,0.002879978402490944,pick vs baseline,0.5318208183611436,False,no difference
+3,RS pick|15,russell_norvig_matched,seed,20,20,215.0,1145.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|16,A1_immediate_reward_only,seed,20,20,215.0,335.0,0.975,2.851922920439289e-07,pick vs baseline,9.46838409585844e-05,True,faster
+3,RS pick|16,B1_immediate_reward_punish,seed,20,20,215.0,260.0,0.7,0.0310955327764672,pick vs baseline,1.0,False,no difference
+3,RS pick|16,russell_norvig_matched,seed,20,20,215.0,1145.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|17,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.99,1.1885282057019227e-07,pick vs baseline,4.112307591728652e-05,True,faster
+3,RS pick|17,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.72125,0.016891918212729985,pick vs baseline,1.0,False,no difference
+3,RS pick|17,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|18,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.965,5.068914245074531e-07,pick vs baseline,0.00016372593011590734,True,faster
+3,RS pick|18,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.68875,0.04167999736818586,pick vs baseline,1.0,False,no difference
+3,RS pick|18,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|19,A1_immediate_reward_only,seed,20,20,200.0,335.0,0.96375,5.242279605262137e-07,pick vs baseline,0.00016880140328944082,True,faster
+3,RS pick|19,B1_immediate_reward_punish,seed,20,20,200.0,260.0,0.70875,0.023985174756188225,pick vs baseline,1.0,False,no difference
+3,RS pick|19,russell_norvig_matched,seed,20,20,200.0,1145.0,1.0,6.241376847634744e-08,pick vs baseline,3.357860744027492e-05,True,faster
+3,RS pick|2,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.9275,3.9050524274079535e-06,pick vs baseline,0.0010588492245104822,True,faster
+3,RS pick|2,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.675,0.0594261046924656,pick vs baseline,1.0,False,no difference
+3,RS pick|2,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.60629966710624e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|20,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.9675,4.324354874674146e-07,pick vs baseline,0.00014054153342690973,True,faster
+3,RS pick|20,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.7025,0.0289474446999303,pick vs baseline,1.0,False,no difference
+3,RS pick|20,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.403362883475555e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|21,A1_immediate_reward_only,seed,20,20,215.0,335.0,0.96125,6.243410814396384e-07,pick vs baseline,0.00020041348714212393,True,faster
+3,RS pick|21,B1_immediate_reward_punish,seed,20,20,215.0,260.0,0.68875,0.04181520708426094,pick vs baseline,1.0,False,no difference
+3,RS pick|21,russell_norvig_matched,seed,20,20,215.0,1145.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|22,A1_immediate_reward_only,seed,20,20,230.0,335.0,0.9575,7.724280358629427e-07,pick vs baseline,0.00024485968736855286,True,faster
+3,RS pick|22,B1_immediate_reward_punish,seed,20,20,230.0,260.0,0.6475,0.11256864759468285,pick vs baseline,1.0,False,no difference
+3,RS pick|22,russell_norvig_matched,seed,20,20,230.0,1145.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|23,A1_immediate_reward_only,seed,20,20,215.0,335.0,0.935,2.6153531050741218e-06,pick vs baseline,0.0007453756349461247,True,faster
+3,RS pick|23,B1_immediate_reward_punish,seed,20,20,215.0,260.0,0.70125,0.030106124749820842,pick vs baseline,1.0,False,no difference
+3,RS pick|23,russell_norvig_matched,seed,20,20,215.0,1145.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|24,A1_immediate_reward_only,seed,20,20,215.0,335.0,0.9425,1.7068825367573445e-06,pick vs baseline,0.000510357878490446,True,faster
+3,RS pick|24,B1_immediate_reward_punish,seed,20,20,215.0,260.0,0.62375,0.18314022843420408,pick vs baseline,1.0,False,no difference
+3,RS pick|24,russell_norvig_matched,seed,20,20,215.0,1145.0,1.0,6.339939185880501e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|25,A1_immediate_reward_only,seed,20,20,205.0,335.0,0.93375,2.794372005221738e-06,pick vs baseline,0.0007927483709513004,True,faster
+3,RS pick|25,B1_immediate_reward_punish,seed,20,20,205.0,260.0,0.64375,0.1221060407599501,pick vs baseline,1.0,False,no difference
+3,RS pick|25,russell_norvig_matched,seed,20,20,205.0,1145.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|26,A1_immediate_reward_only,seed,20,20,235.0,335.0,0.86625,7.669167877901046e-05,pick vs baseline,0.018022544513067458,True,faster
+3,RS pick|26,B1_immediate_reward_punish,seed,20,20,235.0,260.0,0.55,0.5972082665646427,pick vs baseline,1.0,False,no difference
+3,RS pick|26,russell_norvig_matched,seed,20,20,235.0,1145.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|27,A1_immediate_reward_only,seed,20,20,225.0,335.0,0.955,8.86202156080968e-07,pick vs baseline,0.00027826747700942394,True,faster
+3,RS pick|27,B1_immediate_reward_punish,seed,20,20,225.0,260.0,0.635,0.1466666431085646,pick vs baseline,1.0,False,no difference
+3,RS pick|27,russell_norvig_matched,seed,20,20,225.0,1145.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|28,A1_immediate_reward_only,seed,20,20,215.0,335.0,0.955,8.696081041461138e-07,pick vs baseline,0.00027392655280602586,True,faster
+3,RS pick|28,B1_immediate_reward_punish,seed,20,20,215.0,260.0,0.63625,0.14277787492857635,pick vs baseline,1.0,False,no difference
+3,RS pick|28,russell_norvig_matched,seed,20,20,215.0,1145.0,1.0,6.485717688685576e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|29,A1_immediate_reward_only,seed,20,20,180.0,335.0,0.9975,7.594415860768355e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|29,B1_immediate_reward_punish,seed,20,20,180.0,260.0,0.785,0.002076916013050009,pick vs baseline,0.3966909584925517,False,no difference
+3,RS pick|29,russell_norvig_matched,seed,20,20,180.0,1145.0,1.0,6.504143285397756e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|3,A1_immediate_reward_only,seed,20,20,190.0,335.0,1.0,6.430712878901696e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|3,B1_immediate_reward_punish,seed,20,20,190.0,260.0,0.805,0.0009730374337451925,pick vs baseline,0.1946074867490385,False,no difference
+3,RS pick|3,russell_norvig_matched,seed,20,20,190.0,1145.0,1.0,6.376114074118845e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|4,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.97,3.793396509541311e-07,pick vs baseline,0.00012404406586200088,True,faster
+3,RS pick|4,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.6975,0.033276567556875705,pick vs baseline,1.0,False,no difference
+3,RS pick|4,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|5,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.9825,1.8604279946712184e-07,pick vs baseline,6.306850901935431e-05,True,faster
+3,RS pick|5,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.72875,0.01357191300911578,pick vs baseline,1.0,False,no difference
+3,RS pick|5,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.550406486841375e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|6,A1_immediate_reward_only,seed,20,20,220.0,335.0,0.94125,1.87747810595802e-06,pick vs baseline,0.0005576109974695319,True,faster
+3,RS pick|6,B1_immediate_reward_punish,seed,20,20,220.0,260.0,0.64,0.13237210876309377,pick vs baseline,1.0,False,no difference
+3,RS pick|6,russell_norvig_matched,seed,20,20,220.0,1145.0,1.0,6.60629966710624e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|7,A1_immediate_reward_only,seed,20,20,220.0,335.0,0.9675,4.383994280528449e-07,pick vs baseline,0.00014204141468912175,True,faster
+3,RS pick|7,B1_immediate_reward_punish,seed,20,20,220.0,260.0,0.65125,0.1037253905110055,pick vs baseline,1.0,False,no difference
+3,RS pick|7,russell_norvig_matched,seed,20,20,220.0,1145.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|8,A1_immediate_reward_only,seed,20,20,200.0,335.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|8,B1_immediate_reward_punish,seed,20,20,200.0,260.0,0.7775,0.0027449825708233833,pick vs baseline,0.5105667581731493,False,no difference
+3,RS pick|8,russell_norvig_matched,seed,20,20,200.0,1145.0,1.0,6.541131032639516e-08,pick vs baseline,3.385527525260187e-05,True,faster
+3,RS pick|9,A1_immediate_reward_only,seed,20,20,210.0,335.0,0.9875,1.379797677357436e-07,pick vs baseline,4.732706033336005e-05,True,faster
+3,RS pick|9,B1_immediate_reward_punish,seed,20,20,210.0,260.0,0.71,0.023475865815232783,pick vs baseline,1.0,False,no difference
+3,RS pick|9,russell_norvig_matched,seed,20,20,210.0,1145.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick,ME winner,run (paired),30,30,290.25,307.25,0.7733333333333333,0.0008488991079174095,groups,0.004244495539587047,True,faster
+4,ME pick,DE winner,run,30,30,290.25,312.5,0.7688888888888888,0.00035550718058253896,groups,0.002353483525585909,True,faster
+4,ME pick,DE pick,run,30,30,290.25,316.25,0.77,0.0003362119322265584,groups,0.002353483525585909,True,faster
+4,ME pick,RS pick,run,30,30,290.25,280.0,0.3416666666666667,0.03574671489960702,groups,0.14298685959842808,False,no difference
+4,RS pick,RS winner,run,30,30,280.0,310.5,0.8461111111111111,4.253492962111881e-06,groups,4.678842258323069e-05,True,faster
+4,DE pick,DE winner,run,30,30,316.25,312.5,0.4627777777777778,0.6254912488750384,groups,1.0,False,no difference
+4,DE pick|0,A1_immediate_reward_only,seed,20,20,305.0,415.0,0.86125,9.47549628959683e-05,pick vs baseline,0.022077906354760615,True,faster
+4,DE pick|0,B1_immediate_reward_punish,seed,20,20,305.0,265.0,0.38375,0.21175156540632267,pick vs baseline,1.0,False,no difference
+4,DE pick|0,russell_norvig_matched,seed,20,20,305.0,1740.0,1.0,6.504143285397756e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|1,A1_immediate_reward_only,seed,20,20,260.0,415.0,0.91875,6.081897480236539e-06,pick vs baseline,0.0016056209347824464,True,faster
+4,DE pick|1,B1_immediate_reward_punish,seed,20,20,260.0,265.0,0.495,0.9675263432521732,pick vs baseline,1.0,False,no difference
+4,DE pick|1,russell_norvig_matched,seed,20,20,260.0,1740.0,1.0,6.476521918416029e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|10,A1_immediate_reward_only,seed,20,20,325.0,415.0,0.7525,0.006476581925781571,pick vs baseline,1.0,False,no difference
+4,DE pick|10,B1_immediate_reward_punish,seed,20,20,325.0,265.0,0.31375,0.044831872094457506,pick vs baseline,1.0,False,no difference
+4,DE pick|10,russell_norvig_matched,seed,20,20,325.0,1740.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|11,A1_immediate_reward_only,seed,20,20,305.0,415.0,0.7925,0.0016055926433406812,pick vs baseline,0.3121365862818414,False,no difference
+4,DE pick|11,B1_immediate_reward_punish,seed,20,20,305.0,265.0,0.42375,0.4158936714806254,pick vs baseline,1.0,False,no difference
+4,DE pick|11,russell_norvig_matched,seed,20,20,305.0,1740.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|12,A1_immediate_reward_only,seed,20,20,335.0,415.0,0.735,0.011317171876253399,pick vs baseline,1.0,False,no difference
+4,DE pick|12,B1_immediate_reward_punish,seed,20,20,335.0,265.0,0.27625,0.015796708265976466,pick vs baseline,1.0,False,no difference
+4,DE pick|12,russell_norvig_matched,seed,20,20,335.0,1740.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|13,A1_immediate_reward_only,seed,20,20,290.0,415.0,0.91375,7.746123784659599e-06,pick vs baseline,0.0020217383077961552,True,faster
+4,DE pick|13,B1_immediate_reward_punish,seed,20,20,290.0,265.0,0.4675,0.734016429159398,pick vs baseline,1.0,False,no difference
+4,DE pick|13,russell_norvig_matched,seed,20,20,290.0,1740.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|14,A1_immediate_reward_only,seed,20,20,275.0,415.0,0.84125,0.00023132518277036405,pick vs baseline,0.049966239478398636,True,faster
+4,DE pick|14,B1_immediate_reward_punish,seed,20,20,275.0,265.0,0.4375,0.5061658017014812,pick vs baseline,1.0,False,no difference
+4,DE pick|14,russell_norvig_matched,seed,20,20,275.0,1740.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|15,A1_immediate_reward_only,seed,20,20,330.0,415.0,0.76375,0.00440110320052612,pick vs baseline,0.7745941632925971,False,no difference
+4,DE pick|15,B1_immediate_reward_punish,seed,20,20,330.0,265.0,0.2975,0.028705499572368613,pick vs baseline,1.0,False,no difference
+4,DE pick|15,russell_norvig_matched,seed,20,20,330.0,1740.0,1.0,6.348966136613676e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|16,A1_immediate_reward_only,seed,20,20,310.0,415.0,0.7325,0.012177485119002508,pick vs baseline,1.0,False,no difference
+4,DE pick|16,B1_immediate_reward_punish,seed,20,20,310.0,265.0,0.31625,0.047687365587386746,pick vs baseline,1.0,False,no difference
+4,DE pick|16,russell_norvig_matched,seed,20,20,310.0,1740.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|17,A1_immediate_reward_only,seed,20,20,320.0,415.0,0.74125,0.009249963694283433,pick vs baseline,1.0,False,no difference
+4,DE pick|17,B1_immediate_reward_punish,seed,20,20,320.0,265.0,0.3125,0.04322810737722844,pick vs baseline,1.0,False,no difference
+4,DE pick|17,russell_norvig_matched,seed,20,20,320.0,1740.0,1.0,6.494924807098672e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|18,A1_immediate_reward_only,seed,20,20,280.0,415.0,0.8275,0.000409037358792564,pick vs baseline,0.08467073327006075,False,no difference
+4,DE pick|18,B1_immediate_reward_punish,seed,20,20,280.0,265.0,0.355,0.11876066169734463,pick vs baseline,1.0,False,no difference
+4,DE pick|18,russell_norvig_matched,seed,20,20,280.0,1740.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|19,A1_immediate_reward_only,seed,20,20,260.0,415.0,0.9275,3.856343803467503e-06,pick vs baseline,0.0010527818583466284,True,faster
+4,DE pick|19,B1_immediate_reward_punish,seed,20,20,260.0,265.0,0.49,0.9242103481768665,pick vs baseline,1.0,False,no difference
+4,DE pick|19,russell_norvig_matched,seed,20,20,260.0,1740.0,1.0,6.439852084257088e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|2,A1_immediate_reward_only,seed,20,20,305.0,415.0,0.8175,0.0006114132000152275,pick vs baseline,0.12411687960309117,False,no difference
+4,DE pick|2,B1_immediate_reward_punish,seed,20,20,305.0,265.0,0.36625,0.15007437175990462,pick vs baseline,1.0,False,no difference
+4,DE pick|2,russell_norvig_matched,seed,20,20,305.0,1740.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|20,A1_immediate_reward_only,seed,20,20,315.0,415.0,0.7925,0.0016007004424709816,pick vs baseline,0.3121365862818414,False,no difference
+4,DE pick|20,B1_immediate_reward_punish,seed,20,20,315.0,265.0,0.30875,0.03929056128787883,pick vs baseline,1.0,False,no difference
+4,DE pick|20,russell_norvig_matched,seed,20,20,315.0,1740.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|21,A1_immediate_reward_only,seed,20,20,320.0,415.0,0.7725,0.0032816837536378224,pick vs baseline,0.5967330891590685,False,no difference
+4,DE pick|21,B1_immediate_reward_punish,seed,20,20,320.0,265.0,0.29625,0.02798043606186466,pick vs baseline,1.0,False,no difference
+4,DE pick|21,russell_norvig_matched,seed,20,20,320.0,1740.0,1.0,6.541131032639516e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|22,A1_immediate_reward_only,seed,20,20,250.0,415.0,0.91375,7.708049169259579e-06,pick vs baseline,0.0020195088823460098,True,faster
+4,DE pick|22,B1_immediate_reward_punish,seed,20,20,250.0,265.0,0.55125,0.5872412704648585,pick vs baseline,1.0,False,no difference
+4,DE pick|22,russell_norvig_matched,seed,20,20,250.0,1740.0,1.0,6.421584951435213e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|23,A1_immediate_reward_only,seed,20,20,335.0,415.0,0.7325,0.012214110476673944,pick vs baseline,1.0,False,no difference
+4,DE pick|23,B1_immediate_reward_punish,seed,20,20,335.0,265.0,0.295,0.027048800586208743,pick vs baseline,1.0,False,no difference
+4,DE pick|23,russell_norvig_matched,seed,20,20,335.0,1740.0,1.0,6.60629966710624e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|24,A1_immediate_reward_only,seed,20,20,380.0,415.0,0.5875,0.35015927851087725,pick vs baseline,1.0,False,no difference
+4,DE pick|24,B1_immediate_reward_punish,seed,20,20,380.0,265.0,0.2425,0.00547197458152031,pick vs baseline,0.9466516026030137,False,no difference
+4,DE pick|24,russell_norvig_matched,seed,20,20,380.0,1740.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|25,A1_immediate_reward_only,seed,20,20,325.0,415.0,0.6975,0.033517717935288856,pick vs baseline,1.0,False,no difference
+4,DE pick|25,B1_immediate_reward_punish,seed,20,20,325.0,265.0,0.29625,0.028024824353461673,pick vs baseline,1.0,False,no difference
+4,DE pick|25,russell_norvig_matched,seed,20,20,325.0,1740.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|26,A1_immediate_reward_only,seed,20,20,350.0,415.0,0.665,0.07586520593001536,pick vs baseline,1.0,False,no difference
+4,DE pick|26,B1_immediate_reward_punish,seed,20,20,350.0,265.0,0.24,0.004983064000872111,pick vs baseline,0.8670531361517473,False,no difference
+4,DE pick|26,russell_norvig_matched,seed,20,20,350.0,1740.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|27,A1_immediate_reward_only,seed,20,20,310.0,415.0,0.80125,0.0011424020781719674,pick vs baseline,0.22619561147804956,False,no difference
+4,DE pick|27,B1_immediate_reward_punish,seed,20,20,310.0,265.0,0.32625,0.06117049342406518,pick vs baseline,1.0,False,no difference
+4,DE pick|27,russell_norvig_matched,seed,20,20,310.0,1740.0,1.0,6.485717688685576e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|28,A1_immediate_reward_only,seed,20,20,320.0,415.0,0.79625,0.001396567526106899,pick vs baseline,0.2737272351169522,False,no difference
+4,DE pick|28,B1_immediate_reward_punish,seed,20,20,320.0,265.0,0.33875,0.08230031998607842,pick vs baseline,1.0,False,no difference
+4,DE pick|28,russell_norvig_matched,seed,20,20,320.0,1740.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|29,A1_immediate_reward_only,seed,20,20,260.0,415.0,0.92,5.675449895526904e-06,pick vs baseline,0.0015039942223146294,True,faster
+4,DE pick|29,B1_immediate_reward_punish,seed,20,20,260.0,265.0,0.53625,0.7037152493982425,pick vs baseline,1.0,False,no difference
+4,DE pick|29,russell_norvig_matched,seed,20,20,260.0,1740.0,1.0,6.494924807098672e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|3,A1_immediate_reward_only,seed,20,20,375.0,415.0,0.59375,0.31598807722379507,pick vs baseline,1.0,False,no difference
+4,DE pick|3,B1_immediate_reward_punish,seed,20,20,375.0,265.0,0.13625,8.41596444759187e-05,pick vs baseline,0.019693356807364976,True,slower
+4,DE pick|3,russell_norvig_matched,seed,20,20,375.0,1740.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|4,A1_immediate_reward_only,seed,20,20,325.0,415.0,0.80125,0.001158492070103181,pick vs baseline,0.22822293781032665,False,no difference
+4,DE pick|4,B1_immediate_reward_punish,seed,20,20,325.0,265.0,0.36125,0.13522980561254008,pick vs baseline,1.0,False,no difference
+4,DE pick|4,russell_norvig_matched,seed,20,20,325.0,1740.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|5,A1_immediate_reward_only,seed,20,20,320.0,415.0,0.805,0.0009510692070055629,pick vs baseline,0.19116491060811813,False,no difference
+4,DE pick|5,B1_immediate_reward_punish,seed,20,20,320.0,265.0,0.3475,0.10026699386545086,pick vs baseline,1.0,False,no difference
+4,DE pick|5,russell_norvig_matched,seed,20,20,320.0,1740.0,1.0,6.348966136613676e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|6,A1_immediate_reward_only,seed,20,20,310.0,415.0,0.81875,0.0005830121494564865,pick vs baseline,0.11893447848912325,False,no difference
+4,DE pick|6,B1_immediate_reward_punish,seed,20,20,310.0,265.0,0.4125,0.3493196803929046,pick vs baseline,1.0,False,no difference
+4,DE pick|6,russell_norvig_matched,seed,20,20,310.0,1740.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|7,A1_immediate_reward_only,seed,20,20,255.0,415.0,0.9375,2.3048392223293723e-06,pick vs baseline,0.000668403374475518,True,faster
+4,DE pick|7,B1_immediate_reward_punish,seed,20,20,255.0,265.0,0.575,0.4226773419734752,pick vs baseline,1.0,False,no difference
+4,DE pick|7,russell_norvig_matched,seed,20,20,255.0,1740.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|8,A1_immediate_reward_only,seed,20,20,265.0,415.0,0.87,6.506765545475416e-05,pick vs baseline,0.015355966687321981,True,faster
+4,DE pick|8,B1_immediate_reward_punish,seed,20,20,265.0,265.0,0.50625,0.9566537988110198,pick vs baseline,1.0,False,no difference
+4,DE pick|8,russell_norvig_matched,seed,20,20,265.0,1740.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,DE pick|9,A1_immediate_reward_only,seed,20,20,295.0,415.0,0.7825,0.002245885209737168,pick vs baseline,0.42671818985006194,False,no difference
+4,DE pick|9,B1_immediate_reward_punish,seed,20,20,295.0,265.0,0.33125,0.06834425598182865,pick vs baseline,1.0,False,no difference
+4,DE pick|9,russell_norvig_matched,seed,20,20,295.0,1740.0,1.0,6.28601146922946e-08,pick vs baseline,3.36930214750699e-05,True,faster
+4,ME pick|0,A1_immediate_reward_only,seed,20,20,280.0,415.0,0.8575,0.00011326889103317648,pick vs baseline,0.025710344673233573,True,faster
+4,ME pick|0,B1_immediate_reward_punish,seed,20,20,280.0,265.0,0.435,0.4889859556506555,pick vs baseline,1.0,False,no difference
+4,ME pick|0,russell_norvig_matched,seed,20,20,280.0,1740.0,1.0,6.550406486841375e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|1,A1_immediate_reward_only,seed,20,20,300.0,415.0,0.8575,0.000113100628890521,pick vs baseline,0.025710344673233573,True,faster
+4,ME pick|1,B1_immediate_reward_punish,seed,20,20,300.0,265.0,0.48375,0.8706596248192278,pick vs baseline,1.0,False,no difference
+4,ME pick|1,russell_norvig_matched,seed,20,20,300.0,1740.0,1.0,6.541131032639516e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|10,A1_immediate_reward_only,seed,20,20,270.0,415.0,0.89375,2.1219867803151013e-05,pick vs baseline,0.00526490799045559,True,faster
+4,ME pick|10,B1_immediate_reward_punish,seed,20,20,270.0,265.0,0.49875,1.0,pick vs baseline,1.0,False,no difference
+4,ME pick|10,russell_norvig_matched,seed,20,20,270.0,1740.0,1.0,6.550406486841375e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|11,A1_immediate_reward_only,seed,20,20,310.0,415.0,0.81875,0.0005778042715093595,pick vs baseline,0.1184498756594187,False,no difference
+4,ME pick|11,B1_immediate_reward_punish,seed,20,20,310.0,265.0,0.325,0.05931811189370863,pick vs baseline,1.0,False,no difference
+4,ME pick|11,russell_norvig_matched,seed,20,20,310.0,1740.0,1.0,6.550406486841375e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|12,A1_immediate_reward_only,seed,20,20,275.0,415.0,0.84875,0.0001679113393091141,pick vs baseline,0.036604671969386875,True,faster
+4,ME pick|12,B1_immediate_reward_punish,seed,20,20,275.0,265.0,0.4925,0.9458757228198708,pick vs baseline,1.0,False,no difference
+4,ME pick|12,russell_norvig_matched,seed,20,20,275.0,1740.0,1.0,6.615655383439356e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|13,A1_immediate_reward_only,seed,20,20,250.0,415.0,0.92375,4.715782723072046e-06,pick vs baseline,0.0012685455525063803,True,faster
+4,ME pick|13,B1_immediate_reward_punish,seed,20,20,250.0,265.0,0.555,0.5586295983754686,pick vs baseline,1.0,False,no difference
+4,ME pick|13,russell_norvig_matched,seed,20,20,250.0,1740.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|14,A1_immediate_reward_only,seed,20,20,280.0,415.0,0.86125,9.591277579549782e-05,pick vs baseline,0.022251763984555493,True,faster
+4,ME pick|14,B1_immediate_reward_punish,seed,20,20,280.0,265.0,0.42125,0.4005023406135467,pick vs baseline,1.0,False,no difference
+4,ME pick|14,russell_norvig_matched,seed,20,20,280.0,1740.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|15,A1_immediate_reward_only,seed,20,20,280.0,415.0,0.85875,0.0001079554876614057,pick vs baseline,0.024721806674461905,True,faster
+4,ME pick|15,B1_immediate_reward_punish,seed,20,20,280.0,265.0,0.4625,0.6932053520710576,pick vs baseline,1.0,False,no difference
+4,ME pick|15,russell_norvig_matched,seed,20,20,280.0,1740.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|16,A1_immediate_reward_only,seed,20,20,295.0,415.0,0.84,0.00024326539833297175,pick vs baseline,0.051815529844922985,False,no difference
+4,ME pick|16,B1_immediate_reward_punish,seed,20,20,295.0,265.0,0.44375,0.550895873680045,pick vs baseline,1.0,False,no difference
+4,ME pick|16,russell_norvig_matched,seed,20,20,295.0,1740.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|17,A1_immediate_reward_only,seed,20,20,280.0,415.0,0.9075,1.0641890293950018e-05,pick vs baseline,0.0027136820249572544,True,faster
+4,ME pick|17,B1_immediate_reward_punish,seed,20,20,280.0,265.0,0.5325,0.7344034632902456,pick vs baseline,1.0,False,no difference
+4,ME pick|17,russell_norvig_matched,seed,20,20,280.0,1740.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|18,A1_immediate_reward_only,seed,20,20,300.0,415.0,0.835,0.00029612922388243333,pick vs baseline,0.06248326623919343,False,no difference
+4,ME pick|18,B1_immediate_reward_punish,seed,20,20,300.0,265.0,0.4025,0.29514883202182884,pick vs baseline,1.0,False,no difference
+4,ME pick|18,russell_norvig_matched,seed,20,20,300.0,1740.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|19,A1_immediate_reward_only,seed,20,20,285.0,415.0,0.89375,2.1144208797010402e-05,pick vs baseline,0.00526490799045559,True,faster
+4,ME pick|19,B1_immediate_reward_punish,seed,20,20,285.0,265.0,0.41375,0.35623476219268846,pick vs baseline,1.0,False,no difference
+4,ME pick|19,russell_norvig_matched,seed,20,20,285.0,1740.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|2,A1_immediate_reward_only,seed,20,20,285.0,415.0,0.855,0.00012696940821252243,pick vs baseline,0.028166563167465516,True,faster
+4,ME pick|2,B1_immediate_reward_punish,seed,20,20,285.0,265.0,0.42375,0.41540952884120463,pick vs baseline,1.0,False,no difference
+4,ME pick|2,russell_norvig_matched,seed,20,20,285.0,1740.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|20,A1_immediate_reward_only,seed,20,20,290.0,415.0,0.90375,1.2850106420252424e-05,pick vs baseline,0.0032510769243238634,True,faster
+4,ME pick|20,B1_immediate_reward_punish,seed,20,20,290.0,265.0,0.4325,0.4716662944471327,pick vs baseline,1.0,False,no difference
+4,ME pick|20,russell_norvig_matched,seed,20,20,290.0,1740.0,1.0,6.485717688685576e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|21,A1_immediate_reward_only,seed,20,20,310.0,415.0,0.83125,0.00034756954591152187,pick vs baseline,0.07264203509550807,False,no difference
+4,ME pick|21,B1_immediate_reward_punish,seed,20,20,310.0,265.0,0.33375,0.07312609369787813,pick vs baseline,1.0,False,no difference
+4,ME pick|21,russell_norvig_matched,seed,20,20,310.0,1740.0,1.0,6.541131032639516e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|22,A1_immediate_reward_only,seed,20,20,285.0,415.0,0.8775,4.4730301234727884e-05,pick vs baseline,0.010645811693865236,True,faster
+4,ME pick|22,B1_immediate_reward_punish,seed,20,20,285.0,265.0,0.5,1.0,pick vs baseline,1.0,False,no difference
+4,ME pick|22,russell_norvig_matched,seed,20,20,285.0,1740.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|23,A1_immediate_reward_only,seed,20,20,275.0,415.0,0.855,0.00012548756939098326,pick vs baseline,0.027985493523646335,True,faster
+4,ME pick|23,B1_immediate_reward_punish,seed,20,20,275.0,265.0,0.46375,0.703781989835899,pick vs baseline,1.0,False,no difference
+4,ME pick|23,russell_norvig_matched,seed,20,20,275.0,1740.0,1.0,6.439852084257088e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|24,A1_immediate_reward_only,seed,20,20,315.0,415.0,0.79125,0.001668183785346576,pick vs baseline,0.3219594705718892,False,no difference
+4,ME pick|24,B1_immediate_reward_punish,seed,20,20,315.0,265.0,0.3975,0.27156970678977166,pick vs baseline,1.0,False,no difference
+4,ME pick|24,russell_norvig_matched,seed,20,20,315.0,1740.0,1.0,6.541131032639516e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|25,A1_immediate_reward_only,seed,20,20,305.0,415.0,0.83,0.0003646191224829694,pick vs baseline,0.07584077747645764,False,no difference
+4,ME pick|25,B1_immediate_reward_punish,seed,20,20,305.0,265.0,0.3125,0.04319851034555619,pick vs baseline,1.0,False,no difference
+4,ME pick|25,russell_norvig_matched,seed,20,20,305.0,1740.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|26,A1_immediate_reward_only,seed,20,20,270.0,415.0,0.95625,8.104112604063325e-07,pick vs baseline,0.0002560899582884011,True,faster
+4,ME pick|26,B1_immediate_reward_punish,seed,20,20,270.0,265.0,0.56,0.5232278797685685,pick vs baseline,1.0,False,no difference
+4,ME pick|26,russell_norvig_matched,seed,20,20,270.0,1740.0,1.0,6.403362883475555e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|27,A1_immediate_reward_only,seed,20,20,295.0,415.0,0.83125,0.00034311426048542874,pick vs baseline,0.07205399470194003,False,no difference
+4,ME pick|27,B1_immediate_reward_punish,seed,20,20,295.0,265.0,0.3675,0.1543855696435261,pick vs baseline,1.0,False,no difference
+4,ME pick|27,russell_norvig_matched,seed,20,20,295.0,1740.0,1.0,6.449002579186645e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|28,A1_immediate_reward_only,seed,20,20,265.0,415.0,0.93625,2.442051214916024e-06,pick vs baseline,0.0007042183572813875,True,faster
+4,ME pick|28,B1_immediate_reward_punish,seed,20,20,265.0,265.0,0.525,0.7962887878327165,pick vs baseline,1.0,False,no difference
+4,ME pick|28,russell_norvig_matched,seed,20,20,265.0,1740.0,1.0,6.467337484557014e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|29,A1_immediate_reward_only,seed,20,20,255.0,415.0,0.93875,2.1348867282116166e-06,pick vs baseline,0.0006233869246377921,True,faster
+4,ME pick|29,B1_immediate_reward_punish,seed,20,20,255.0,265.0,0.58625,0.3555071791093948,pick vs baseline,1.0,False,no difference
+4,ME pick|29,russell_norvig_matched,seed,20,20,255.0,1740.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|3,A1_immediate_reward_only,seed,20,20,280.0,415.0,0.84,0.00024032448928450702,pick vs baseline,0.0514294407068845,False,no difference
+4,ME pick|3,B1_immediate_reward_punish,seed,20,20,280.0,265.0,0.44875,0.5865866212959145,pick vs baseline,1.0,False,no difference
+4,ME pick|3,russell_norvig_matched,seed,20,20,280.0,1740.0,1.0,6.568991698680745e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|4,A1_immediate_reward_only,seed,20,20,300.0,415.0,0.83875,0.0002528835223744621,pick vs baseline,0.05361130674338597,False,no difference
+4,ME pick|4,B1_immediate_reward_punish,seed,20,20,300.0,265.0,0.35,0.10635598955420789,pick vs baseline,1.0,False,no difference
+4,ME pick|4,russell_norvig_matched,seed,20,20,300.0,1740.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|5,A1_immediate_reward_only,seed,20,20,310.0,415.0,0.7875,0.0019200228002734907,pick vs baseline,0.36864437765251024,False,no difference
+4,ME pick|5,B1_immediate_reward_punish,seed,20,20,310.0,265.0,0.37,0.1626264625015158,pick vs baseline,1.0,False,no difference
+4,ME pick|5,russell_norvig_matched,seed,20,20,310.0,1740.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|6,A1_immediate_reward_only,seed,20,20,255.0,415.0,0.86125,9.66418350022868e-05,pick vs baseline,0.02232426388552825,True,faster
+4,ME pick|6,B1_immediate_reward_punish,seed,20,20,255.0,265.0,0.53875,0.6836449292926445,pick vs baseline,1.0,False,no difference
+4,ME pick|6,russell_norvig_matched,seed,20,20,255.0,1740.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|7,A1_immediate_reward_only,seed,20,20,260.0,415.0,0.94375,1.6007421848483542e-06,pick vs baseline,0.00048022265545450625,True,faster
+4,ME pick|7,B1_immediate_reward_punish,seed,20,20,260.0,265.0,0.56625,0.47996616098103473,pick vs baseline,1.0,False,no difference
+4,ME pick|7,russell_norvig_matched,seed,20,20,260.0,1740.0,1.0,6.439852084257088e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|8,A1_immediate_reward_only,seed,20,20,250.0,415.0,0.88,4.073192388516347e-05,pick vs baseline,0.009775661732439232,True,faster
+4,ME pick|8,B1_immediate_reward_punish,seed,20,20,250.0,265.0,0.545,0.6348148293766844,pick vs baseline,1.0,False,no difference
+4,ME pick|8,russell_norvig_matched,seed,20,20,250.0,1740.0,1.0,6.550406486841375e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,ME pick|9,A1_immediate_reward_only,seed,20,20,310.0,415.0,0.84,0.00023532051429085696,pick vs baseline,0.05059391057253425,False,no difference
+4,ME pick|9,B1_immediate_reward_punish,seed,20,20,310.0,265.0,0.46,0.6739019310112402,pick vs baseline,1.0,False,no difference
+4,ME pick|9,russell_norvig_matched,seed,20,20,310.0,1740.0,1.0,6.504143285397756e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|0,A1_immediate_reward_only,seed,20,20,260.0,415.0,0.9325,2.9596618884640644e-06,pick vs baseline,0.0008346246525468661,True,faster
+4,RS pick|0,B1_immediate_reward_punish,seed,20,20,260.0,265.0,0.5875,0.34836284291758424,pick vs baseline,1.0,False,no difference
+4,RS pick|0,russell_norvig_matched,seed,20,20,260.0,1740.0,1.0,6.494924807098672e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|1,A1_immediate_reward_only,seed,20,20,270.0,415.0,0.935,2.598425047194739e-06,pick vs baseline,0.0007431495634976954,True,faster
+4,RS pick|1,B1_immediate_reward_punish,seed,20,20,270.0,265.0,0.51375,0.8919951407223846,pick vs baseline,1.0,False,no difference
+4,RS pick|1,russell_norvig_matched,seed,20,20,270.0,1740.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|10,A1_immediate_reward_only,seed,20,20,275.0,415.0,0.905,1.2191639139600849e-05,pick vs baseline,0.0030966763414586158,True,faster
+4,RS pick|10,B1_immediate_reward_punish,seed,20,20,275.0,265.0,0.49375,0.9567212961887674,pick vs baseline,1.0,False,no difference
+4,RS pick|10,russell_norvig_matched,seed,20,20,275.0,1740.0,1.0,6.53186699717988e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|11,A1_immediate_reward_only,seed,20,20,260.0,415.0,0.92375,4.638712787197782e-06,pick vs baseline,0.0012524524525434012,True,faster
+4,RS pick|11,B1_immediate_reward_punish,seed,20,20,260.0,265.0,0.56,0.5236792526598775,pick vs baseline,1.0,False,no difference
+4,RS pick|11,russell_norvig_matched,seed,20,20,260.0,1740.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|12,A1_immediate_reward_only,seed,20,20,260.0,415.0,0.93,3.3903709926247584e-06,pick vs baseline,0.0009391327649570581,True,faster
+4,RS pick|12,B1_immediate_reward_punish,seed,20,20,260.0,265.0,0.5775,0.4078785293233308,pick vs baseline,1.0,False,no difference
+4,RS pick|12,russell_norvig_matched,seed,20,20,260.0,1740.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|13,A1_immediate_reward_only,seed,20,20,285.0,415.0,0.88375,3.271528596066123e-05,pick vs baseline,0.00794981448844068,True,faster
+4,RS pick|13,B1_immediate_reward_punish,seed,20,20,285.0,265.0,0.42,0.3908620365346014,pick vs baseline,1.0,False,no difference
+4,RS pick|13,russell_norvig_matched,seed,20,20,285.0,1740.0,1.0,6.214728582984788e-08,pick vs baseline,3.355953434811785e-05,True,faster
+4,RS pick|14,A1_immediate_reward_only,seed,20,20,285.0,415.0,0.8525,0.00014262475254410605,pick vs baseline,0.031234820807159225,True,faster
+4,RS pick|14,B1_immediate_reward_punish,seed,20,20,285.0,265.0,0.4875,0.9029123692281052,pick vs baseline,1.0,False,no difference
+4,RS pick|14,russell_norvig_matched,seed,20,20,285.0,1740.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|15,A1_immediate_reward_only,seed,20,20,280.0,415.0,0.9075,1.047005430868566e-05,pick vs baseline,0.002680333903023529,True,faster
+4,RS pick|15,B1_immediate_reward_punish,seed,20,20,280.0,265.0,0.47875,0.8280949566815112,pick vs baseline,1.0,False,no difference
+4,RS pick|15,russell_norvig_matched,seed,20,20,280.0,1740.0,1.0,6.367053569128393e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|16,A1_immediate_reward_only,seed,20,20,285.0,415.0,0.8825,3.630945526559707e-05,pick vs baseline,0.008750578719008894,True,faster
+4,RS pick|16,B1_immediate_reward_punish,seed,20,20,285.0,265.0,0.44875,0.587046968603949,pick vs baseline,1.0,False,no difference
+4,RS pick|16,russell_norvig_matched,seed,20,20,285.0,1740.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|17,A1_immediate_reward_only,seed,20,20,295.0,415.0,0.855,0.00012687641066425908,pick vs baseline,0.028166563167465516,True,faster
+4,RS pick|17,B1_immediate_reward_punish,seed,20,20,295.0,265.0,0.43125,0.46389329562871573,pick vs baseline,1.0,False,no difference
+4,RS pick|17,russell_norvig_matched,seed,20,20,295.0,1740.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|18,A1_immediate_reward_only,seed,20,20,265.0,415.0,0.945,1.5353487735068894e-06,pick vs baseline,0.0004636753295990806,True,faster
+4,RS pick|18,B1_immediate_reward_punish,seed,20,20,265.0,265.0,0.55625,0.550162202414632,pick vs baseline,1.0,False,no difference
+4,RS pick|18,russell_norvig_matched,seed,20,20,265.0,1740.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|19,A1_immediate_reward_only,seed,20,20,285.0,415.0,0.8075,0.0009076700112259748,pick vs baseline,0.1833493422676469,False,no difference
+4,RS pick|19,B1_immediate_reward_punish,seed,20,20,285.0,265.0,0.435,0.48880127474167634,pick vs baseline,1.0,False,no difference
+4,RS pick|19,russell_norvig_matched,seed,20,20,285.0,1740.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|2,A1_immediate_reward_only,seed,20,20,250.0,415.0,0.92875,3.5481598592605833e-06,pick vs baseline,0.000979292121155921,True,faster
+4,RS pick|2,B1_immediate_reward_punish,seed,20,20,250.0,265.0,0.5925,0.32021412657198567,pick vs baseline,1.0,False,no difference
+4,RS pick|2,russell_norvig_matched,seed,20,20,250.0,1740.0,1.0,6.485717688685576e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|20,A1_immediate_reward_only,seed,20,20,260.0,415.0,0.90875,1.0170617232252453e-05,pick vs baseline,0.0026138486286888807,True,faster
+4,RS pick|20,B1_immediate_reward_punish,seed,20,20,260.0,265.0,0.54,0.6740615187389605,pick vs baseline,1.0,False,no difference
+4,RS pick|20,russell_norvig_matched,seed,20,20,260.0,1740.0,1.0,6.59695545231667e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|21,A1_immediate_reward_only,seed,20,20,265.0,415.0,0.91375,7.845833556877223e-06,pick vs baseline,0.0020399167247880778,True,faster
+4,RS pick|21,B1_immediate_reward_punish,seed,20,20,265.0,265.0,0.5475,0.6157294372725759,pick vs baseline,1.0,False,no difference
+4,RS pick|21,russell_norvig_matched,seed,20,20,265.0,1740.0,1.0,6.504143285397756e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|22,A1_immediate_reward_only,seed,20,20,260.0,415.0,0.92125,5.349086112776152e-06,pick vs baseline,0.0014282059921112327,True,faster
+4,RS pick|22,B1_immediate_reward_punish,seed,20,20,260.0,265.0,0.5075,0.9458424848458186,pick vs baseline,1.0,False,no difference
+4,RS pick|22,russell_norvig_matched,seed,20,20,260.0,1740.0,1.0,6.476521918416029e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|23,A1_immediate_reward_only,seed,20,20,250.0,415.0,0.93125,3.1344346097662723e-06,pick vs baseline,0.00087450725612479,True,faster
+4,RS pick|23,B1_immediate_reward_punish,seed,20,20,250.0,265.0,0.52375,0.8065859369772216,pick vs baseline,1.0,False,no difference
+4,RS pick|23,russell_norvig_matched,seed,20,20,250.0,1740.0,1.0,6.394268719659486e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|24,A1_immediate_reward_only,seed,20,20,280.0,415.0,0.85625,0.00011909710370134009,pick vs baseline,0.02679684833280152,True,faster
+4,RS pick|24,B1_immediate_reward_punish,seed,20,20,280.0,265.0,0.495,0.9674725717708195,pick vs baseline,1.0,False,no difference
+4,RS pick|24,russell_norvig_matched,seed,20,20,280.0,1740.0,1.0,6.504143285397756e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|25,A1_immediate_reward_only,seed,20,20,280.0,415.0,0.88,4.076591966475871e-05,pick vs baseline,0.009775661732439232,True,faster
+4,RS pick|25,B1_immediate_reward_punish,seed,20,20,280.0,265.0,0.44125,0.532628452697041,pick vs baseline,1.0,False,no difference
+4,RS pick|25,russell_norvig_matched,seed,20,20,280.0,1740.0,1.0,6.541131032639516e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|26,A1_immediate_reward_only,seed,20,20,290.0,415.0,0.7725,0.0032787532371377393,pick vs baseline,0.5967330891590685,False,no difference
+4,RS pick|26,B1_immediate_reward_punish,seed,20,20,290.0,265.0,0.39125,0.24312469194147635,pick vs baseline,1.0,False,no difference
+4,RS pick|26,russell_norvig_matched,seed,20,20,290.0,1740.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|27,A1_immediate_reward_only,seed,20,20,290.0,415.0,0.86,0.0001014233323845894,pick vs baseline,0.02332736644845556,True,faster
+4,RS pick|27,B1_immediate_reward_punish,seed,20,20,290.0,265.0,0.43,0.45536049929123545,pick vs baseline,1.0,False,no difference
+4,RS pick|27,russell_norvig_matched,seed,20,20,290.0,1740.0,1.0,6.541131032639516e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|28,A1_immediate_reward_only,seed,20,20,255.0,415.0,0.93875,2.111502641719299e-06,pick vs baseline,0.0006186702740237545,True,faster
+4,RS pick|28,B1_immediate_reward_punish,seed,20,20,255.0,265.0,0.53625,0.7025872282788814,pick vs baseline,1.0,False,no difference
+4,RS pick|28,russell_norvig_matched,seed,20,20,255.0,1740.0,1.0,6.45816437538523e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|29,A1_immediate_reward_only,seed,20,20,265.0,415.0,0.9125,8.481122042302565e-06,pick vs baseline,0.0021881294869140616,True,faster
+4,RS pick|29,B1_immediate_reward_punish,seed,20,20,265.0,265.0,0.53625,0.7040751133967159,pick vs baseline,1.0,False,no difference
+4,RS pick|29,russell_norvig_matched,seed,20,20,265.0,1740.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|3,A1_immediate_reward_only,seed,20,20,265.0,415.0,0.93125,3.1951082340554228e-06,pick vs baseline,0.0008882400890674075,True,faster
+4,RS pick|3,B1_immediate_reward_punish,seed,20,20,265.0,265.0,0.585,0.36328412128581344,pick vs baseline,1.0,False,no difference
+4,RS pick|3,russell_norvig_matched,seed,20,20,265.0,1740.0,1.0,6.559693371585224e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|4,A1_immediate_reward_only,seed,20,20,270.0,415.0,0.93875,2.102208895403438e-06,pick vs baseline,0.0006180494152486109,True,faster
+4,RS pick|4,B1_immediate_reward_punish,seed,20,20,270.0,265.0,0.4975,0.9891651135084895,pick vs baseline,1.0,False,no difference
+4,RS pick|4,russell_norvig_matched,seed,20,20,270.0,1740.0,1.0,6.45816437538523e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|5,A1_immediate_reward_only,seed,20,20,290.0,415.0,0.8825,3.6095328484659896e-05,pick vs baseline,0.008735069493287695,True,faster
+4,RS pick|5,B1_immediate_reward_punish,seed,20,20,290.0,265.0,0.44375,0.5501056180543069,pick vs baseline,1.0,False,no difference
+4,RS pick|5,russell_norvig_matched,seed,20,20,290.0,1740.0,1.0,6.578301479947072e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|6,A1_immediate_reward_only,seed,20,20,290.0,415.0,0.87625,4.871524223097719e-05,pick vs baseline,0.011545512408741593,True,faster
+4,RS pick|6,B1_immediate_reward_punish,seed,20,20,290.0,265.0,0.42875,0.44748491448264793,pick vs baseline,1.0,False,no difference
+4,RS pick|6,russell_norvig_matched,seed,20,20,290.0,1740.0,1.0,6.587622727212894e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|7,A1_immediate_reward_only,seed,20,20,300.0,415.0,0.89875,1.6546194317476132e-05,pick vs baseline,0.004136548579369033,True,faster
+4,RS pick|7,B1_immediate_reward_punish,seed,20,20,300.0,265.0,0.465,0.713537097926568,pick vs baseline,1.0,False,no difference
+4,RS pick|7,russell_norvig_matched,seed,20,20,300.0,1740.0,1.0,6.513373135334972e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|8,A1_immediate_reward_only,seed,20,20,265.0,415.0,0.88625,3.0326681586021195e-05,pick vs baseline,0.007430036988575193,True,faster
+4,RS pick|8,B1_immediate_reward_punish,seed,20,20,265.0,265.0,0.505,0.9674987226829691,pick vs baseline,1.0,False,no difference
+4,RS pick|8,russell_norvig_matched,seed,20,20,265.0,1740.0,1.0,6.52261436867194e-08,pick vs baseline,3.385527525260187e-05,True,faster
+4,RS pick|9,A1_immediate_reward_only,seed,20,20,310.0,415.0,0.8025,0.0010944335819790426,pick vs baseline,0.21779228281382948,False,no difference
+4,RS pick|9,B1_immediate_reward_punish,seed,20,20,310.0,265.0,0.31875,0.05067553601089101,pick vs baseline,1.0,False,no difference
+4,RS pick|9,russell_norvig_matched,seed,20,20,310.0,1740.0,1.0,6.449002579186645e-08,pick vs baseline,3.385527525260187e-05,True,faster

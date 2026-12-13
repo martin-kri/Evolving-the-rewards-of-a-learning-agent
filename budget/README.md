@@ -90,6 +90,42 @@ training seeds". A result against a prediction is reported as it is.
 
 None so far.
 
+## Results (13 Dec 2026)
+
+Data: `results/2026-12-13_budget1000` (single maze and Layouts, 30 runs per algorithm,
+Python 3.11.5 on the cluster) and the 5000-evaluation runs (`results/2026-12-03_hpc30`,
+`results/2026-12-13_multimaze/A`, whose winners were also re-evaluated on the five other training
+mazes of set A for P2). Check passed: all 180 runs repeat exactly the first 1000 evaluations of the
+5000-evaluation run with the same number. All numbers:
+`python budget/compare_budget.py --single-1000 results/2026-12-13_budget1000/single --a-1000 results/2026-12-13_budget1000/A --a-5000 results/2026-12-13_multimaze/A`
+(output in `results/2026-12-13_budget1000/comparison/`).
+
+### Main tests (1000 evaluations; A12 > 0.5 = MAP-Elites faster)
+
+| | MAP-Elites | random search | A12 | Holm p | prediction |
+| --- | --- | --- | --- | --- | --- |
+| P1: single maze | 130.5 | 120.8 | 0.32 | 0.035 | no clear difference: **not met, MAP-Elites slower** |
+| P2: Layouts (6 training mazes) | 170.2 | 167.4 | 0.50 | 0.97 | MAP-Elites faster: **not met** |
+
+By the rule fixed in advance the test is **not successful**: with 1000 evaluations the training
+lead of MAP-Elites is also lost on fresh seeds, and on the single maze it reverses.
+
+### Secondary results
+
+- **DE** (predicted: at least as fast as MAP-Elites; met): at 1000 evaluations DE beats MAP-Elites
+  on both sets (A12 0.80 single maze, 0.78 Layouts) and random search on Layouts (A12 0.78), all
+  significant after Holm over the 6 pairs. At 5000 evaluations DE beats random search on Layouts
+  (A12 0.80) and MAP-Elites on the single maze (A12 0.70); MAP-Elites vs random search on Layouts:
+  A12 0.64, p = 0.07.
+- **Winner's curse** (fresh-seed minus training score, median, single maze at 1000 evaluations):
+  MAP-Elites 108 -> 130.5 (+19), DE 92 -> 117.5 (+26), random search 114 -> 120.8 (+6). Selecting
+  and mutating around good scores also fits the luck of the five training seeds; random search does
+  not build on its luck.
+- **What the extra 4000 evaluations buy:** most for MAP-Elites (Layouts 170 -> 156, p < 0.001;
+  single maze 130.5 -> 124, p = 0.04), little for random search (167 -> 164 and 121 -> 120, n.s.).
+- **Layouts on unseen mazes at 1000 evaluations:** MAP-Elites slower than random search (304 vs
+  281, A12 0.34, p = 0.03 before correction); no difference at 5000.
+
 ## How to run it (cluster)
 
 `hpc/multimaze_array.pbs` runs one run number per job, all three algorithms (about 5 min per job).

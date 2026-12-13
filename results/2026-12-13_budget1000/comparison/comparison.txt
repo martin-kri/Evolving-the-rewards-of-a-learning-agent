@@ -1,0 +1,42 @@
+check: training history of every 1000-evaluation run = first 1000 entries of the 5000 run
+  single: 90 of 90 runs identical (budgets [1000])
+  A     : 90 of 90 runs identical (budgets [1000])
+
+=== MAIN: MAP-Elites vs random search at 1000 evaluations (A12 > 0.5 = MAP-Elites faster) ===
+  P1 single maze, training maze      ME  130.5  RS  120.8  (n=30, 30)  A12=0.32  p=0.0176  Holm p=0.0352
+  P2 Layouts, its 6 training mazes   ME  170.2  RS  167.4  (n=30, 30)  A12=0.50  p=0.971  Holm p=0.971
+
+=== SECONDARY 1 and 2: all pairs at 1000 and at 5000 evaluations (Holm within each budget) ===
+  1000 evals  P1 single maze, traini ME  130.5 vs RS  120.8  A12=0.32  p=0.0176  Holm p=0.0529
+  1000 evals  P1 single maze, traini DE  117.5 vs ME  130.5  A12=0.80  p=8.9e-05  Holm p=0.000534
+  1000 evals  P1 single maze, traini DE  117.5 vs RS  120.8  A12=0.58  p=0.297  Holm p=0.594
+  1000 evals  P2 Layouts, its 6 trai ME  170.2 vs RS  167.4  A12=0.50  p=0.971  Holm p=0.971
+  1000 evals  P2 Layouts, its 6 trai DE  153.4 vs ME  170.2  A12=0.78  p=0.0002  Holm p=0.000945
+  1000 evals  P2 Layouts, its 6 trai DE  153.4 vs RS  167.4  A12=0.78  p=0.000189  Holm p=0.000945
+  5000 evals  P1 single maze, traini ME  124.0 vs RS  120.2  A12=0.42  p=0.271  Holm p=0.271
+  5000 evals  P1 single maze, traini DE  114.7 vs ME  124.0  A12=0.70  p=0.0076  Holm p=0.038
+  5000 evals  P1 single maze, traini DE  114.7 vs RS  120.2  A12=0.66  p=0.0398  Holm p=0.159
+  5000 evals  P2 Layouts, its 6 trai ME  155.8 vs RS  163.8  A12=0.64  p=0.0679  Holm p=0.204
+  5000 evals  P2 Layouts, its 6 trai DE  149.1 vs ME  155.8  A12=0.62  p=0.104  Holm p=0.208
+  5000 evals  P2 Layouts, its 6 trai DE  149.1 vs RS  163.8  A12=0.80  p=5.26e-05  Holm p=0.000316
+
+=== SECONDARY 3: winner's curse = fresh-seed score - training score (median, episodes) ===
+  single 1000:  ME 108.0 -> 130.5 (+18.8)   DE  92.0 -> 117.5 (+26.2)   RS 114.0 -> 120.8 (+ 6.3)
+  single 5000:  ME 100.0 -> 124.0 (+21.5)   DE  88.0 -> 114.7 (+27.3)   RS 104.0 -> 120.2 (+15.0)
+  A      1000:  ME 133.3 -> 170.2 (+34.4)   DE 113.3 -> 153.4 (+37.2)   RS 150.8 -> 167.4 (+18.1)
+  A      5000:  ME 121.7 -> 155.8 (+31.2)   DE 105.8 -> 149.1 (+43.6)   RS 134.2 -> 163.8 (+27.9)
+
+=== SECONDARY 4: what the extra 4000 evaluations buy (same run numbers, Wilcoxon signed-rank) ===
+  single ME: 1000 evals  130.5  5000 evals  124.0  better at 5000 in 16/30 runs  p=0.0408
+  single DE: 1000 evals  117.5  5000 evals  114.7  better at 5000 in 18/30 runs  p=0.124
+  single RS: 1000 evals  120.8  5000 evals  120.2  better at 5000 in 12/30 runs  p=0.435
+  A      ME: 1000 evals  170.2  5000 evals  155.8  better at 5000 in 19/30 runs  p=0.000776
+  A      DE: 1000 evals  153.4  5000 evals  149.1  better at 5000 in 20/30 runs  p=0.0305
+  A      RS: 1000 evals  167.4  5000 evals  163.8  better at 5000 in 16/30 runs  p=0.0636
+
+=== SECONDARY 5: Layouts on the unseen mazes (O3) and the 1x maze, MAP-Elites vs random search ===
+  1000 evals  unseen (mean of 5)   ME  304.3  RS  280.8  A12=0.34  p=0.032
+  1000 evals  1x training maze     ME  123.5  RS  127.2  A12=0.55  p=0.525
+  5000 evals  unseen (mean of 5)   ME  271.8  RS  268.2  A12=0.51  p=0.871
+  5000 evals  1x training maze     ME  117.3  RS  120.8  A12=0.57  p=0.329
+

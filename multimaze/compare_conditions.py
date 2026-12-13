@@ -3,6 +3,7 @@
 
     python multimaze/compare_conditions.py                    # all conditions that exist
     python multimaze/compare_conditions.py --out results/multimaze/comparison
+    python multimaze/compare_conditions.py --dir results/2026-12-13_multimaze      # from the snapshot
 
 Main outcomes (unit = one run, its winner):
     O1  mean episodes to 90% on the 3x copy (archive test: 20 fresh seeds 8000-8019, 1500 episodes)
@@ -40,6 +41,17 @@ for name, s in (("Layouts", "A"), ("Sizes", "S"), ("Both", "B")):
                             arch=f"results/scaling/archive_pick_mm_{s}/test.csv",
                             transfer=f"results/scaling/transfer_mm_{s}/transfer.csv",
                             rule=f"results/scaling/rule_mm_{s}/rule.csv")
+
+
+
+def use_dir(d):
+    """Read the multi-maze conditions from a snapshot folder: <d>/<set>/ and <d>/scaling/*_mm_<set>/."""
+    for name, s in (("Layouts", "A"), ("Sizes", "S"), ("Both", "B")):
+        CONDITIONS[name] = dict(evo=f"{d}/{s}/evolution", reeval=f"{d}/{s}/reevaluation.csv",
+                                arch=f"{d}/scaling/archive_pick_mm_{s}/test.csv",
+                                transfer=f"{d}/scaling/transfer_mm_{s}/transfer.csv",
+                                rule=f"{d}/scaling/rule_mm_{s}/rule.csv")
+
 
 ALGOS = {"mapelites": "ME", "de": "DE", "random": "RS"}
 UNSEEN = ["unseen_6x8", "unseen_7x7", "unseen_9x7", "unseen_11x8", "unseen_12x10"]
@@ -129,7 +141,10 @@ def line(label, x, y, p, padj=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=None, help="folder for main.csv and secondary.csv (optional)")
+    ap.add_argument("--dir", default=None, help="snapshot folder with the multi-maze results (default: the working folders)")
     args = ap.parse_args()
+    if args.dir:
+        use_dir(args.dir)
 
     present = [c for c in CONDITIONS if os.path.isdir(path(CONDITIONS[c]["evo"]))]
     data = {c: load(c) for c in present}

@@ -27,10 +27,10 @@ immediate vs delayed) and with reward schemes from textbooks and benchmark paper
 - [x] Re-evaluation on fresh seeds and unseen mazes, statistics and plots (`reevaluate.py`, `analyze.py`)
 - [x] Full experiment: 10 MAP-Elites + 10 DE + 10 random-search runs on the UniTN HPC cluster (`hpc/`, results in `results/2026-12-01_hpc/`)
 - [x] 30 runs per algorithm, re-evaluation and all scaling analyses (transfer, rule, archive, E2, E5) on the cluster (`results/2026-12-03_hpc30/`)
-- [x] Multi-maze experiment: which training variety (layouts, sizes, both) makes evolved rewards transfer; plan in `multimaze/README.md`, runs with `hpc/multimaze_array.pbs`, 30 runs per algorithm for sets A, S and B (10-13 Dec 2026), comparison with `multimaze/compare_conditions.py`; result snapshots still to be added
+- [x] Multi-maze experiment: which training variety (layouts, sizes, both) makes evolved rewards transfer; plan in `multimaze/README.md`, runs with `hpc/multimaze_array.pbs`, 30 runs per algorithm for sets A, S and B (10-13 Dec 2026), comparison with `multimaze/compare_conditions.py`; results in `multimaze/README.md`
 - [x] Budget test: MAP-Elites vs random search with 1000 instead of 5000 evaluations; plan in `budget/README.md`. Done 13 Dec 2026: not successful (on fresh seeds MAP-Elites was not faster than random search, on the single maze slower; DE was fastest)
-- [ ] Tuned-B1 baseline (multi-maze plan, secondary analysis 8): `multimaze/tuned_b1.py`, `hpc/tuned_b1.pbs`
-- [ ] Snapshots of the multi-maze and budget results
+- [x] Tuned-B1 baseline (multi-maze plan, secondary analysis 8): `multimaze/tuned_b1.py`, `hpc/tuned_b1.pbs`. B1 with progress and step cost tuned on a 121-point grid is as fast as the evolved winners on the training maze
+- [x] Snapshots of the multi-maze, budget and tuned-B1 results (`results/2026-12-13_*`)
 - [ ] Report (what to cut and future work: "Report planning" below)
 
 ## Quick start
@@ -262,7 +262,7 @@ MAP-Elites' initial random genomes; afterwards MAP-Elites mutates its elites whi
 keeps drawing new genomes.
 
 **Fair comparison.** Same genome, same bounds, same fitness and the same budget of 5000 fitness
-evaluations for all three algorithms; 10 independent runs each.
+evaluations for all three algorithms; 30 independent runs each (10 in the first full experiment).
 
 **Re-evaluation.** Picking the best of thousands of noisy 5-seed scores also picks lucky ones, so
 the winner of every run and every baseline is retrained from scratch on 30 fresh seeds
@@ -308,7 +308,10 @@ learned on all 5 evaluation seeds, and the QD-score (sum over filled cells of 10
 | `results/2026-11-30_e5_discount/` | E5: the winners with progress 0.1 and stronger step penalties at gamma 0.90, 0.95 and 0.99 (`scaling/discount.py`) |
 | `results/2026-12-01_hpc/` | Full experiment on the UniTN HPC cluster: 10 MAP-Elites + 10 DE + 10 random-search runs (budget 5000), re-evaluation on 30 fresh seeds on 13 mazes, analysis |
 | `results/2026-12-03_hpc30/` | **Final results.** 30 runs per algorithm (runs 0-9 = `2026-12-01_hpc`), re-evaluation and analysis, transfer test (1x to 4x), trap-vs-goal rule, scaling analysis, archive test, E2 and E5; see its `README.md` |
-| `results/2026-12-07_multimaze/` | Multi-maze set A (layouts): 10 runs per algorithm (runs 0-9), re-evaluation on 30 fresh seeds on 13 mazes, analysis; see `multimaze/README.md` |
+| `results/2026-12-07_multimaze/` | Multi-maze set A (layouts): 10 runs per algorithm (runs 0-9), re-evaluation on 30 fresh seeds on 13 mazes, analysis. Superseded by `2026-12-13_multimaze` (these are its runs 0-9 of set A) |
+| `results/2026-12-13_multimaze/` | **Multi-maze experiment.** Sets A (layouts), S (sizes) and B (both), 30 runs per algorithm each, re-evaluation, transfer test, rule and archive test per set, comparison with the single-maze runs; see its `README.md` and `multimaze/README.md` |
+| `results/2026-12-13_budget1000/` | Budget test: 30 runs per algorithm with 1000 evaluations on the single maze and on set A, re-evaluation, comparison; see `budget/README.md` |
+| `results/2026-12-13_tuned_b1/` | Tuned B1: grid search of B1's progress weight and step cost on every training set, tests like the winners, comparison; see its `README.md` |
 
 To redo the analysis of a snapshot: `python analyze.py --dir results/2026-11-15_laptop`.
 To save a new experiment, move `results/evolution`, `results/reevaluation.csv` and
@@ -319,7 +322,7 @@ To save a new experiment, move `results/evolution`, `results/reevaluation.csv` a
 
 Setup: 30 runs per algorithm (MAP-Elites, DE, random search), budget 5000 evaluations, training
 maze `dyna_9x6_3traps`. The best scheme of every run and the baselines were retrained on 30 fresh
-seeds on the training maze and 12 unseen mazes. Everything ran with Python 3.11 on the cluster.
+seeds on the training maze and 12 other mazes. Everything ran with Python 3.11 on the cluster.
 Files: `results/2026-12-03_hpc30/` (its `README.md` lists them). The 10-run version of points 1-4
 is the snapshot `results/2026-12-01_hpc`; with 30 runs the numbers barely change.
 
@@ -415,6 +418,31 @@ predicts which schemes cannot learn a bigger maze (necessary, not sufficient), c
 the training budget (E2) and the discount factor (E5). The three search methods are about equal at
 finding one scheme; what matters for bigger mazes is keeping a diverse archive and picking from it,
 and here random search's archive works as well as MAP-Elites'.
+
+## Results of the multi-maze experiment, the budget test and tuned B1 (5-13 Dec 2026)
+
+Details, tables and the plans written before the runs: `multimaze/README.md` and `budget/README.md`.
+
+1. **Training variety buys transfer along its own dimension.** Rewards evolved on six layouts learn
+   unseen layouts faster than the single-maze winners (A12 0.63, Holm p = 0.02), with no cost on
+   the training maze and no gain on bigger mazes. Rewards evolved on the maze at two sizes are
+   faster on the 4x copy (A12 0.62, p = 0.03) but not significantly at 3x, so by the rule fixed in
+   advance there is no evidence that size variety helps on bigger mazes. Mixing both keeps the
+   layout gain but not the size gain (compared with the single-maze winners).
+2. **The step cost follows the path lengths seen:** stronger after training on small layouts
+   (-0.69), weaker after training on two sizes (-0.50), in between with both (-0.59; single maze
+   -0.61), as the trap-vs-goal rule predicts.
+3. **The archive beats evolving on the bigger maze:** a scheme picked from a single-maze map
+   (MAP-Elites or random search) after a check on the 2x copy is faster at 3x and 4x than the
+   winners evolved with the 2x copy in the fitness (217 vs 241 and 284 vs 310 episodes,
+   p < 10^-9). DE cannot do this: its population collapses.
+4. **A smaller budget does not favour MAP-Elites:** with 1000 evaluations its winners are not
+   faster than random search's on fresh seeds, and on the single maze slower (A12 0.32); DE's are
+   the fastest. Mutating around good scores also fits the luck of the five training seeds.
+5. **A tuned hand-made scheme is as good as evolution on the training maze:** B1 with progress 0.8
+   and step -0.5, found by a grid of 121 combinations on the same seeds, needs 115 episodes on
+   fresh seeds (winners 119, B1 186). Evolution's contribution is finding this recipe without
+   knowing which parameters matter, and the archive.
 
 ## First findings
 

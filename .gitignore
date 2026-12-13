@@ -228,4 +228,7 @@ results/*
 !results/2026-12-01_hpc/
 !results/2026-12-03_hpc30/
 !results/2026-12-07_multimaze/
+!results/2026-12-13_multimaze/
+!results/2026-12-13_budget1000/
+!results/2026-12-13_tuned_b1/
 logs/

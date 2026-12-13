@@ -1,0 +1,8 @@
+feature,coefficient,ci_low,ci_high,excludes_zero,cases,runs,bootstrap_fits
+trap,-0.073,-0.2396,0.1134,False,6127,90,1000
+wall,0.0481,-0.0727,0.1834,False,6127,90,1000
+step,0.9559,0.7962,1.1272,True,6127,90,1000
+progress,0.6108,0.4471,0.802,True,6127,90,1000
+delay,-0.157,-0.2951,-0.0459,True,6127,90,1000
+margin,2.608,2.1841,3.1391,True,6127,90,1000
+path,0.022,-0.1572,0.2252,False,6127,90,1000
