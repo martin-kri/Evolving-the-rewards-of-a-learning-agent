@@ -1,0 +1,17 @@
+#!/bin/bash
+#PBS -N rewards_tunedb1
+#PBS -q shortCPUQ
+#PBS -l select=1:ncpus=32:mem=16gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -o logs/
+# Tuned B1 (multimaze/tuned_b1.py): grid search of B1's progress weight and step cost on the
+# training sets single, A, S and B, then the fresh-seed and 3x/4x tests -> results/tuned_b1/.
+#   qsub hpc/tuned_b1.pbs
+# The comparison with the winners runs on the laptop: python multimaze/tuned_b1.py --report
+cd "$PBS_O_WORKDIR"
+module load Python/3.11.5-GCCcore-13.2.0
+source ~/venv-rewards/bin/activate
+mkdir -p logs
+echo "commit $(git rev-parse --short HEAD 2>/dev/null || echo '?')  python $(python --version 2>&1)" > logs/tuned_b1.log
+python -u multimaze/tuned_b1.py --sets single A S B --workers "$NCPUS" >> logs/tuned_b1.log 2>&1

@@ -27,9 +27,10 @@ immediate vs delayed) and with reward schemes from textbooks and benchmark paper
 - [x] Re-evaluation on fresh seeds and unseen mazes, statistics and plots (`reevaluate.py`, `analyze.py`)
 - [x] Full experiment: 10 MAP-Elites + 10 DE + 10 random-search runs on the UniTN HPC cluster (`hpc/`, results in `results/2026-12-01_hpc/`)
 - [x] 30 runs per algorithm, re-evaluation and all scaling analyses (transfer, rule, archive, E2, E5) on the cluster (`results/2026-12-03_hpc30/`)
-- [x] Multi-maze experiment: which training variety (layouts, sizes, both) makes evolved rewards transfer; plan in `multimaze/README.md`, runs with `hpc/multimaze_array.pbs`, 30 runs per algorithm for sets A, S and B (10-13 Dec 2026); comparison script and result snapshots still to be added
-- [ ] Budget test: MAP-Elites vs random search with 1000 instead of 5000 evaluations; plan in `budget/README.md`
-- [ ] Tuned-B1 baseline (multi-maze plan, secondary analysis 8); snapshots of the multi-maze results
+- [x] Multi-maze experiment: which training variety (layouts, sizes, both) makes evolved rewards transfer; plan in `multimaze/README.md`, runs with `hpc/multimaze_array.pbs`, 30 runs per algorithm for sets A, S and B (10-13 Dec 2026), comparison with `multimaze/compare_conditions.py`; result snapshots still to be added
+- [x] Budget test: MAP-Elites vs random search with 1000 instead of 5000 evaluations; plan in `budget/README.md`. Done 13 Dec 2026: not successful (on fresh seeds MAP-Elites was not faster than random search, on the single maze slower; DE was fastest)
+- [ ] Tuned-B1 baseline (multi-maze plan, secondary analysis 8): `multimaze/tuned_b1.py`, `hpc/tuned_b1.pbs`
+- [ ] Snapshots of the multi-maze and budget results
 - [ ] Report (what to cut and future work: "Report planning" below)
 
 ## Quick start

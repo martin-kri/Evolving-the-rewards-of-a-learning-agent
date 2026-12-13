@@ -172,6 +172,19 @@ redoes run numbers 7 and 8). If a scaling job stops at the 6 h limit, submit it 
 `results/scaling/{transfer,rule,archive_pick}_mm_<set>/`. Copy them back with
 `rsync -avzP <user>@hpc3-login1.unitn.it:Evolving-the-rewards-of-a-learning-agent/results/ results/`.
 
+### Analysis
+
+```
+python multimaze/compare_conditions.py --out results/multimaze/comparison    # main tests and secondary 1-7
+qsub hpc/tuned_b1.pbs                       # secondary 8 on the cluster -> results/tuned_b1/ (about 15 min)
+python multimaze/tuned_b1.py --report       # tuned B1 vs the winners of every condition
+```
+
+`tuned_b1.py`: grid of progress 0 to 1 x step 0 to -1 (steps of 0.1, trap -5 and wall -1 as in
+B1), scored with the evolution fitness of each training set; the best per set is tested like a
+winner (fresh seeds 1000-1029 on all test mazes, seeds 8000-8019 on the 3x and 4x copies). It
+re-tests B1 itself on the training maze as a check against the main experiment.
+
 ## The training set (set A)
 
 The original training maze plus five random mazes of different sizes, one training run each:
