@@ -1,0 +1,173 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\graphicspath{{figures/}}
+\newcommand{\Nn}{$N_{90}$}
+\hyphenation{MAP-Elites Q-learning}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\title{Evolving the Rewards of a Learning Agent:\\ Quality-Diversity Search over Reward Schemes for Q-Learning}
+
+% TODO: check names (diacritics), order and e-mails
+\author{Martin~Krisak and Giorgia~Mazzarello%
+\thanks{M. Krisak and G. Mazzarello are with the University of Trento, Italy (e-mail: \{name.surname\}@studenti.unitn.it).
+Code and results: \url{https://github.com/martin-kri/Evolving-the-rewards-of-a-learning-agent}.}}
+
+\markboth{Bio-Inspired Artificial Intelligence, University of Trento, December 2026}%
+{Krisak and Mazzarello: Evolving the Rewards of a Learning Agent}
+
+\maketitle
+
+\begin{abstract}
+In animals, evolution decided what feels rewarding or painful, and learning during a lifetime follows these signals. We transfer this two-level scheme to a tabular Q-learning agent that must cross a slippery gridworld maze with walls and traps: an outer evolutionary loop designs the reward scheme (trap, wall and step penalties, a progress bonus and the delay of the feedback) and the inner loop learns from it. We compare MAP-Elites, which keeps the best scheme for every combination of punishment share and feedback delay, with Differential Evolution (DE) and random search (30 runs each) and retrain every winner on fresh seeds on the training maze and eleven unseen mazes. All three searches find schemes that learn the training maze about 1.6 times faster than the best hand-made scheme and much faster than textbook rewards, and they stay among the best on unseen mazes. On bigger copies of the training maze, however, their advantage disappears. A rule computed from the rewards alone (is the goal still the best way to end an episode?) predicts which schemes cannot learn a bigger maze; two interventions (more episodes, another discount factor) confirm it as a necessary condition. Finally, a scheme picked from a diverse map transfers better than the single winner of a run.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Reward design, MAP-Elites, quality diversity, differential evolution, Q-learning, operant conditioning, transfer.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{n} animal is not told by its environment what is good for it. Food tastes good and a burn hurts because evolution tied these internal signals to survival, while operant conditioning~\cite{skinner1938} describes how, within one lifetime, behaviour is shaped by reinforcement and punishment, most effectively when the consequence follows the action closely. Singh et al.~\cite{singh2009where,singh2010} turned this view into the \emph{optimal reward problem}: an evolutionary outer loop designs the reward function so that a learner in the inner loop does well in its environments. Rewards have since been evolved with genetic programming~\cite{niekum2010gp,niekum2010aaai} and in artificial-life simulations, where the evolved rewards depend on the environment, e.g.\ on its size~\cite{kanagawa2024}.
+
+In reinforcement learning (RL) the reward is normally written by hand. Many reward functions induce the same optimal policy~\cite{ng1999} but lead to very different learning speeds~\cite{sowerby2022}, and common recipes such as a sparse goal reward~\cite{sutton2018} or a constant step cost~\cite{russell2020} are rarely tuned for sample efficiency. Evolutionary reward search has been used in robot navigation, where rewards found in small maps are deployed in much larger buildings~\cite{chiang2019}, and for generalisation across environments~\cite{usaratniwart2026}; learned rewards and even learned update rules transfer to new agents and tasks~\cite{zheng2020,oh2020}.
+
+We study the smallest version of this problem in which every claim can be checked: a tabular Q-learner~\cite{watkins1992} in Sutton and Barto's Dyna maze~\cite{sutton2018} with three added traps (Fig.~\ref{fig:setup}a). One lifetime takes a fraction of a second, so evolution can afford millions of them; a reward scheme is five interpretable numbers; and the best return of any behaviour can be computed exactly. As the outer loop we use MAP-Elites~\cite{mouret2015}, a quality-diversity (QD) algorithm~\cite{auerbach2016} that returns not one scheme but a map of ``teaching styles'': how much of the feedback is punishment and how late it arrives, two classic variables of operant conditioning. Such a map can serve as prior knowledge when conditions change~\cite{cully2015}. We ask three questions. \textbf{RQ1}: can evolution find reward schemes that make Q-learning significantly more sample-efficient than hand-made and published ones? \textbf{RQ2}: does QD search add anything over a single-objective evolutionary algorithm and over random search? \textbf{RQ3}: do evolved schemes transfer to unseen and bigger mazes, and why do they fail when they fail?
+
+\section{Methods}
+\subsection{Environment and learner}
+A maze is a grid of free cells, walls, traps, a start and a goal. The agent moves in four directions; with probability 0.1 its move is replaced by a random one (slip). Bumping into a wall leaves it in place, a trap or the goal ends the episode, and the time limit is ten times the shortest safe path. The learner is tabular Q-learning with learning rate 0.2, discount $\gamma=0.95$, Q-values initialised to zero and $\epsilon$-greedy exploration decaying linearly from 1.0 to 0.05 over the first 70\% of 500 episodes. These settings are the same for every reward scheme, so differences in learning come from the rewards alone. Every 10 episodes the greedy policy is tested in 20 episodes. Sample efficiency is measured by \Nn, the number of training episodes until the moving average of the last three tests reaches 90\% success (1000 if this never happens).
+
+\subsection{Reward schemes}
+A scheme pays $+10$ for the goal and has five parameters (Table~\ref{tab:schemes}): a trap penalty, a wall penalty, a reward per step, a progress weight $w$ and a feedback delay $k$. The progress term is potential-based shaping~\cite{ng1999} with $\Phi(s)=-w\,d(s)$, where $d$ is the shortest-path distance to the goal: $+w$ per step closer, $-w$ per step away. With $k>0$ every reward is paid $k$ steps after it was earned (pending rewards are paid at the last step). Because Q-values start at zero only the ratios between rewards matter, so the goal reward is fixed. As baselines we use our own $2\times2$ design (reward only vs.\ reward and punishment, immediate vs.\ delayed: A1, A2, B1, B2), the sparse goal reward of the Dyna maze, and the step cost of Russell and Norvig's $4\times3$ world~\cite{russell2020}, scaled so that the shortest path costs the same share of the goal as in the original world.
+
+\begin{table}[t]
+\centering
+\caption{Reward schemes. All pay $+10$ at the goal. Evolved: search range and median of the 30 run winners of each algorithm.}
+\label{tab:schemes}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Scheme & Trap & Wall & Step & Progress & Delay \\
+\midrule
+Search range & $[-20,0]$ & $[-5,0]$ & $[-1,0]$ & $[0,1]$ & 0--30 \\
+DE winners & $-5.7$ & $-0.84$ & $-0.73$ & 0.93 & 0 \\
+MAP-Elites (ME) winners & $-4.1$ & $-1.26$ & $-0.43$ & 0.67 & 0 \\
+Random search (RS) winners & $-5.0$ & $-1.43$ & $-0.60$ & 0.80 & 0 \\
+\midrule
+A1 reward only & 0 & 0 & 0 & 0.1 & 0 \\
+A2 delayed reward only & 0 & 0 & 0 & 0.1 & end \\
+B1 reward + punishment & $-5$ & $-1$ & 0 & 0.1 & 0 \\
+B2 delayed reward + punish. & $-5$ & $-1$ & 0 & 0.1 & end \\
+Sparse (Dyna maze~\cite{sutton2018}) & 0 & 0 & 0 & 0 & 0 \\
+R\&N $4\times3$ world~\cite{russell2020} & $-10$ & 0 & $-0.125$ & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Search algorithms}
+A genome holds the five parameters, each normalised to $[0,1]$ and decoded linearly to the ranges of Table~\ref{tab:schemes}. The fitness (minimised) is the mean \Nn{} over five fixed training seeds. \emph{MAP-Elites} keeps a $10\times10$ map over two behaviour descriptors measured during training: the \emph{punishment share} (share of all reward magnitude that was negative) and the \emph{mean feedback delay} (average number of steps between an event and its reward). It starts from 100 random genomes and then evaluates batches of 50 children, made by Gaussian mutation ($\sigma=0.1$) of uniformly chosen elites. \emph{DE} is DE/rand/1/bin~\cite{storn1997} with population 20, $F=0.5$, $CR=0.9$. \emph{Random search}~\cite{bergstra2012} draws 5000 uniform genomes and inserts them into a map with the same cells and rule as MAP-Elites; it shares MAP-Elites' first 100 genomes, so it is ``MAP-Elites without variation''. Each algorithm has the same budget of 5000 evaluations (25,000 Q-learning lifetimes) and 30 independent runs, executed on the UniTN HPC cluster.
+
+\subsection{Evaluation protocol}
+The best of 5000 noisy five-seed scores is partly lucky (winner's curse), so the winner of every run and every baseline are retrained from scratch on 30 fresh seeds on the training maze and on eleven mazes never used during evolution (Table~\ref{tab:results}): copies of the training layout (with two traps, and scaled $2\times$ and $3\times$, every cell becoming a $k\times k$ block), three hand-made layouts including the lava world of the AI Safety Gridworlds~\cite{leike2017}, and five random mazes. We use two-sided Mann-Whitney U tests~\cite{mann1947} with Holm correction~\cite{holm1979} and the Vargha-Delaney $A_{12}$ effect size~\cite{vargha2000}, $\alpha=0.05$. Algorithms are compared with one value per run; each winner is tested against each baseline on its own (30 vs.\ 30 seeds), because the winners of different runs are different schemes. The two kinds of tests form two Holm families.
+
+\subsection{Scaling study}
+\emph{Transfer test.} Every run winner, every map elite that learned on all five training seeds (1601 MAP-Elites and 1044 random-search elites) and the six main baselines (2741 schemes) are trained on $1\times$ to $4\times$ copies of the training maze (shortest path 16, 31, 45, 60 steps) with 10 new seeds and $500k$ episodes for the $k\times$ copy ($\epsilon$ decays over 70\% of them, so \Nn{} is compared only between schemes at the same size, not with Table~\ref{tab:results}). A scheme \emph{learns} a size if at least 8 of 10 seeds reach 90\% success.
+
+\emph{Trap-vs-goal rule.} With a large step cost, the optimal policy of Russell and Norvig's $4\times3$ world walks into the nearest pit~\cite{russell2020}. Since step costs add up with path length, the same can happen when a maze grows. For every scheme and size we compute, by dynamic programming over all slip-free paths, the best discounted return of each way to end an episode (goal, trap, time limit), with the agent's exact delays, discount and time limit (checked against brute-force enumeration in unit tests). If the goal is not the best ending, no return-maximising learner can learn to reach it.
+
+\emph{Interventions.} E2 retrains the 2625 failed evolved scheme-size pairs at $3\times$ and $4\times$ with twice the episodes. E5 retrains the 90 winners with progress 0.1 and step $-0.5$ to $-1.0$ at $\gamma=0.90,0.95,0.99$ on the $2\times$ and $3\times$ copies (27,000 lifetimes): $\gamma$ changes the rule's prediction without touching the rewards. \emph{Archive test.} From every map (or DE's final population) one scheme is picked by its results on the $2\times$ copy and tested on $3\times$ and $4\times$ with 20 fresh seeds, against the run's winner.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_setup_search.pdf}
+\caption{(a) Training maze: walls dark, traps marked $\times$; two safe routes of 16 steps pass above and below the central wall. (b, c) Maps returned by MAP-Elites and random search in run 7 (62 and 46 cells): fitness of the elite in each cell (darker = faster learning), white dot = elite did not learn on all five training seeds, orange outline = cell of the run's best scheme. (d) Best fitness found so far and (e) cells filled, median and interquartile range of the 30 runs per algorithm.}
+\label{fig:setup}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Median \Nn{} on fresh seeds (lower is better; evolved: 30 winners $\times$ 30 seeds, baselines: 30 seeds; -- = the median seed did not learn within 500 episodes). Path: shortest safe path. Last column: how many of the 30 DE/ME/RS winners learn significantly faster than B1 (in brackets: slower). A2, B2 and sparse are omitted (-- on 10--12 of the 12 mazes). $^\ast$Training maze.}
+\label{tab:results}
+\setlength{\tabcolsep}{2.6pt}
+\scriptsize
+\begin{tabular}{@{}lr|rrr|rrr|l@{}}
+\toprule
+Maze & Path & DE & ME & RS & B1 & A1 & R\&N & Faster than B1 \\
+\midrule
+Dyna $9\times6$, 3 traps$^\ast$ & 16 & \textbf{110} & 120 & 120 & 190 & 275 & 230 & 30/25/26 \\
+Dyna $9\times6$, 2 traps & 16 & \textbf{100} & \textbf{100} & \textbf{100} & 120 & 170 & 200 & 0/0/0 \\
+Dyna $2\times$ ($18\times12$) & 31 & \textbf{140} & \textbf{140} & \textbf{140} & 170 & 300 & 480 & 0/0/0 \\
+Dyna $3\times$ ($27\times18$) & 45 & \textbf{160} & \textbf{160} & \textbf{160} & 170 & 355 & -- & 0/0/0 \\
+Lava $7\times5$~\cite{leike2017} & 8 & \textbf{80} & \textbf{80} & \textbf{80} & 120 & 155 & 140 & 0/0/0 \\
+Maze $8\times8$ & 14 & \textbf{90} & \textbf{90} & 100 & 160 & 135 & 275 & 4/6/6 \\
+Maze $10\times10$ & 18 & \textbf{150} & 160 & 160 & 250 & 155 & 445 & 28/25/28 \\
+Random $6\times8$ & 16 & \textbf{130} & \textbf{130} & \textbf{130} & 220 & -- & 225 & 28/26/27 (0/0/1) \\
+Random $7\times7$ & 14 & \textbf{105} & 110 & 110 & 220 & 185 & 260 & 29/27/29 \\
+Random $9\times7$ & 16 & \textbf{350} & 360 & 355 & 460 & -- & -- & 7/5/9 \\
+Random $11\times8$ & 23 & \textbf{315} & 355 & 340 & 430 & -- & -- & 22/12/15 (0/1/1) \\
+Random $12\times10$ & 22 & \textbf{270} & 300 & 300 & 370 & -- & 380 & 19/17/15 (4/8/8) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+\subsection{RQ1: evolved rewards learn faster}
+On the training maze the winners need a median of 110 (DE), 120 (MAP-Elites) and 120 (random search) episodes, against 190 for the best hand-made scheme B1, i.e.\ about 1.6 times fewer (Table~\ref{tab:results}), and every winner learns on all 30 fresh seeds. All 30 DE winners, 25 MAP-Elites winners and 26 random-search winners are significantly faster than B1 (the others: no difference; median $A_{12}$ 0.86--0.89), and all 90 are faster than every other baseline. The textbook step cost (R\&N) needs 230 episodes; delayed and sparse rewards learn on at most 10\% of the seeds. With delays, progress collected before a fall is paid out at the trap step, so falling into a trap after making progress looks rewarding.
+
+Evolution converged on a clear recipe (Table~\ref{tab:schemes}). All 90 winners use \emph{immediate} feedback (delay 0), as conditioning would suggest; they combine a progress bonus 7 to 9 times stronger than in our hand-made schemes with a moderate step cost and a trap penalty of about half the goal, so that 45--70\% of their feedback is punishment (Fig.~\ref{fig:setup}b,c). The progress term carries most of the gain: in a smaller control experiment without it (5 runs each of MAP-Elites and DE), the winners needed 200--220 episodes and were no faster than B1.
+
+\subsection{RQ2: MAP-Elites vs.\ DE vs.\ random search}
+For finding a single scheme, DE is the most efficient: it gets close to its final fitness within about 500 evaluations (Fig.~\ref{fig:setup}d) and reaches the best training fitness (median 88 vs.\ 100 for MAP-Elites and 104 for random search; all pairs $p<0.001$). On fresh seeds, however, the gap shrinks to 110/120/120: most of it was fitting the five training seeds. None of the 36 algorithm comparisons on fresh seeds (3 pairs $\times$ 12 mazes) is significant after Holm correction (smallest corrected $p=0.09$); DE's winners tend to be slightly faster than those of MAP-Elites ($A_{12}$ of MAP-Elites vs.\ DE below 0.5 on 10 of 12 mazes), a consistent but not established difference.
+
+For diversity, MAP-Elites fills 63.0 of the 100 cells (range 58--65; 54.4 with schemes that learn on all seeds) and reaches a QD-score (sum of $1000-$fitness over filled cells) of 40,826. Random search, placed in the same grid, fills 47.4 cells (35.8 learning; QD-score 27,590; both $p<10^{-10}$ against MAP-Elites), and DE's final population collapses to one or two cells. The two maps grow alike at first (they share the first 100 genomes); afterwards MAP-Elites keeps reaching new cells by mutating its elites (Fig.~\ref{fig:setup}e), mainly schemes that are mostly reward (punishment share below 0.4), which uniform sampling rarely produces. The fastest schemes, though, lie in the zero-delay column that every algorithm finds.
+
+\subsection{RQ3: unseen mazes}
+The winners remain among the fastest schemes on every unseen maze (Table~\ref{tab:results}), but they are specialists. On the same layout with fewer traps, on the $2\times$ and $3\times$ copies and on the lava world they are not significantly faster than B1 (0 of 90 winners); on the $10\times10$ maze the simple A1 is as fast as they are. On small random mazes they beat B1 in 26--29 of 30 runs; on the larger ones they still have lower medians, but learn on only 72--85\% of the seeds, and on the $12\times10$ maze, where B1 always learns, 4--8 winners per algorithm are slower than B1.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_scaling.pdf}
+\caption{Bigger copies of the training maze. (a) Share of schemes that learn each size (at least 8 of 10 seeds). (b) Median episodes to 90\% success of the run winners and of three hand-made schemes (transfer test: 10 seeds per scheme, $500k$ episodes; not comparable with Table~\ref{tab:results}). (c) E2: share of the $3\times$/$4\times$ failures that learn with twice the episodes, split by the rule's verdict and the feedback delay. (d) E5: of the variants that learn at $\gamma=0.90$, share that stop learning at a higher $\gamma$, when the rule's verdict flips to ``trap'' vs.\ when it stays ``goal''.}
+\label{fig:scaling}
+\end{figure*}
+
+\subsection{RQ3: bigger mazes and the trap-vs-goal rule}
+All 90 winners still learn the $4\times$ copy, but their lead over B1 closes: at $1\times$ they need about half of B1's episodes, at $4\times$ about as many (310 vs.\ 320; Fig.~\ref{fig:scaling}b). Among the map elites the share that learns falls from 94\% to 32\% (MAP-Elites) and from 97\% to 48\% (random search) between $1\times$ and $4\times$ (Fig.~\ref{fig:scaling}a).
+
+Where the rule says that a trap or the time limit is the best ending, the scheme fails in 333 of 348 scheme-size pairs (96\%). These cases, however, are only 11\% of all failures (15\% at $4\times$): most failing schemes have the right incentive and are simply too slow. E2 confirms the distinction (Fig.~\ref{fig:scaling}c): with twice the episodes 69\% of the ``too slow'' failures learn, against 15\% of the ``trap is better'' ones (Fisher's exact test $p=3\cdot10^{-75}$); for delays under 20 steps the numbers are 73\% vs.\ 1 of 173. With longer delays the rule is weaker: a tabular learner cannot credit a reward that arrives 20--30 steps late to the right action~\cite{arjona2019}, so it does not maximise the return the rule computes. E5 changes only $\gamma$ (Fig.~\ref{fig:scaling}d): no variant ever learned where the rule says ``trap'' (0 of 1123 variant-size-$\gamma$ cells), and every variant that learned at $\gamma=0.90$ and whose verdict flips to ``trap'' at a higher $\gamma$ stops learning (56 of 56 and 88 of 88), against 30\% and 45\% of the variants whose verdict stays ``goal'' (a higher $\gamma$ also slows learning on its own; $p<10^{-26}$). The rule is therefore a necessary, but not a sufficient, condition. A run-aware analysis of the transfer data adds that surviving schemes have a larger margin of the goal over the other endings and shorter delays at every size, and at $3\times$ and $4\times$ more progress shaping and a \emph{smaller} step cost: the per-step penalty that speeds up learning on the small maze~\cite{sowerby2022} pushes the agent to end episodes early on a big one, as in the $4\times3$ world~\cite{russell2020}.
+
+\subsection{The map as insurance}
+Picking from the map pays off (numbers: medians of the per-run means over the 20 fresh seeds). At $3\times$ the scheme picked from each MAP-Elites map needs a median of 217 episodes against 244 for the same run's winner (paired test, corrected $p\approx10^{-4}$); at $4\times$, 284 vs.\ 307. Random search gains as much (217 vs.\ 243 and 285 vs.\ 326, $p<10^{-5}$), whereas DE gains little (240 vs.\ 244 and 314 vs.\ 328, $p=0.047$ only at $4\times$) because its population has collapsed. The MAP-Elites and random-search picks do not differ ($A_{12}=0.55$ and 0.51), and no pick differs significantly from B1 (255 and 282 episodes).
+
+\section{Difficulties}
+\emph{Noisy fitness.} The greedy policy oscillates during training, so the first test above 90\% was often luck (one B1 run scored 95\% at episode 80 and then about 45\% for the next 140 episodes). As \Nn{} is the fitness, evolution would have rewarded luck; we switched to a moving average of three tests. The remaining noise is why every result is reported on fresh seeds.
+
+\emph{A reward that taught the agent to sit still.} Our first progress reward used the agent's $\gamma$ in the shaping formula, which pays $w\,d(s)(1-\gamma)$ for standing still far from the goal, and agents learned to stand still. We set the shaping discount to 1.
+
+\emph{Compute.} Evolution alone needs 2.25 million lifetimes, the analyses another 0.2 million, so we moved to the university cluster (PBS job arrays with a 6-hour limit; long analyses can resume). Python 3.12 sums floats differently from 3.11, which flips rare ties between Q-values, so all final runs and analyses use one version (Python 3.11).
+
+\emph{Finding the real question.} The first results (evolved schemes beat the baselines on the training maze) were expected. Feedback that ``something extra'' was missing and that bigger mazes are much harder led to the scaling study, which in turn needed a way to tell ``wrong incentive'' from ``too slow'': the rule and the two interventions. Multi-maze fitness is implemented but was not run in full, and drift as a second test condition was only run for an earlier 10-run experiment, so we leave both out.
+
+\section{Lessons learned}
+First, re-evaluate on fresh seeds and test winners individually: the training fitness overstated DE's lead. Second, random search is an indispensable baseline: in a five-dimensional space it finds single schemes as good as the evolutionary algorithms and a map as useful for transfer, so the advantage of MAP-Elites here is coverage of unusual teaching styles, not better solutions. Third, evolution exploits its training environment: the schemes are tuned to a path of 16 steps, and the reward terms that scale with path length break first. Fourth, a few seconds of exact analysis (is the goal still the best ending?) explained the hardest failures, and interventions turned a correlation into a causal statement. Finally, two features of animal learning emerged without being imposed: immediate feedback and a balanced mix of reward and punishment.
+
+\section{Conclusions}
+Evolution designs reward schemes that make a Q-learner about 1.6 times more sample-efficient than the best hand-made scheme on the maze it was evolved on, and significantly better than textbook and benchmark rewards (RQ1). For finding one scheme, MAP-Elites is no better than DE or random search; its value lies in the map, and a scheme picked from a map (MAP-Elites or random search) transfers to bigger mazes better than the single winner (RQ2). Evolved schemes generalise to unseen mazes only moderately, and on bigger copies of the training maze their advantage over the best hand-made scheme vanishes; a rule computed from the rewards alone identifies schemes that cannot scale (RQ3). As in nature, the rewards fit the world they evolved in: evolving them over environments of several sizes~\cite{singh2010}, or co-evolving mazes and rewards, are the natural next steps.
+
+\section*{Contributions of the authors}
+% TODO: check and adjust; drafted from the commit history of the repository
+Both authors designed the study, discussed the results and wrote the report. M.~Krisak implemented the environment, the agent and the baselines, the quality-diversity statistics, the transfer test, the trap-vs-goal rule, E2, E5 and the final analysis. G.~Mazzarello implemented MAP-Elites, DE, the \Nn{} metric, the re-evaluation pipeline, the scaled mazes and the cluster experiments.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
