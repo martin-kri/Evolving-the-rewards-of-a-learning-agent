@@ -65,7 +65,18 @@ def main():
     log("first progress line after the initial population (can take a minute or two) ...")
 
     with mp.Pool(a.workers) as pool:
-        evaluate_batch = partial(pool.map, partial(_eval_one, maze_name=a.maze, settings=settings))
+        eval_pool = partial(pool.map, partial(_eval_one, maze_name=a.maze, settings=settings))
+        improvements, used = [], 0                 # every new best: (evaluations used, fitness, genome)
+
+        def evaluate_batch(genomes):
+            nonlocal used
+            evs = eval_pool(genomes)
+            for ev in evs:
+                used += 1
+                if not improvements or ev["fitness"] < improvements[-1][1]:
+                    improvements.append((used, ev["fitness"], list(ev["genome"])))
+            return evs
+
         if a.algo == "mapelites":
             archive, history = evolve.map_elites(evaluate_batch, a.budget, seed=a.run, log=log)
             result = dict(archive=[dict(cell=list(c), **ev) for c, ev in archive.items()])
@@ -80,7 +91,7 @@ def main():
     result.update(algo=a.algo, run=a.run, budget=a.budget, maze=a.maze, settings=settings,
                   bounds=evolve.bounds_to_json(), python=platform.python_version(),
                   best=best, best_scheme=vars(evolve.decode(best["genome"])),
-                  history=history, seconds=round(time.time() - t0))
+                  history=history, improvements=improvements, seconds=round(time.time() - t0))
     with open(path, "w") as f:
         json.dump(result, f, indent=1)
     log(f"saved {path}  best fitness {best['fitness']:.1f}  scheme {result['best_scheme']}")

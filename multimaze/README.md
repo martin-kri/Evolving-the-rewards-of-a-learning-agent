@@ -229,6 +229,8 @@ Read by the rules fixed in advance:
 - **Two remedies with the 2x copy:** a scheme picked from the single-maze maps after evolution beats
   evolving with the 2x copy in the fitness: 217 vs 241 episodes at 3x (A12 0.20) and 284 vs 310 at
   4x (A12 0.16), p < 10^-9 (picks of MAP-Elites and random search, vs the Sizes winners).
+  (Note of 25 Dec 2026: the pick had 10 extra seeds per elite on the 2x copy, the Sizes fitness 2 runs
+  there, so this compares how cleanly the scheme is selected, not "after" vs "during" evolution.)
 - **Winners vs B1 on 3x and 4x:** no winner of any condition is faster than B1; slower than B1 at
   4x: 9 (Single), 13 (Layouts), 2 (Sizes), 9 (Both) of 90.
 - **Map elites that learn the 4x copy:** a larger share in every multi-maze map (MAP-Elites: 0.32

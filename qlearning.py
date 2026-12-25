@@ -25,6 +25,8 @@ DEFAULTS = dict(
                             # 1.0 gives +w per step closer, -w per step away, 0 for standing still.
                             # Using the agent's gamma (0.95) pays +w*d*(1-gamma) for standing still
                             # far from the goal, which made the agent learn to sit still in our tests.
+    q_start=0.0,            # start value of every Q-value (only changed in final_tests/step_rule.py)
+    stop_at_90=False,       # True: stop training once N90 is known (same N90, faster; no final test)
 )
 
 
@@ -62,7 +64,7 @@ def train(maze, scheme, seed, **settings):
     delay = scheme.delay
     slip_arg = () if cfg["train_slip"] is None else (cfg["train_slip"],)
 
-    Q = [[0.0] * 4 for _ in range(maze.n_states)]
+    Q = [[cfg["q_start"]] * 4 for _ in range(maze.n_states)]
     curve, eval_points = [], []
     env_steps = 0
     first_90_episode = first_90_steps = None
@@ -134,8 +136,10 @@ def train(maze, scheme, seed, **settings):
             recent = curve[-k:]
             if first_90_episode is None and len(recent) == k and sum(recent) / k >= cfg["success_threshold"]:
                 first_90_episode, first_90_steps = ep + 1, env_steps
+                if cfg["stop_at_90"]:
+                    break
 
-    final_rate, final_len = evaluate(maze, Q, T, 100, eval_rng)
+    final_rate, final_len = (math.nan, math.nan) if cfg["stop_at_90"] else evaluate(maze, Q, T, 100, eval_rng)
     total_feedback = pos_feedback + neg_feedback
     return dict(
         maze=maze.name,

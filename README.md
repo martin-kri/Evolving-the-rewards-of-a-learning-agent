@@ -31,7 +31,44 @@ immediate vs delayed) and with reward schemes from textbooks and benchmark paper
 - [x] Budget test: MAP-Elites vs random search with 1000 instead of 5000 evaluations; plan in `budget/README.md`. Done 13 Dec 2026: not successful (on fresh seeds MAP-Elites was not faster than random search, on the single maze slower; DE was fastest)
 - [x] Tuned-B1 baseline (multi-maze plan, secondary analysis 8): `multimaze/tuned_b1.py`, `hpc/tuned_b1.pbs`. B1 with progress and step cost tuned on a 121-point grid is as fast as the evolved winners on the training maze
 - [x] Snapshots of the multi-maze, budget and tuned-B1 results (`results/2026-12-13_*`)
-- [ ] Report (what to cut and future work: "Report planning" below)
+- [x] Review of the whole project (25 Dec 2026): two research questions, several claims corrected ("Current direction" below)
+- [ ] Two final tests, one per research question: plan and commands in `final_tests/README.md`
+- [ ] Report: new two-question draft (4 pages)
+
+## Current direction (25 Dec 2026)
+
+The report is built around **two research questions**:
+
+1. **RQ1:** Does evolution find better reward schemes than hand-made ones, and does the search
+   algorithm matter?
+2. **RQ2:** Do these schemes keep their advantage when the maze grows, and if not, why?
+
+Everything done before (three questions, unseen mazes, discount factor, archive test, multi-maze and
+budget experiments) stays in this repository and in the archive branch
+`archive/2026-12-25-full-project`. A review that recomputed the main results from the raw data
+confirmed the numbers, but corrected how some of them were read:
+
+- **Bigger mazes:** the winners do not only lose their lead over B1. On the same 20 seeds
+  (8000-8019) at every size, their episodes relative to B1 are 0.65 at 1x, 0.97 at 2x, 0.96 at 3x and
+  **1.15 at 4x** (95% interval 1.04-1.25); at 4x 88 of 90 winners have a higher mean than B1.
+- **The archive's advantage is not its diversity.** Every scheme picked from a MAP-Elites or
+  random-search map has delay 0, and checking only the five elites with the best training fitness on
+  the 2x copy gives practically the same picks (medians within 2 episodes at 3x and 4x). The gain
+  comes from testing a few good candidates again.
+- **"The archive beats evolving on the bigger maze" is not a fair statement:** the pick used 10 extra
+  seeds per elite on the 2x copy, evolution with the 2x copy only 2 of its 8 runs per evaluation.
+  The comparison shows the effect of a cleaner final selection, not "after" against "during" evolution.
+- **Trying elites on the bigger maze** (as in Cully et al., 2015; exploratory): 10 trials in the order
+  of training fitness find schemes about 5% (3x) and 8% (4x) faster than the MAP-Elites winner, less than
+  the trials cost. Choosing the trials with a
+  model of the map adds almost nothing, and random search's archive does not differ significantly from MAP-Elites'.
+- **The trap-vs-goal rule** is reliable only for delays under 20 steps: there all 194 flagged
+  scheme-size pairs failed. With longer delays 15 of 154 flagged pairs learned, so it is not a
+  necessary condition in general. It explains 11% of the failures and does not explain why the
+  winners get slower (it never flags a winner).
+- **E5 (discount factor)** is weaker evidence than stated below: the variants whose verdict flips also
+  have stronger step costs and larger mazes. At equal step cost and size about 50% and 66% of the
+  variants without a flip stop learning too (not 30% and 45%).
 
 ## Quick start
 
@@ -354,7 +391,9 @@ converges within about 500 evaluations (`convergence.png`). On fresh seeds the g
 algorithm-vs-algorithm comparisons (3 pairs x 12 mazes, one value per run) is significant after
 Holm correction (smallest corrected p = 0.09, DE faster than MAP-Elites on `unseen_7x7`). DE's
 winners have equal or slightly lower medians on most mazes (A12 of MAP-Elites vs DE below 0.5 on
-10 of 12 mazes), a small and consistent but not established difference.
+10 of 12 mazes), a small and consistent but not established difference. (Note of 25 Dec: on the training
+maze alone DE vs MAP-Elites has p = 0.008 uncorrected; it is significant when corrected for the three
+pairs, not when corrected for all 36 comparisons.)
 
 **3. Generalisation to mazes never seen during evolution.**
 - *Same layout, bigger (18x12, 27x18) or fewer traps (9x6, 2 traps):* the evolved schemes stay at
@@ -375,28 +414,30 @@ cells). MAP-Elites vs random search: p < 1e-10 for cells and QD-score.
 
 **5. Bigger copies of the training maze (transfer test, 1x to 4x, 2,741 schemes: the 90 winners,
 the learning elites of every map, the hand-made schemes; 10 seeds, 500 x size episodes).** All 90
-winners still learn up to 4x, but their advantage over B1 is gone (median episodes about equal to
-B1 at 4x). Of the archive elites, 94% / 83% / 57% / 32% of MAP-Elites' and 97% / 90% / 71% / 48% of
+winners still learn up to 4x, but their advantage over B1 is gone (corrected 25 Dec: on 20 seeds they
+need about 15% more episodes than B1 at 4x). Of the archive elites, 94% / 83% / 57% / 32% of MAP-Elites' and 97% / 90% / 71% / 48% of
 random search's learn at 1x / 2x / 3x / 4x (`scaling/transfer/analysis/fig_size_curve.png`).
 
 **6. The trap-vs-goal rule (computed from the rewards alone, no training).** Where it says a trap
 (or the time limit) is the best ending, the scheme fails in 96% of the cases (333 of 348
 scheme-size pairs), but this explains only 11% of all failures (15% at 4x): most failures are
-"too slow". Two interventions confirm it as a necessary condition:
+"too slow". Two interventions support it (corrected 25 Dec: only for delays under 20 steps, not as a
+general necessary condition; E5 is the weaker one):
 - *E2, twice the episodes:* 69% of the "too slow" failures now learn, against 15% of the "trap is
   better" ones; with delays under 20 steps 73% vs 1% (1 of 173). With delays of 20 or more the
   rule is weaker (34% of its failures learn), as expected for a tabular learner.
 - *E5, discount factor 0.90 / 0.95 / 0.99 (90 winners with stronger step penalties, 2x and 3x):*
   no variant learned where the rule says trap (0 of 1,123 cells); where the prediction flips to
   trap at a higher gamma, every variant that was learning stops (56 of 56 and 88 of 88), against
-  30% and 45% of the variants whose prediction stays "goal" (Fisher p < 1e-26).
+  30% and 45% of the variants whose prediction stays "goal" (Fisher p < 1e-26; corrected 25 Dec:
+  about 50% and 66% when step cost and maze size are equal).
 
 What makes a scheme survive bigger mazes (run-aware test, `scaling/transfer/analysis/genes.csv`
 and `logistic.csv`): a larger margin of the goal over the other endings and shorter delays at every
 size; at 3x and 4x more progress shaping and a smaller step cost, while at 2x a stronger step cost
 and trap penalty still help. Step costs add up with path length, which is the rule's mechanism.
 
-**7. The map as insurance (archive test).** From every map, one scheme is picked by a short check
+**7. Picking from the map (archive test; see the correction in "Current direction").** From every map, one scheme is picked by a short check
 on the 2x maze and tested with 20 fresh seeds on 3x and 4x, against the run's winner:
 
 | Median episodes (run means) | 3x | 4x |
@@ -414,9 +455,9 @@ random-search picks are equal (A12 0.55 and 0.51), and no pick differs significa
 **In short.** Evolved rewards learn clearly faster than hand-made and published ones on the
 training maze and stay among the best on unseen mazes, but their advantage over the best hand-made
 scheme disappears on bigger copies of the same maze. A rule computed from the rewards alone
-predicts which schemes cannot learn a bigger maze (necessary, not sufficient), confirmed by changing
+predicts which schemes cannot learn a bigger maze (for delays under 20 steps), supported by changing
 the training budget (E2) and the discount factor (E5). The three search methods are about equal at
-finding one scheme; what matters for bigger mazes is keeping a diverse archive and picking from it,
+finding one scheme; what helps on bigger mazes is testing a few good archived schemes again (corrected 25 Dec: not diversity),
 and here random search's archive works as well as MAP-Elites'.
 
 ## Results of the multi-maze experiment, the budget test and tuned B1 (5-13 Dec 2026)
@@ -429,10 +470,12 @@ Details, tables and the plans written before the runs: `multimaze/README.md` and
    faster on the 4x copy (A12 0.62, p = 0.03) but not significantly at 3x, so by the rule fixed in
    advance there is no evidence that size variety helps on bigger mazes. Mixing both keeps the
    layout gain but not the size gain (compared with the single-maze winners).
-2. **The step cost follows the path lengths seen:** stronger after training on small layouts
+2. **The step cost depends on the training mazes:** stronger after training on small layouts
    (-0.69), weaker after training on two sizes (-0.50), in between with both (-0.59; single maze
-   -0.61), as the trap-vs-goal rule predicts.
-3. **The archive beats evolving on the bigger maze:** a scheme picked from a single-maze map
+   -0.61). The weaker step cost with two sizes is what the rule suggests; the stronger one with layouts is
+   not explained by path length (corrected 25 Dec: the six mazes have the same mean path, 16 steps).
+3. **A clean check on the 2x copy beats evolving with it** (corrected 25 Dec, see "Current direction":
+   an effect of the extra test seeds, not of the archive's diversity): a scheme picked from a single-maze map
    (MAP-Elites or random search) after a check on the 2x copy is faster at 3x and 4x than the
    winners evolved with the 2x copy in the fitness (217 vs 241 and 284 vs 310 episodes,
    p < 10^-9). DE cannot do this: its population collapses.
@@ -442,7 +485,7 @@ Details, tables and the plans written before the runs: `multimaze/README.md` and
 5. **A tuned hand-made scheme is as good as evolution on the training maze:** B1 with progress 0.8
    and step -0.5, found by a grid of 121 combinations on the same seeds, needs 115 episodes on
    fresh seeds (winners 119, B1 186). Evolution's contribution is finding this recipe without
-   knowing which parameters matter, and the archive.
+   knowing which parameters matter.
 
 ## First findings
 
@@ -628,35 +671,10 @@ The PDFs are in the shared `papers-for-project` folder.
   the true distance, while without any guidance the agent never learns).
 
 
-## Report planning (13 Dec 2026)
+## Report planning
 
-### If the budget test succeeds: what to cut from the report
-
-The budget test (`budget/README.md`) would make the comparison of MAP-Elites and random search a
-main result: one more figure panel (best training score against evaluations, with the fresh-seed
-results at 1000 and 5000 evaluations) and a paragraph in RQ2. The report
-(`Project-Report-LaTeX/main.tex`) is already about one column over 4 pages and the multi-maze
-results still have to go in, so some of these cuts are needed anyway. In this order:
-
-1. **E5 (discount factor):** the E5 sentence in "Interventions" and Fig. 2(d) go, or become one
-   sentence. E2 is enough causal evidence for the trap-vs-goal rule.
-2. **Table II:** drop the hand-made test mazes (fewer traps, no traps, lava, 8x8, 10x10); keep the
-   training maze, the 2x and 3x copies and the five random mazes (or their mean).
-3. **RQ2 diversity details:** the QD-score and the cell counts become one sentence ("MAP-Elites
-   fills about 50% more cells than random search, DE collapses to one or two").
-4. **RQ1 side results:** the delayed and sparse rewards and the no-progress control, one sentence
-   each.
-5. **"RQ3: unseen mazes":** shortened to the main point (the winners are specialists); the
-   multi-maze results take over this role.
-6. **Multi-maze section (to be written):** keep the main table (3 conditions x 3 outcomes), the
-   step-cost result and "map pick vs Sizes"; leave out the per-algorithm results, the per-maze
-   results and the elite shares.
-7. **Difficulties:** shorten "Compute"; rewrite "Finding the real question" (multi-maze is now
-   run).
-8. The references that only the cut parts use.
-
-If the budget test does not succeed, it becomes one sentence in RQ2 ("with 1000 evaluations the
-training lead of MAP-Elites was also lost on fresh seeds").
+The plan of 13 Dec 2026 (three questions, list of cuts) is replaced by the two-question report, see
+"Current direction". The old plan is in the archive branch.
 
 ### Future work
 
@@ -680,9 +698,9 @@ Layouts).
 4. **Less noise:** more training seeds per evaluation (or a fitness computed exactly where
    possible), so that a better optimiser's lead survives fresh seeds; the winner's curse is why
    DE's training lead disappeared.
-5. **Picking from the archive:** a scheme picked from the single-maze map after a short check on
-   the 2x copy beat evolving with the 2x copy in the fitness; picking from the multi-maze maps gave
-   nothing extra. Worth testing again with a richer genome, where the maps differ more.
+5. **The archive as a repertoire** (Cully et al., 2015): with five genes a map holds only about five
+   competitive schemes, all with delay 0, so there is little to choose from. Worth testing with a
+   richer genome, map axes that describe what changes, and a change that really breaks the winner.
 6. Co-evolution of mazes and rewards (POET) and maze compression: see "Ideas for later" above.
 
 ## References
