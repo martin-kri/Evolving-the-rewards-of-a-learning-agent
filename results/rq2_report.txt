@@ -1,0 +1,105 @@
+60 winners: mean +- standard error over the winners. B1 and tuned B1: mean over their seeds
+maze             size  version            episodes   share learned     B1  tuned B1
+dyna_9x6_3traps   1x   unchanged      120 +-   1.3   1.00 +- 0.000    175       109
+dyna_9x6_3traps   1x   no_cost        141 +-   2.4   1.00 +- 0.000    175       127
+dyna_9x6_3traps   2x   unchanged      173 +-   2.3   1.00 +- 0.000    177       159
+dyna_9x6_3traps   2x   cost_div_k     153 +-   1.4   1.00 +- 0.000    177       158
+dyna_9x6_3traps   2x   no_cost        154 +-   1.5   1.00 +- 0.000    177       160
+dyna_9x6_3traps   3x   unchanged      243 +-   3.2   1.00 +- 0.000    253       226
+dyna_9x6_3traps   3x   cost_div_k     221 +-   1.5   1.00 +- 0.000    253       238
+dyna_9x6_3traps   3x   no_cost        223 +-   1.7   1.00 +- 0.000    253       229
+dyna_9x6_3traps   4x   unchanged      313 +-   4.3   1.00 +- 0.000    294       298
+dyna_9x6_3traps   4x   cost_div_k     276 +-   1.9   1.00 +- 0.000    294       280
+dyna_9x6_3traps   4x   no_cost        276 +-   1.9   1.00 +- 0.000    294       281
+unseen_9x7        1x   unchanged      442 +-  11.4   0.82 +- 0.015    530       367
+unseen_9x7        1x   no_cost        459 +-   8.6   0.80 +- 0.011    530       456
+unseen_9x7        2x   unchanged      727 +-  41.9   0.89 +- 0.026    517       553
+unseen_9x7        2x   cost_div_k     525 +-  14.3   0.98 +- 0.008    517       499
+unseen_9x7        2x   no_cost        542 +-   7.9   0.99 +- 0.004    517       509
+unseen_9x7        3x   unchanged     1317 +-  91.8   0.79 +- 0.040    801       881
+unseen_9x7        3x   cost_div_k     895 +-  34.5   0.97 +- 0.013    801       837
+unseen_9x7        3x   no_cost       1237 +-  47.6   0.86 +- 0.020    801      1245
+unseen_9x7        4x   unchanged     2057 +- 150.1   0.69 +- 0.049   1833      1291
+unseen_9x7        4x   cost_div_k    1555 +- 106.6   0.86 +- 0.035   1833      1164
+unseen_9x7        4x   no_cost       3121 +-  55.2   0.34 +- 0.021   1833      3127
+unseen_11x8       1x   unchanged      425 +-  16.6   0.83 +- 0.023    570       363
+unseen_11x8       1x   no_cost        509 +-  10.8   0.73 +- 0.013    570       476
+unseen_11x8       2x   unchanged      806 +-  66.3   0.80 +- 0.043    485       574
+unseen_11x8       2x   cost_div_k     535 +-  21.2   0.96 +- 0.010    485       501
+unseen_11x8       2x   no_cost        532 +-  14.9   0.97 +- 0.006    485       479
+unseen_11x8       3x   unchanged     1778 +- 137.7   0.54 +- 0.059    621      1126
+unseen_11x8       3x   cost_div_k     956 +-  82.4   0.89 +- 0.032    621       698
+unseen_11x8       3x   no_cost       1330 +-  75.8   0.78 +- 0.032    621      1066
+unseen_11x8       4x   unchanged     2762 +- 191.7   0.41 +- 0.062   1396      2457
+unseen_11x8       4x   cost_div_k    1618 +- 162.6   0.78 +- 0.052   1396      1118
+unseen_11x8       4x   no_cost       3666 +-  68.3   0.14 +- 0.027   1396      3948
+unseen_12x10      1x   unchanged      450 +-  35.9   0.76 +- 0.048    396       384
+unseen_12x10      1x   no_cost        996 +-   1.9   0.01 +- 0.004    396      1000
+unseen_12x10      2x   unchanged     1727 +-  64.0   0.22 +- 0.050   2000      2000
+unseen_12x10      2x   cost_div_k    2000 +-   0.0   0.00 +- 0.000   2000      2000
+unseen_12x10      2x   no_cost       2000 +-   0.0   0.00 +- 0.000   2000      2000
+unseen_12x10      3x   unchanged     2988 +-   6.1   0.01 +- 0.004   3000      3000
+unseen_12x10      3x   cost_div_k    3000 +-   0.0   0.00 +- 0.000   3000      3000
+unseen_12x10      3x   no_cost       3000 +-   0.0   0.00 +- 0.000   3000      3000
+unseen_12x10      4x   unchanged     4000 +-   0.0   0.00 +- 0.000   4000      4000
+unseen_12x10      4x   cost_div_k    4000 +-   0.0   0.00 +- 0.000   4000      4000
+unseen_12x10      4x   no_cost       4000 +-   0.0   0.00 +- 0.000   4000      4000
+unseen_7x7        1x   unchanged       99 +-   1.3   1.00 +- 0.000    206       100
+unseen_7x7        1x   no_cost        115 +-   2.4   1.00 +- 0.000    206       100
+unseen_7x7        2x   unchanged      231 +-  19.3   0.99 +- 0.005    226       172
+unseen_7x7        2x   cost_div_k     184 +-   1.3   1.00 +- 0.000    226       176
+unseen_7x7        2x   no_cost        209 +-   1.7   1.00 +- 0.000    226       212
+unseen_7x7        3x   unchanged      550 +-  96.9   0.91 +- 0.034    337       260
+unseen_7x7        3x   cost_div_k     282 +-   4.6   1.00 +- 0.000    337       273
+unseen_7x7        3x   no_cost        404 +-   8.3   1.00 +- 0.000    337       409
+unseen_7x7        4x   unchanged     1146 +- 168.9   0.81 +- 0.046    618       377
+unseen_7x7        4x   cost_div_k     609 +-  60.8   0.97 +- 0.013    618       474
+unseen_7x7        4x   no_cost       1401 +-  99.4   0.86 +- 0.030    618      1108
+unseen_6x8        1x   unchanged      146 +-  10.5   0.98 +- 0.009    222       109
+unseen_6x8        1x   no_cost        168 +-   2.0   1.00 +- 0.000    222       162
+unseen_6x8        2x   unchanged      447 +-  58.7   0.91 +- 0.032    388       268
+unseen_6x8        2x   cost_div_k     294 +-  11.3   1.00 +- 0.003    388       272
+unseen_6x8        2x   no_cost        396 +-  11.6   0.99 +- 0.005    388       369
+unseen_6x8        3x   unchanged     1094 +- 130.6   0.77 +- 0.052    623       465
+unseen_6x8        3x   cost_div_k     797 +-  86.7   0.90 +- 0.033    623       538
+unseen_6x8        3x   no_cost       1271 +-  93.3   0.80 +- 0.041    623      1004
+unseen_6x8        4x   unchanged     2023 +- 201.8   0.62 +- 0.063   1231       813
+unseen_6x8        4x   cost_div_k    1640 +- 160.2   0.77 +- 0.052   1231      1019
+unseen_6x8        4x   no_cost       3612 +-  83.1   0.15 +- 0.033   1231      3938
+
+Planned tests: paired Wilcoxon test over the winners, Holm correction over the four
+  H1 training maze 3x, episodes: unchanged -> cost / k
+      mean 242.80 -> 221.37   better in 46, worse in 13 of 60   p = 1.3e-07   Holm p = 1.3e-07
+  H1 training maze 4x, episodes: unchanged -> cost / k
+      mean 312.95 -> 275.99   better in 53, worse in 7 of 60   p = 1e-09   Holm p = 3.1e-09
+  H2 new mazes, share learned: unchanged -> cost / k
+      mean 0.41 -> 0.58   better in 40, worse in 4 of 60   p = 4.1e-08   Holm p = 8.2e-08
+  H3 new mazes, episodes relative to B1: no cost -> cost / k
+      mean 1.67 -> 1.11   better in 56, worse in 4 of 60   p = 2.7e-11   Holm p = 1.1e-10
+
+Training maze, episodes relative to B1: {1: 0.68, 2: 0.97, 3: 0.96, 4: 1.06}
+  part of the lost lead that the rule gives back: {2: '38%', 3: '31%', 4: '33%'}
+Four other mazes (without unseen_12x10), share of seeds that learn
+  2x   B1 100%   unchanged 90%   cost / k 98%   no cost 99%   given back 85%
+  3x   B1 100%   unchanged 75%   cost / k 94%   no cost 86%   given back 75%
+  4x   B1 94%   unchanged 63%   cost / k 85%   no cost 37%   given back 69%
+New mazes 9x7 and 11x8 at 3x and 4x, cost_div_k: 1.17 times the episodes of B1
+New mazes 9x7 and 11x8 at 3x and 4x, unchanged: 1.90 times the episodes of B1
+Training maze 1x: 60 of 60 winners are slower without their step cost
+
+Best possible chance to reach the goal, for a perfect agent (random moves can push it into a trap)
+  dyna_9x6_3traps  1x 99.6%, 2x 100.0%
+  unseen_7x7       1x 94.4%, 2x 99.8%
+  unseen_6x8       1x 94.5%, 2x 99.8%
+  unseen_9x7       1x 84.8%, 2x 99.3%
+  unseen_11x8      1x 89.5%, 2x 99.6%
+  unseen_12x10     1x 99.4%, 2x 100.0%
+
+Training maze: Spearman correlation between the evolved step cost and the episodes
+  unchanged   1x   rho = -0.03   p = 0.81
+  unchanged   2x   rho = +0.52   p = 1.9e-05
+  unchanged   3x   rho = +0.55   p = 4.6e-06
+  unchanged   4x   rho = +0.68   p = 1.7e-09
+  cost_div_k  2x   rho = +0.14   p = 0.3
+  cost_div_k  3x   rho = -0.02   p = 0.86
+  cost_div_k  4x   rho = +0.09   p = 0.48

@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -N reward_tests
+#PBS -q shortCPUQ
+#PBS -l select=1:ncpus=32:mem=16gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -o logs/
+#
+# The trainings of the two research questions. Submit from the repository folder:
+#   qsub -v TEST=rq1 hpc/tests.pbs             90 winners on 200 new seeds, about 1 minute
+#   qsub -v TEST=rq2 hpc/tests.pbs             60 winners on bigger mazes, about 20 minutes
+#   qsub -v TEST=rq1,QUICK=1 hpc/tests.pbs     try the code first
+# Result: results/new/<TEST>.csv, report: logs/<TEST>.log.
+# A stopped job can be submitted again: finished trainings are kept.
+
+cd "${PBS_O_WORKDIR:-.}"
+if command -v module >/dev/null 2>&1; then module load Python/3.11.5-GCCcore-13.2.0; fi
+if [ -f "$HOME/venv-rewards/bin/activate" ]; then source "$HOME/venv-rewards/bin/activate"; fi
+set -euo pipefail
+PY=${PY:-python}
+TEST=${TEST:?set TEST with: qsub -v TEST=rq1 or TEST=rq2}
+NAME=$TEST; FLAG=""
+if [ "${QUICK:-0}" = "1" ]; then NAME=quick_$TEST; FLAG="--quick"; fi
+mkdir -p logs
+$PY -u "$TEST.py" run --file "results/new/$NAME.csv" --workers "${NCPUS:-32}" $FLAG > "logs/$NAME.log" 2>&1
+$PY "$TEST.py" report --file "results/new/$NAME.csv" >> "logs/$NAME.log" 2>&1

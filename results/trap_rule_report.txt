@@ -1,0 +1,31 @@
+Flagged = the best way into a trap pays more than the best way to the goal.
+Before = step cost unchanged, after = step cost / size. Learned = trainings that learned, counted
+before and after for the same winners: those that are flagged before.
+maze             size  flagged before   learned before  flagged after    learned after
+dyna_9x6_3traps   1x               0         0 of   0              0         0 of   0
+dyna_9x6_3traps   2x               0         0 of   0              0         0 of   0
+dyna_9x6_3traps   3x               0         0 of   0              0         0 of   0
+dyna_9x6_3traps   4x               0         0 of   0              0         0 of   0
+unseen_9x7        1x               0         0 of   0              0         0 of   0
+unseen_9x7        2x               0         0 of   0              0         0 of   0
+unseen_9x7        3x               0         0 of   0              0         0 of   0
+unseen_9x7        4x               0         0 of   0              0         0 of   0
+unseen_11x8       1x               0         0 of   0              0         0 of   0
+unseen_11x8       2x               0         0 of   0              0         0 of   0
+unseen_11x8       3x               7         0 of 140              0        92 of 140
+unseen_11x8       4x              11         0 of 220              0       114 of 220
+unseen_12x10      1x               0         0 of   0              0         0 of   0
+unseen_12x10      2x               0         0 of   0              0         0 of   0
+unseen_12x10      3x               4         0 of  80              0         0 of  80
+unseen_12x10      4x              22         0 of 440              0         0 of 440
+unseen_7x7        1x               0         0 of   0              0         0 of   0
+unseen_7x7        2x               0         0 of   0              0         0 of   0
+unseen_7x7        3x               0         0 of   0              0         0 of   0
+unseen_7x7        4x               0         0 of   0              0         0 of   0
+unseen_6x8        1x               0         0 of   0              0         0 of   0
+unseen_6x8        2x               0         0 of   0              0         0 of   0
+unseen_6x8        3x               0         0 of   0              0         0 of   0
+unseen_6x8        4x               0         0 of   0              0         0 of   0
+total flagged, unchanged: 44
+total flagged, cost_div_k: 0
+total flagged, no_cost: 0

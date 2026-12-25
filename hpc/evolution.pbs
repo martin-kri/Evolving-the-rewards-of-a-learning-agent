@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -N reward_evolution
+#PBS -q shortCPUQ
+#PBS -l select=1:ncpus=8:mem=8gb
+#PBS -l walltime=06:00:00
+#PBS -J 30-59
+#PBS -j oe
+#PBS -o logs/
+#
+# The evolution runs. One job of the array = one run number, all three algorithms one after another
+# (about 30 minutes). Submit from the repository folder:
+#   mkdir -p logs                              once, PBS writes its output there
+#   qsub hpc/evolution.pbs                     runs 30-59 -> results/new/evolution
+#   qsub -J 0-29 hpc/evolution.pbs             runs 0-29
+#   qsub -J 0-1 -v BUDGET=40,OUT=results/new/try hpc/evolution.pbs     try it first, a few minutes
+# A run that has its result file is skipped, so a stopped job can be submitted again.
+#
+# Once before the first job, on the login node:
+#   module load Python/3.11.5-GCCcore-13.2.0; python3 -m venv ~/venv-rewards
+#   source ~/venv-rewards/bin/activate; pip install -r requirements.txt
+
+cd "${PBS_O_WORKDIR:-.}"
+if command -v module >/dev/null 2>&1; then module load Python/3.11.5-GCCcore-13.2.0; fi
+if [ -f "$HOME/venv-rewards/bin/activate" ]; then source "$HOME/venv-rewards/bin/activate"; fi
+set -uo pipefail
+PY=${PY:-python}
+RUN=${PBS_ARRAY_INDEX:?submit as an array job (qsub -J ...)}
+BUDGET=${BUDGET:-5000}
+OUT=${OUT:-results/new/evolution}
+mkdir -p logs "$OUT"
+
+status=0
+for ALGO in mapelites de random; do
+    if [ -f "$OUT/${ALGO}_run$RUN.json" ]; then
+        echo "skip $ALGO run $RUN: $OUT/${ALGO}_run$RUN.json exists"
+        continue
+    fi
+    LOG=logs/evolution_${ALGO}_run$RUN.log
+    if ! $PY -u run_evolution.py --algo "$ALGO" --run "$RUN" --budget "$BUDGET" \
+            --workers "${NCPUS:-8}" --out "$OUT" > "$LOG" 2>&1; then
+        echo "!! $ALGO run $RUN failed, see $LOG"
+        status=1                                  # go on with the other algorithms
+    fi
+done
+exit $status

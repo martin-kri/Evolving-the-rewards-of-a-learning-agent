@@ -1,0 +1,22 @@
+Episodes to 90% success. Hand-made schemes: mean +- standard error over the seeds
+  B1          185.7 +- 4.7
+  tunedB1     112.2 +- 2.5
+
+Winners: one value per run (mean over the seeds), then mean +- standard error over the runs
+  DE          117.0 +- 1.2   median 116.0
+  ME          116.0 +- 1.5   median 114.1
+  RS          118.7 +- 1.6   median 116.2
+  all        median 115.7
+
+Do the algorithms differ? Mann-Whitney test, Holm correction over the three pairs
+  DE vs ME   p = 0.344   Holm p = 0.793
+  DE vs RS   p = 0.813   Holm p = 0.813
+  ME vs RS   p = 0.264   Holm p = 0.793
+
+The map (fitness during evolution). QD score = sum of (1000 - fitness) over the filled cells
+  ME   filled cells 62.7 +- 0.3   QD score 40853 +- 373
+  RS   filled cells 47.9 +- 0.2   QD score 27653 +- 140
+  every ME run above every RS run: True
+  ME vs RS, filled cells: Mann-Whitney p = 1.9e-11
+  ME vs RS, QD score: Mann-Whitney p = 3e-11
+  DE, final population: 1.1 cells
