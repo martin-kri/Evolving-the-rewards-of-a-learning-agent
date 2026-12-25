@@ -36,17 +36,15 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     path = os.path.join(a.out, f"{a.algo}_run{a.run}.json")
     t0 = time.time()
-    improvements, used = [], 0                     # every new best: (evaluations used, fitness, genome)
+    used, best_so_far = 0, float("inf")             # only for the progress line
     with mp.Pool(a.workers) as pool:
         def evaluate_batch(genomes):
-            nonlocal used
+            nonlocal used, best_so_far
             evs = pool.map(_eval_one, genomes)
-            for ev in evs:
-                used += 1
-                if not improvements or ev["fitness"] < improvements[-1][1]:
-                    improvements.append((used, ev["fitness"], ev["genome"]))
+            used += len(evs)
+            best_so_far = min([best_so_far] + [ev["fitness"] for ev in evs])
             print(f"[{time.time() - t0:5.0f}s] {a.algo} run {a.run}: {used}/{a.budget} evaluations, "
-                  f"best {improvements[-1][1]:.1f}", flush=True)
+                  f"best {best_so_far:.1f}", flush=True)
             return evs
 
         if a.algo == "de":
@@ -60,7 +58,7 @@ def main():
     result.update(algo=a.algo, run=a.run, budget=a.budget, maze=TRAIN_MAZE,
                   bounds=evolve.BOUNDS, python=platform.python_version(),
                   best=best, best_scheme=vars(evolve.decode(best["genome"])),
-                  history=history, improvements=improvements, seconds=round(time.time() - t0))
+                  history=history, seconds=round(time.time() - t0))
     with open(path, "w") as f:
         json.dump(result, f, indent=1)
     print(f"saved {path}  best fitness {best['fitness']:.1f}  scheme {result['best_scheme']}")

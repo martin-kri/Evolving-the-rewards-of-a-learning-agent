@@ -17,11 +17,10 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 
-from common import ALGOS as ALGO_SHORT              # short names in the result files
+from common import ALGOS                            # algorithm -> short name in the result files
 from gridmaze import LAYOUTS, TRAIN_MAZE, scale_layout
 from rq2 import FOUR as OTHER_MAZES, load
 
-ALGOS = ["de", "mapelites", "random"]
 NAMES = {"de": "DE", "mapelites": "MAP-Elites", "random": "Random search"}
 COLORS = {"de": "#d9601a", "mapelites": "#2a6fbb", "random": "#1b8a6b"}
 LINES = {"de": "-", "mapelites": "--", "random": ":"}
@@ -52,7 +51,7 @@ def load_retest(path):
 # ---------------------------------------------------------------- figure 1
 def draw_maze(ax, rows, k):
     """k = 1: the maze itself, k = 4: the enlarged copy."""
-    grid = scale_layout(rows, k) if k > 1 else rows
+    grid = scale_layout(rows, k)
     for r, row in enumerate(grid):
         for c, ch in enumerate(row):
             color = {"#": "#3a3a3a", "T": "#f6c9c4"}.get(ch, "#efede9")
@@ -101,15 +100,14 @@ def figure_rq1(runs, retest):
     ax[0].set_title("(a) Score during evolution")
     ax[0].legend(loc="upper right", handlelength=1.9, borderaxespad=0.1)
 
-    winners = [[np.mean(v) for s, v in retest.items() if s.startswith(ALGO_SHORT[a])] for a in ALGOS]
+    winners = [[np.mean(v) for s, v in retest.items() if s.startswith(ALGOS[a])] for a in ALGOS]
     boxes = ax[1].boxplot(winners, widths=0.55, patch_artist=True, medianprops=dict(color="black", lw=1.3),
                           flierprops=dict(marker=".", ms=3), whiskerprops=dict(lw=0.8), capprops=dict(lw=0.8))
     for box, a in zip(boxes["boxes"], ALGOS):
         box.set(facecolor=COLORS[a], alpha=0.55, lw=0.8)
-    for name, label, ls in ((HAND, "Hand-made", "-"), (TUNED, "Tuned hand-made", "--")):
-        y = np.mean(retest[name])
-        ax[1].axhline(y, color="#333333", lw=1, ls=ls, zorder=0)
-        ax[1].text(3.5, y + 3 if name == HAND else 101, label, ha="right", va="bottom" if name == HAND else "top", fontsize=SMALL)
+    for name, label, ls, text_y in ((HAND, "Hand-made", "-", 196), (TUNED, "Tuned hand-made", "--", 95)):
+        ax[1].axhline(np.mean(retest[name]), color="#333333", lw=1, ls=ls, zorder=0)
+        ax[1].text(3.5, text_y, label, ha="right", va="center", fontsize=SMALL)
     ax[1].set_xticks([1, 2, 3], ["DE", "MAP-\nElites", "Random\nsearch"])
     ax[1].set_ylim(75, 255)
     ax[1].set_title("(b) Winners, fresh seeds")
@@ -125,7 +123,7 @@ def qd_score(run):
 def figure_maps(runs):
     fig, ax = plt.subplots(1, 2, figsize=(3.45, 1.95), layout="constrained", sharey=True)
     cmap = mpl.colormaps["viridis"].copy()
-    cmap.set_bad("#e4e4e4")
+    cmap.set_bad("white")                                # empty cells
     for a, algo in zip(ax, ("mapelites", "random")):
         ranked = sorted((r for r in runs if r["algo"] == algo), key=qd_score)
         run = ranked[len(ranked) // 2]                   # the run with the median QD score
@@ -151,7 +149,7 @@ def figure_size(path):
     # version, label, colour, marker, marker size, marker fill (None = the colour), line style
     versions = [("no_cost", "evolved, no step cost", "#d9601a", "s", 6, "white", ":"),
                 ("unchanged", "evolved", "#2a6fbb", "o", 3.6, None, "-"),
-                ("cost_div_k", "evolved, step cost / size", "#1b8a6b", "^", 3.6, None, "-"),
+                ("cost_div_k", "evolved, step cost / k", "#1b8a6b", "^", 3.6, None, "-"),
                 ("hand", "hand-made", "#333333", "D", 3.6, None, "--")]
     sizes = [1, 2, 3, 4]
     runs = load(path)                                    # (maze, size, version, scheme) -> [(episodes, learned) per seed]

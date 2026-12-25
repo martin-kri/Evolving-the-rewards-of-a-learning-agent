@@ -83,6 +83,10 @@ Four other mazes (without unseen_12x10), share of seeds that learn
   2x   B1 100%   unchanged 90%   cost / k 98%   no cost 99%   given back 85%
   3x   B1 100%   unchanged 75%   cost / k 94%   no cost 86%   given back 75%
   4x   B1 94%   unchanged 63%   cost / k 85%   no cost 37%   given back 69%
+  4x, 30 winners with a trap penalty of at least 5 against the 30 weaker ones:
+      unchanged  90.8% and 35.4%   Spearman rho = +0.81
+      cost_div_k 99.9% and 69.2%   Spearman rho = +0.79
+      training maze 1x: 126 and 113 episodes
 New mazes 9x7 and 11x8 at 3x and 4x, cost_div_k: 1.17 times the episodes of B1
 New mazes 9x7 and 11x8 at 3x and 4x, unchanged: 1.90 times the episodes of B1
 Training maze 1x: 60 of 60 winners are slower without their step cost

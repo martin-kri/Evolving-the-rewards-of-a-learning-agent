@@ -40,14 +40,14 @@ def random_genome(rng):
     return [rng.random() for _ in GENES]
 
 
-def decode(x, name="evolved"):
+def decode(x):
     """Normalised genome (list of 5 floats in [0, 1]) -> RewardScheme."""
     v = {}
     for g, xi in zip(GENES, x):
         lo, hi = BOUNDS[g]
         v[g] = lo + xi * (hi - lo)
     v["delay"] = int(round(v["delay"]))
-    return RewardScheme(name, **v)
+    return RewardScheme("evolved", **v)
 
 
 def evaluate(x, maze):

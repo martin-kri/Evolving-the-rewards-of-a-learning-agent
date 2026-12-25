@@ -26,6 +26,7 @@ We ask:
 | `qlearning.py` | trains one agent and measures N90 |
 | `evolve.py` | fitness, MAP-Elites, Differential Evolution, random search |
 | `run_evolution.py` | one evolution run, saved as one JSON file |
+| `common.py` | shared by the scripts below: load the winners, run jobs in parallel, Holm correction |
 | `tune_handmade.py` | the grid of 121 combinations for the tuned hand-made scheme |
 | `rq1.py` | question 1: winners on new seeds, comparison of the algorithms |
 | `rq2.py` | question 2: bigger mazes, step cost divided by the size |
@@ -36,7 +37,7 @@ We ask:
 
 ## How to run
 
-Python 3.11 (other versions can break rare ties differently); `pip install -r requirements.txt` for the statistics and figures.
+Python 3.11 (other versions can break rare ties differently); `pip install -r requirements.txt` (needed for the tests, the statistics and the figures).
 
 ```bash
 python -m unittest tests/test_code.py                               # quick check of the code
@@ -61,5 +62,5 @@ evolution runs were made on the university cluster (`hpc/`).
 ## What is not here
 
 We tried more than the report shows: other gene ranges, evolution on several mazes, a smaller budget, other discount factors, delays in bigger mazes,
-a comparison with the best schemes we know (a planned test, also confirmed), published reward schemes, and three more versions of the step-cost test. All of it, with plans and results, is in the
+a comparison with the best schemes we know (a planned test for question 1, also confirmed), published reward schemes, and three more versions of the step-cost test. All of it, with plans and results, is in the
 branch `variants`. This branch keeps only what the report uses.

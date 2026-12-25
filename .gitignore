@@ -1,5 +1,6 @@
 __pycache__/
 logs/
+figures/
 # results: only the data used in the report; new runs go to results/new/ and are not tracked
 results/*
 !results/evolution_runs_00-29/

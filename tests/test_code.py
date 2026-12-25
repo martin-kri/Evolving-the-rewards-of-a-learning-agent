@@ -63,6 +63,7 @@ class TestMazeAndLearning(unittest.TestCase):
     def test_same_seed_same_result(self):
         maze = get_maze(TRAIN_MAZE)
         full = train(maze, HAND_MADE, seed=3)
+        self.assertEqual(full["episodes_to_90"], 270)                   # a change in the learner shows up here
         self.assertEqual(full, train(maze, HAND_MADE, seed=3))
         early = train(maze, HAND_MADE, seed=3, stop_at_90=True)         # stopping early keeps the number
         self.assertEqual(full["episodes_to_90"], early["episodes_to_90"])

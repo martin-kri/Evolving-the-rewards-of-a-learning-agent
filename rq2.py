@@ -1,7 +1,7 @@
 """RQ2: do the evolved schemes still work on bigger mazes, and does dividing the step cost help?
 
-A step cost is paid on every step. On a k times bigger maze the path is k times longer, so the
-same cost weighs k times more. The rule we test: on a k times bigger maze, divide the step cost by k.
+A step cost is paid on every step, so on a longer path it adds up. The rule we test: on a k times
+bigger maze (k times longer path), divide the step cost by k.
 We train the 60 winners of runs 10-29 on six mazes at 1x to 4x, with three versions of the step cost.
 
     python rq2.py run          # 82,800 trainings, meant for the cluster (hpc/tests.pbs) -> results/new/
@@ -126,6 +126,14 @@ def report(path):
         x, y, z = (np.mean([share(layout, k, v) for layout in FOUR]) for v in ("unchanged", "cost_div_k", "no_cost"))
         print(f"  {k}x   B1 {b1:.0%}   unchanged {x:.0%}   cost / k {y:.0%}   no cost {z:.0%}"
               f"   given back {(y - x) / (b1 - x):.0%}")
+    strong = np.array([s.trap <= -5 for s in winners.values()])         # -5 is the hand-made value
+    print(f"  4x, {strong.sum()} winners with a trap penalty of at least 5 against the {(~strong).sum()} weaker ones:")
+    for v in ("unchanged", "cost_div_k"):
+        x = np.mean([share(layout, 4, v) for layout in FOUR], axis=0)
+        rho = spearmanr([-s.trap for s in winners.values()], x)[0]
+        print(f"      {v:10s} {np.mean(x[strong]):.1%} and {np.mean(x[~strong]):.1%}   Spearman rho = {rho:+.2f}")
+    x = episodes(TRAIN_MAZE, 1, "unchanged")
+    print(f"      training maze 1x: {np.mean(x[strong]):.0f} and {np.mean(x[~strong]):.0f} episodes")
     for v in ("cost_div_k", "unchanged"):
         x = np.mean([relative(layout, k, v) for layout in NEW[:2] for k in (3, 4)])
         print(f"New mazes 9x7 and 11x8 at 3x and 4x, {v}: {x:.2f} times the episodes of B1")
