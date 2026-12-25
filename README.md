@@ -32,7 +32,7 @@ immediate vs delayed) and with reward schemes from textbooks and benchmark paper
 - [x] Tuned-B1 baseline (multi-maze plan, secondary analysis 8): `multimaze/tuned_b1.py`, `hpc/tuned_b1.pbs`. B1 with progress and step cost tuned on a 121-point grid is as fast as the evolved winners on the training maze
 - [x] Snapshots of the multi-maze, budget and tuned-B1 results (`results/2026-12-13_*`)
 - [x] Review of the whole project (25 Dec 2026): two research questions, several claims corrected ("Current direction" below)
-- [ ] Two final tests, one per research question: plan and commands in `final_tests/README.md`
+- [x] Two final tests, one per research question (25 Dec 2026): both confirmed, see `final_tests/README.md`
 - [ ] Report: new two-question draft (4 pages)
 
 ## Current direction (25 Dec 2026)
@@ -43,6 +43,14 @@ The report is built around **two research questions**:
    algorithm matter?
 2. **RQ2:** Do these schemes keep their advantage when the maze grows, and if not, why?
 
+**Answers after the two final tests** (planned before the runs, new runs and seeds; `final_tests/README.md`):
+
+- **RQ1:** evolution beats the untuned hand-made scheme (116 vs 186 episodes) and ends 4.5 episodes [1.4, 7.2] from the best schemes we
+  know; a tuned hand-made scheme is just as good, and the algorithms do not differ (DE's earlier small lead did not repeat).
+- **RQ2:** the lead disappears on bigger copies of the training maze, and on other mazes fewer seeds learn (91% at 1x, 63% at 4x). The main cause is the
+  step cost. Dividing it by the maze size saves 9% (3x) and 11% (4x) of the episodes and raises the share of seeds that
+  learn on three new mazes from 41% to 58%; removing it breaks learning there. Exception: `unseen_12x10`.
+
 Everything done before (three questions, unseen mazes, discount factor, archive test, multi-maze and
 budget experiments) stays in this repository and in the archive branch
 `archive/2026-12-25-full-project`. A review that recomputed the main results from the raw data
@@ -51,6 +59,7 @@ confirmed the numbers, but corrected how some of them were read:
 - **Bigger mazes:** the winners do not only lose their lead over B1. On the same 20 seeds
   (8000-8019) at every size, their episodes relative to B1 are 0.65 at 1x, 0.97 at 2x, 0.96 at 3x and
   **1.15 at 4x** (95% interval 1.04-1.25); at 4x 88 of 90 winners have a higher mean than B1.
+  (Fresh seeds later gave 1.05 [0.99, 1.12] at 4x; both seed sets together 1.09 [1.02, 1.15].)
 - **The archive's advantage is not its diversity.** Every scheme picked from a MAP-Elites or
   random-search map has delay 0, and checking only the five elites with the best training fitness on
   the 2x copy gives practically the same picks (medians within 2 episodes at 3x and 4x). The gain

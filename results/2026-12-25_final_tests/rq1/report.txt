@@ -1,0 +1,26 @@
+runs per algorithm {'de': 30, 'mapelites': 30, 'random': 30}, 200 fresh seeds per scheme
+
+Episodes to 90% success; gaps to the reference level; 95% bootstrap intervals over runs (within algorithm) and seeds
+  reference level (mean of the 5 best known schemes)     111.2  [108.3, 114.1]
+  gap of B1                                               74.5  [64.8, 84.0]
+  gap of tuned B1                                          1.0  [-3.6, 5.5]
+  gap of the median winner (MAIN)                          4.5  [1.4, 7.2]
+  share of B1's gap closed by the median winner (%)       93.9  [90.5, 98.1]
+  gap of the median DE winner                              4.8  [1.3, 7.8]
+  gap of the median MAP-Elites winner                      2.8  [-1.3, 7.9]
+  gap of the median Random search winner                   5.0  [0.6, 11.9]
+
+MAIN: upper limit of the median winner's gap 7.2 < 15 episodes -> CONFIRMED
+
+SECONDARY: algorithms compared (one value per run, two-sided Mann-Whitney U, Holm over 3; A12 = P(first is faster))
+  DE             116.0  vs MAP-Elites     114.1   A12=0.43  p=0.344  Holm p=0.793
+  DE             116.0  vs Random search  116.2   A12=0.52  p=0.813  Holm p=0.813
+  MAP-Elites     114.1  vs Random search  116.2   A12=0.58  p=0.264  Holm p=0.793
+
+SECONDARY: best scheme after N evaluations, median over runs: training score -> fresh seeds (40)
+    100:  DE 118.0 -> 123.8   MAP-Elites 148.0 -> 141.2   Random search 148.0 -> 141.2
+    250:  DE 104.0 -> 121.8   MAP-Elites 120.0 -> 126.8   Random search 130.0 -> 130.9
+    500:  DE  98.0 -> 122.0   MAP-Elites 110.0 -> 121.4   Random search 125.0 -> 127.9
+   1000:  DE  92.0 -> 115.8   MAP-Elites 106.0 -> 121.9   Random search 117.0 -> 124.9
+   2500:  DE  88.0 -> 118.4   MAP-Elites 100.0 -> 114.6   Random search 108.0 -> 115.4
+   5000:  DE  86.0 -> 119.6   MAP-Elites  99.0 -> 114.0   Random search 106.0 -> 116.1

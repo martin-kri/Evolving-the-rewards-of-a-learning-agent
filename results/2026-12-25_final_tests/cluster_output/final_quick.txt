@@ -1,0 +1,93 @@
+2026-12-25 19:29:15 commit c2f4195  python Python 3.11.5  test quick
+/home/martin.krisak/Evolving-the-rewards-of-a-learning-agent/results/final_quick/step_rule.csv: 204 training runs, 0 already done, 32 workers
+  10/204  1 s
+  20/204  1 s
+  30/204  1 s
+  40/204  1 s
+  50/204  1 s
+  60/204  1 s
+  70/204  1 s
+  80/204  1 s
+  90/204  1 s
+  100/204  1 s
+  110/204  1 s
+  120/204  1 s
+  130/204  1 s
+  140/204  1 s
+  150/204  1 s
+  160/204  1 s
+  170/204  1 s
+  180/204  1 s
+  190/204  2 s
+  200/204  2 s
+  204/204  3 s
+complete
+204 of 204 training runs, 6 winners
+
+=== MAIN TESTS (unit: the winner of one run; paired two-sided Wilcoxon; Holm over all lines) ===
+  H1 training maze 3x: cost/k vs unchanged, episodes saved (%)
+      median +22.5 [95% CI -0.3, +38.9]  mean +20.3  better in 5, worse in 1 of 6  p=0.062  Holm p=0.12
+  H2 new mazes: share of seeds learned, cost/k minus unchanged (points)
+      median +0.0 [95% CI +0.0, +50.0]  mean +16.7  better in 1, worse in 0 of 6  p=1  Holm p=1
+  H3 new mazes: cost/k vs no cost, episodes relative to B1 saved (%)
+      median +39.5 [95% CI +22.3, +72.2]  mean +44.7  better in 6, worse in 0 of 6  p=0.031  Holm p=0.094
+
+=== SECONDARY 1: mechanism on the training maze (episodes saved against unchanged, %) ===
+  3x cost_div_k          median  +22.5 [-0.3, +38.9]   p=0.062
+  3x no_cost             median  +32.9 [-3.3, +39.1]   p=0.16
+  3x same_net            median   +8.9 [-3.5, +15.1]   p=0.22
+  3x full_cost_more_net  median  +17.4 [+0.8, +37.3]   p=0.062
+  3x optimism            median   -8.6 [-45.8, +8.6]   p=0.56
+
+=== SECONDARY 2: against B1 (median over winners of mean episodes / B1's mean; CI over runs and B1's seeds) ===
+  share = seeds that learn: mean over winners; tuned = tuned B1 with the same change
+  dyna_9x6_3traps  1x  B1    240 (share 1.00)  | unchanged 0.50 [0.42, 0.61] share 1.00 tuned 0.46 | no_cost 0.58 [0.41, 0.77] share 1.00 tuned 0.65
+  dyna_9x6_3traps  3x  B1    210 (share 1.00)  | unchanged 1.30 [1.02, 1.69] share 1.00 tuned 0.98 | cost_div_k 1.00 [0.79, 1.20] share 1.00 tuned 0.93 | no_cost 0.89 [0.76, 1.19] share 1.00 tuned 0.81
+  unseen_9x7       1x  B1    390 (share 1.00)  | unchanged 0.81 [0.60, 1.84] share 0.83 tuned 0.88 | no_cost 0.82 [0.67, 2.08] share 0.83 tuned 0.73
+  unseen_9x7       3x  B1    770 (share 1.00)  | unchanged 1.18 [1.02, 2.77] share 0.83 tuned 1.18 | cost_div_k 1.01 [0.90, 1.20] share 1.00 tuned 1.21 | no_cost 1.93 [1.20, 4.05] share 0.58 tuned 1.36
+/home/martin.krisak/Evolving-the-rewards-of-a-learning-agent/results/final_quick/ceiling.csv: 52 training runs, 0 already done, 32 workers
+  2/52  0 s
+  4/52  0 s
+  6/52  0 s
+  8/52  0 s
+  10/52  0 s
+  12/52  0 s
+  14/52  0 s
+  16/52  0 s
+  18/52  0 s
+  20/52  0 s
+  22/52  0 s
+  24/52  0 s
+  26/52  0 s
+  28/52  0 s
+  30/52  0 s
+  32/52  0 s
+  34/52  0 s
+  36/52  0 s
+  38/52  0 s
+  40/52  0 s
+  42/52  0 s
+  44/52  0 s
+  46/52  0 s
+  48/52  0 s
+  50/52  0 s
+  52/52  0 s
+complete
+runs per algorithm {'de': 2, 'mapelites': 2, 'random': 2}, 4 fresh seeds per scheme   !! INCOMPLETE or test data
+
+Episodes to 90% success; gaps to the reference level; 95% bootstrap intervals over runs (within algorithm) and seeds
+  reference level (mean of the 5 best known schemes)     115.5  [100.0, 131.0]
+  gap of B1                                               94.5  [60.0, 141.0]
+  gap of tuned B1                                          9.5  [-19.5, 36.0]
+  gap of the median winner (MAIN)                         14.5  [-14.0, 28.0]
+  share of B1's gap closed by the median winner (%)       84.7  [58.3, 115.1]
+  gap of the median DE winner                              3.2  [-27.5, 38.0]
+  gap of the median MAP-Elites winner                      0.8  [-27.5, 26.5]
+  gap of the median Random search winner                  19.5  [-7.5, 45.0]
+
+MAIN: upper limit of the median winner's gap 28.0 >= 15 episodes -> NOT confirmed
+
+SECONDARY: algorithms compared (one value per run, two-sided Mann-Whitney U, Holm over 3; A12 = P(first is faster))
+  DE             118.8  vs MAP-Elites     116.2   A12=0.50  p=1  Holm p=1
+  DE             118.8  vs Random search  135.0   A12=0.75  p=0.667  Holm p=1
+  MAP-Elites     116.2  vs Random search  135.0   A12=1.00  p=0.333  Holm p=1

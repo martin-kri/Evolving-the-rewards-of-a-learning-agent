@@ -100,8 +100,43 @@ Checks made before the runs: with the new options left at their defaults the lea
 
 ## Results
 
-Not run yet.
+All runs were complete (95,200 and 32,200 trainings, 90 evolution runs). Data and full tables:
+`results/2026-12-25_final_tests/`. The tests were recomputed with separate code and gave the same numbers.
+
+**RQ2: all four tests hold.**
+
+| Test | Median effect [95% interval] | Winners better / worse | Holm p |
+| --- | --- | --- | --- |
+| H1, training maze 3x: episodes saved by the rule | 8.6% [3.4, 11.1] | 46 / 13 | 1e-7 |
+| H1, training maze 4x: episodes saved by the rule | 11.0% [6.7, 14.3] | 53 / 7 | 3e-9 |
+| H2, three new mazes: seeds that learn | 41% -> 58% (mean) | 40 / 4 | 8e-8 |
+| H3, three new mazes: episodes saved against no step cost | 40.7% [39.3, 41.9] | 56 / 4 | 1e-10 |
+
+What did not go as predicted, and the limits:
+- **Against B1:** we predicted "level, not ahead". With the rule the winners are a little ahead of B1 on
+  the training maze: 0.86, 0.87 and 0.93 times its episodes at 2x, 3x and 4x (interval at 4x 0.88-1.00).
+- **Mechanism:** we predicted almost no gain for `same_net`; it saved 3.3% and 4.9%. `full_cost_more_net` saved
+  6.6% and 7.6%. So the clearer signal for a good step is the larger part, not all of it. `optimism` made it worse.
+- **`unseen_12x10` is a counterexample.** At 2x, 12 of 60 winners learn it with the full step cost and none
+  with the rule. At 3x and 4x no scheme learns it reliably, B1 included. H2 is carried by the other two new mazes (61% -> 87%).
+- **Pilot mazes (secondary):** more seeds learn (78% -> 91%, p = 5e-5), but not faster (p = 0.22).
+- Tuned B1 gains from the rule as well, so it is a rule about step costs and not about evolution.
+
+**The loss of the lead, on fresh seeds.** Unchanged winners need 0.68, 0.97, 0.94 and 1.05 [0.99, 1.12] times B1's
+episodes at 1x-4x. The 1.15 found earlier at 4x (90 winners, seeds 8000-8019) was partly luck of the seeds: for these
+60 winners and all 40 seeds together it is 1.09 [1.02, 1.15].
+
+**RQ1: confirmed.** The median winner is 4.5 episodes [1.4, 7.2] slower than the five best known schemes (limit: 15) and closes
+94% of B1's gap. Tuned B1 is 1.0 [-3.6, 5.5] slower. The algorithms do not differ (medians DE 116.0, MAP-Elites 114.1, random
+search 116.2; all Holm p >= 0.79). The earlier small lead of DE over MAP-Elites (Holm p = 0.023) did not repeat.
+After 100 evaluations DE's best scheme is better than random search's on fresh seeds (124 vs 141 episodes, p = 9e-5); from 2500
+evaluations on there is no difference.
+
+**Found afterwards (exploratory): the step cost also creates wrong incentives.** The trap-vs-goal rule, computed for the same schemes
+and mazes, flags 18 pairs of winner and size on `unseen_11x8` (3x and 4x) and 26 on `unseen_12x10`. None of their 880 trainings learned.
+Dividing the step cost removes all flags, and on `unseen_11x8` 57% of these trainings then learn.
 
 ## Deviations from this plan
 
-None so far.
+None in the tests. Added afterwards: the trap-vs-goal check above, a textbook reference on the RQ1 seeds (242 episodes), and 60 trainings with
+5000 episodes on `unseen_12x10` at 2x (seeds 31000-31004), which showed that more time does not rescue most schemes there.
