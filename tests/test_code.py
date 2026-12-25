@@ -39,6 +39,10 @@ class TestMazeAndLearning(unittest.TestCase):
             self.assertEqual(scale_layout(rows, 1), rows)
             self.assertGreater(get_maze(name, 4).shortest_path, 3 * get_maze(name).shortest_path)
 
+    def test_best_success(self):
+        """Trap, start and goal in a row. One try: 92.5% goal, 2.5% trap, 5% stays; 10 tries (path 1 x 10)."""
+        self.assertAlmostEqual(Maze("row", ["TSG"]).best_success(), 0.925 * (1 - 0.05 ** 10) / 0.95)
+
     def test_delay_pays_late(self):
         """The first episode is fully random (epsilon = 1), so its length L is the same for every scheme."""
         def mean_delay(delay):

@@ -26,6 +26,7 @@ def best_return(maze, s, ending, gamma=DEFAULTS["gamma"]):
     ending counts as impossible (-inf). Wandering until the time limit is not looked at.
     Only for schemes without delay (all winners have delay 0).
     """
+    assert s.delay == 0
     nxt = np.array(maze.next_state)                       # (states, 4): next state of every action
     here = np.arange(len(nxt))[:, None]
     dist = np.array(maze.dist, float)

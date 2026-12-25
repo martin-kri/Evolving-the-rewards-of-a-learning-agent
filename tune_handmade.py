@@ -31,7 +31,7 @@ def _score(pair):
 
 
 if __name__ == "__main__":
-    pairs = [(p / 10, -s / 10) for p in range(11) for s in range(10, -1, -1)]
+    pairs = [(p / 10, s / 10) for p in range(11) for s in range(-10, 1)]
     with mp.Pool() as pool:
         rows = pool.map(_score, pairs)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

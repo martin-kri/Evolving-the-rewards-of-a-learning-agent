@@ -6,7 +6,13 @@ Winners: one value per run (mean over the seeds), then mean +- standard error ov
   DE          117.0 +- 1.2   median 116.0
   ME          116.0 +- 1.5   median 114.1
   RS          118.7 +- 1.6   median 116.2
-  all        median 115.7
+  all         117.2 +- 0.8   median 115.7   slowest 136.8
+
+Table I: median parameters of the winners, and their mean score during evolution
+  DE  trap -6.28, wall -1.15, step -0.70, progress 0.92, delay 0.00   score 87.1
+  ME  trap -3.50, wall -1.00, step -0.47, progress 0.70, delay 0.00   score 98.4
+  RS  trap -4.63, wall -1.97, step -0.60, progress 0.81, delay 0.00   score 106.1
+  trap penalties of all winners: from -1.1 to -19.0
 
 Do the algorithms differ? Mann-Whitney test, Holm correction over the three pairs
   DE vs ME   p = 0.344   Holm p = 0.793
@@ -19,4 +25,7 @@ The map (fitness during evolution). QD score = sum of (1000 - fitness) over the 
   every ME run above every RS run: True
   ME vs RS, filled cells: Mann-Whitney p = 1.9e-11
   ME vs RS, QD score: Mann-Whitney p = 3e-11
+  best score with a mean delay of 0-3, 3-6, ... 24-27 steps: [ 98 227 239 253 267 285 315 415 853]
+  3-6 steps against 0-3 steps: 2.02 times the episodes or more in every run
+  delay 0-3 steps, median score with 0-10%, 10-20%, ... punishment: [210 218 121 114 103 102 104 120 173 245]
   DE, final population: 1.1 cells

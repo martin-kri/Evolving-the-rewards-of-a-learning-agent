@@ -19,7 +19,7 @@ from matplotlib.patches import Rectangle
 
 from common import ALGOS as ALGO_SHORT              # short names in the result files
 from gridmaze import LAYOUTS, TRAIN_MAZE, scale_layout
-from rq2 import FOUR as OTHER_MAZES
+from rq2 import FOUR as OTHER_MAZES, load
 
 ALGOS = ["de", "mapelites", "random"]
 NAMES = {"de": "DE", "mapelites": "MAP-Elites", "random": "Random search"}
@@ -40,14 +40,13 @@ def mean_se(values):
     return values.mean(), values.std(ddof=1) / np.sqrt(len(values))
 
 
-def scheme_means(path, column, **wanted):
-    """Mean of a column over the seeds, for every scheme in the rows where the other columns are as wanted."""
-    values = defaultdict(list)
+def load_retest(path):
+    """The result file of rq1.py as a dict scheme -> episodes per seed."""
+    episodes = defaultdict(list)
     with open(path, newline="") as f:
         for row in csv.DictReader(f):
-            if all(row[k] == str(v) for k, v in wanted.items()):
-                values[row["scheme"]].append(float(row[column] == "True") if column == "learned" else float(row[column]))
-    return values
+            episodes[row["scheme"]].append(int(row["n90"]))
+    return episodes
 
 
 # ---------------------------------------------------------------- figure 1
@@ -155,25 +154,26 @@ def figure_size(path):
                 ("cost_div_k", "evolved, step cost / size", "#1b8a6b", "^", 3.6, None, "-"),
                 ("hand", "hand-made", "#333333", "D", 3.6, None, "--")]
     sizes = [1, 2, 3, 4]
+    runs = load(path)                                    # (maze, size, version, scheme) -> [(episodes, learned) per seed]
+    winners = sorted({key[3] for key in runs} - {HAND, TUNED})
     fig, ax = plt.subplots(1, 2, figsize=(3.45, 2.1), layout="constrained")
     for version, label, color, marker, size, fill, ls in versions:
-        for a, mazes, column in ((ax[0], [TRAIN_MAZE], "n90"), (ax[1], OTHER_MAZES, "learned")):
+        for a, mazes in ((ax[0], [TRAIN_MAZE]), (ax[1], OTHER_MAZES)):
             means, errors = [], []
             shown = sizes if a is ax[0] else sizes[1:]   # 1x: two of the other mazes are too narrow for 90% success
             for k in shown:
                 v = "unchanged" if version == "hand" or (version == "cost_div_k" and k == 1) else version
-                per_maze = [scheme_means(path, column, layout=m, size=k, variant=v) for m in mazes]
-                if version == "hand":                    # one scheme: standard error over its seeds
-                    m, se = mean_se(np.mean([p[HAND] for p in per_maze], axis=0))
-                else:                                    # 60 winners: standard error over the winners
-                    winners = [s for s in per_maze[0] if s not in (HAND, TUNED)]
-                    m, se = mean_se([np.mean([np.mean(p[s]) for p in per_maze]) for s in winners])
-                factor = 100 if column == "learned" else 1
-                means.append(m * factor)
-                errors.append(se * factor)
+                schemes = [HAND] if version == "hand" else winners
+                x = np.array([[runs[m, k, v, s] for s in schemes] for m in mazes], dtype=float)
+                x = x.mean(axis=0)                       # mean over the mazes -> (schemes, seeds, 2)
+                x = x[:, :, 0] if a is ax[0] else 100 * x[:, :, 1]        # episodes, or % of seeds that learned
+                # one hand-made scheme: standard error over its seeds; 60 winners: over the winners
+                m, se = mean_se(x[0] if version == "hand" else x.mean(axis=1))
+                means.append(m)
+                errors.append(se)
             a.errorbar(shown, means, yerr=errors, color=color, marker=marker, ls=ls, lw=1.4, ms=size, mfc=fill or color,
                        capsize=2, elinewidth=0.9)
-            print(version, column, np.round(means, 1), np.round(errors, 1))
+            print(version, "episodes" if a is ax[0] else "% learned", np.round(means, 1), np.round(errors, 1))
     ax[0].set_title("(a) Training maze")
     ax[0].set_ylabel("Episodes to 90% success")
     ax[0].set_ylim(90, 335)
@@ -196,7 +196,7 @@ def main():
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
     runs = [json.load(open(f)) for f in sorted(glob.glob(EVOLUTION))]
-    figures = {"fig_maze": figure_maze(), "fig_rq1": figure_rq1(runs, scheme_means(RETEST, "n90")),
+    figures = {"fig_maze": figure_maze(), "fig_rq1": figure_rq1(runs, load_retest(RETEST)),
                "fig_maps": figure_maps(runs), "fig_size": figure_size(STEP_COST)}
     for name, fig in figures.items():
         fig.savefig(os.path.join(a.out, name + ".pdf"))

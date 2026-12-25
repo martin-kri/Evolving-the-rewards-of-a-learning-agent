@@ -15,7 +15,7 @@ import numpy as np
 from scipy.stats import mannwhitneyu, sem
 
 from common import ALGOS, holm, load_winners, run_jobs
-from evolve import PENALTY, cell_of
+from evolve import GENES, GRID, PENALTY, cell_of
 from gridmaze import TRAIN_MAZE, get_maze
 from qlearning import train
 from rewards import HAND_MADE, TUNED
@@ -51,7 +51,19 @@ def report(path):
     runs = {a: [np.mean(n90[f"{a}{i}"]) for i in RUNS] for a in ALGOS.values()}
     for a, x in runs.items():
         print(f"  {a:10s} {np.mean(x):6.1f} +- {sem(x):.1f}   median {np.median(x):.1f}")
-    print(f"  all        median {np.median(sum(runs.values(), [])):.1f}")
+    everyone = sum(runs.values(), [])
+    print(f"  all        {np.mean(everyone):6.1f} +- {sem(everyone):.1f}   median {np.median(everyone):.1f}"
+          f"   slowest {max(everyone):.1f}")
+
+    print("\nTable I: median parameters of the winners, and their mean score during evolution")
+    winners = load_winners(FOLDER, RUNS)
+    for algo, a in ALGOS.items():
+        schemes = [winners[f"{a}{i}"] for i in RUNS]
+        medians = [f"{gene} {np.median([getattr(s, gene) for s in schemes]):.2f}" for gene in GENES]
+        scores = [json.load(open(f"{FOLDER}/{algo}_run{i}.json"))["best"]["fitness"] for i in RUNS]
+        print(f"  {a:3s} {', '.join(medians)}   score {np.mean(scores):.1f}")
+    traps = [s.trap for s in winners.values()]
+    print(f"  trap penalties of all winners: from {max(traps):.1f} to {min(traps):.1f}")
 
     print("\nDo the algorithms differ? Mann-Whitney test, Holm correction over the three pairs")
     pairs = [("DE", "ME"), ("DE", "RS"), ("ME", "RS")]
@@ -70,6 +82,17 @@ def report(path):
     print(f"  every ME run above every RS run: {min(qd['mapelites']) > max(qd['random'])}")
     for name, x in (("filled cells", cells), ("QD score", qd)):
         print(f"  ME vs RS, {name}: Mann-Whitney p = {mannwhitneyu(x['mapelites'], x['random']).pvalue:.2g}")
+
+    # What the maps of MAP-Elites show: best score per column (delay), and per row in the first column.
+    grids = np.full((len(RUNS), *GRID), np.nan)             # one map per run, empty cells stay nan
+    for grid, i in zip(grids, RUNS):
+        for e in json.load(open(f"{FOLDER}/mapelites_run{i}.json"))["archive"]:
+            grid[tuple(e["cell"])] = e["fitness"]
+    best = np.nanmin(grids[:, :, :9], axis=1)               # the last column (27-30 steps) is always empty
+    print("  best score with a mean delay of 0-3, 3-6, ... 24-27 steps:", np.mean(best, axis=0).round().astype(int))
+    print(f"  3-6 steps against 0-3 steps: {min(best[:, 1] / best[:, 0]):.2f} times the episodes or more in every run")
+    print("  delay 0-3 steps, median score with 0-10%, 10-20%, ... punishment:",
+          np.nanmedian(grids[:, :, 0], axis=0).round().astype(int))
 
     populations = [json.load(open(f"{FOLDER}/de_run{i}.json"))["population"] for i in RUNS]
     print(f"  DE, final population: {np.mean([len({cell_of(e) for e in p}) for p in populations]):.1f} cells")
