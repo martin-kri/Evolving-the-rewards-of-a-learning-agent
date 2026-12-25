@@ -53,10 +53,15 @@ class TestMazeAndLearning(unittest.TestCase):
         self.assertGreater(L, 1)
         self.assertAlmostEqual(mean_delay(1), (L - 1) / L)              # all 1 step late, only the last one at once
 
-    def test_step_cost(self):
+    def test_versions_of_a_scheme(self):
         self.assertEqual(variant(TUNED, "cost_div_k", 4).step, -0.125)
         self.assertEqual(variant(TUNED, "no_cost", 4).step, 0)
         self.assertEqual(variant(TUNED, "cost_div_k", 4).progress, TUNED.progress)
+        self.assertEqual(variant(TUNED, "cost_div_k", 4).trap, -5)
+        self.assertEqual(variant(TUNED, "strong_trap", 4).trap, -10)
+        self.assertEqual(variant(TUNED, "strong_trap", 4).step, TUNED.step)
+        self.assertEqual(variant(RewardScheme("strong", trap=-15), "strong_trap", 4).trap, -15)     # stays
+        self.assertEqual((variant(TUNED, "both", 4).trap, variant(TUNED, "both", 4).step), (-10, -0.125))
         only_cost = train(get_maze(TRAIN_MAZE), RewardScheme("c", goal=0, step=-1), seed=0, episodes=5)
         self.assertEqual(only_cost["punishment_share"], 1.0)
 

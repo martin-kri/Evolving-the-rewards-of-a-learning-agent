@@ -29,7 +29,8 @@ We ask:
 | `common.py` | shared by the scripts below: load the winners, run jobs in parallel, Holm correction |
 | `tune_handmade.py` | the grid of 121 combinations for the tuned hand-made scheme |
 | `rq1.py` | question 1: winners on new seeds, comparison of the algorithms |
-| `rq2.py` | question 2: bigger mazes, step cost divided by the size |
+| `rq2.py` | question 2: bigger mazes, and two repairs (step cost, trap penalty) |
+| `trap_test_plan.md` | the plan of the trap penalty test, written before it was run |
 | `trap_rule.py` | does dying in a trap pay more than reaching the goal? |
 | `figures.py` | the four figures of the report |
 | `tests/`, `hpc/` | unit tests; scripts for the university cluster (PBS) |

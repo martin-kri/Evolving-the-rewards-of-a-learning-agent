@@ -1,10 +1,11 @@
-"""RQ2: do the evolved schemes still work on bigger mazes, and does dividing the step cost help?
+"""RQ2: do the evolved schemes still work on bigger mazes, and what repairs them?
 
-A step cost is paid on every step, so on a longer path it adds up. The rule we test: on a k times
+Repair 1, the step cost: it is paid on every step, so on a longer path it adds up. The rule: on a k times
 bigger maze (k times longer path), divide the step cost by k.
-We train the 60 winners of runs 10-29 on six mazes at 1x to 4x, with three versions of the step cost.
+Repair 2, the trap penalty (plan: trap_test_plan.md): make it at least as large as the goal reward, 10.
+We train the 60 winners of runs 10-29 on six mazes at 1x to 4x, unchanged and with these repairs.
 
-    python rq2.py run          # 82,800 trainings, meant for the cluster (hpc/tests.pbs) -> results/new/
+    python rq2.py run          # 136,560 trainings, meant for the cluster (hpc/tests.pbs) -> results/new/
     python rq2.py report       # tables and tests from the stored results/rq2_step_cost.csv
 """
 import argparse
@@ -30,15 +31,19 @@ FIELDS = ["layout", "size", "variant", "scheme", "seed", "step", "progress", "ep
 
 
 def versions(k):
-    return ("unchanged", "no_cost") if k == 1 else ("unchanged", "cost_div_k", "no_cost")   # x / 1 = x
+    if k == 1:                                            # cost / 1 = cost, so nothing to divide
+        return ("unchanged", "no_cost", "strong_trap")
+    return ("unchanged", "cost_div_k", "no_cost", "strong_trap", "both")
 
 
 def variant(scheme, v, k):
-    """The scheme with the step cost of version v for a k times bigger maze."""
-    if v == "cost_div_k":                                 # the rule
-        return replace(scheme, step=scheme.step / k)
+    """Version v of the scheme for a k times bigger maze."""
+    if v in ("cost_div_k", "both"):                       # repair 1
+        scheme = replace(scheme, step=scheme.step / k)
+    if v in ("strong_trap", "both"):                      # repair 2: a stronger penalty stays as it is
+        scheme = replace(scheme, trap=min(scheme.trap, -10.0))
     if v == "no_cost":
-        return replace(scheme, step=0.0)
+        scheme = replace(scheme, step=0.0)
     return scheme
 
 
@@ -56,8 +61,8 @@ def jobs(quick):
     for layout, k in MAZES:
         for v in versions(k):
             schemes = [(name, s, 20) for name, s in winners.items()] + [("tunedB1", TUNED, 40)]
-            if v == "unchanged":
-                schemes.append(("B1", HAND_MADE, 40))     # it has no step cost, so nothing to change
+            if v not in ("cost_div_k", "no_cost"):
+                schemes.append(("B1", HAND_MADE, 40))     # it has no step cost, so these two change nothing
             for name, s, n_seeds in schemes:
                 seeds = range(30000, 30000 + (1 if quick else n_seeds))
                 out += [(layout, k, v, name, seed, variant(s, v, k)) for seed in seeds]
@@ -90,7 +95,8 @@ def report(path):
         for v in versions(k):
             x, y = episodes(layout, k, v), share(layout, k, v)
             print(f"{layout:16s}  {k}x   {v:11s} {np.mean(x):6.0f} +- {sem(x):5.1f}   {np.mean(y):.2f} +- {sem(y):.3f}"
-                  f"  {mean[layout, k, 'unchanged', 'B1'][0]:5.0f}  {mean[layout, k, v, 'tunedB1'][0]:8.0f}")
+                  f"  {mean.get((layout, k, v, 'B1'), mean[layout, k, 'unchanged', 'B1'])[0]:5.0f}"
+                  f"  {mean[layout, k, v, 'tunedB1'][0]:8.0f}")
 
     def relative(layout, k, v):            # mazes differ in difficulty, so divide by the episodes of B1
         return episodes(layout, k, v) / mean[layout, k, "unchanged", "B1"][0]
@@ -98,8 +104,15 @@ def report(path):
     def new_mazes(values, v):              # one value per winner: mean over the new mazes at 3x and 4x
         return np.mean([values(layout, k, v) for layout in NEW for k in (3, 4)], axis=0)
 
-    # The four planned tests: name, +1 if more is better (-1 if less is better), values before and after.
-    tests = [
+    def planned_tests(title, tests):       # name, +1 if more is better (-1 if less is better), before, after
+        ps = [wilcoxon(x, y).pvalue for _, _, x, y in tests]          # paired: every winner against itself
+        print(f"\n{title}: paired Wilcoxon test over the winners, Holm correction over the {len(tests)} tests")
+        for (name, sign, x, y), p, p_holm in zip(tests, ps, holm(ps)):
+            gain = sign * (y - x)
+            print(f"  {name}\n      mean {np.mean(x):.2f} -> {np.mean(y):.2f}   better in {(gain > 0).sum()}, "
+                  f"worse in {(gain < 0).sum()} of {len(x)}   p = {p:.2g}   Holm p = {p_holm:.2g}")
+
+    planned_tests("Planned tests of the step-cost rule", [
         ("H1 training maze 3x, episodes: unchanged -> cost / k", -1,
          episodes(TRAIN_MAZE, 3, "unchanged"), episodes(TRAIN_MAZE, 3, "cost_div_k")),
         ("H1 training maze 4x, episodes: unchanged -> cost / k", -1,
@@ -107,13 +120,16 @@ def report(path):
         ("H2 new mazes, share learned: unchanged -> cost / k", +1,
          new_mazes(share, "unchanged"), new_mazes(share, "cost_div_k")),
         ("H3 new mazes, episodes relative to B1: no cost -> cost / k", -1,
-         new_mazes(relative, "no_cost"), new_mazes(relative, "cost_div_k"))]
-    ps = [wilcoxon(x, y).pvalue for _, _, x, y in tests]          # paired: every winner against itself
-    print("\nPlanned tests: paired Wilcoxon test over the winners, Holm correction over the four")
-    for (name, sign, x, y), p, p_holm in zip(tests, ps, holm(ps)):
-        gain = sign * (y - x)
-        print(f"  {name}\n      mean {np.mean(x):.2f} -> {np.mean(y):.2f}   better in {(gain > 0).sum()}, "
-              f"worse in {(gain < 0).sum()} of {len(x)}   p = {p:.2g}   Holm p = {p_holm:.2g}")
+         new_mazes(relative, "no_cost"), new_mazes(relative, "cost_div_k"))])
+
+    def other_mazes(v):                    # one value per winner: mean over the five other mazes at 2x, 3x and 4x
+        return np.mean([share(layout, k, v) for layout in SEEN + NEW for k in (2, 3, 4)], axis=0)
+
+    planned_tests("Planned tests of the trap penalty (trap_test_plan.md)", [
+        ("T1 five other mazes, share learned: unchanged -> strong trap penalty", +1,
+         other_mazes("unchanged"), other_mazes("strong_trap")),
+        ("T2 five other mazes, share learned: cost / k -> strong trap penalty", +1,
+         other_mazes("cost_div_k"), other_mazes("strong_trap"))])
 
     # How much of the loss does the rule give back? Loss = compared with B1, which has no step cost.
     lead = {k: np.mean(relative(TRAIN_MAZE, k, "unchanged")) for k in SIZES}
@@ -122,10 +138,10 @@ def report(path):
     print("  part of the lost lead that the rule gives back:", {k: f"{x:.0%}" for k, x in back.items()})
     print("Four other mazes (without unseen_12x10), share of seeds that learn")
     for k in (2, 3, 4):
-        b1 = np.mean([mean[layout, k, "unchanged", "B1"][1] for layout in FOUR])
-        x, y, z = (np.mean([share(layout, k, v) for layout in FOUR]) for v in ("unchanged", "cost_div_k", "no_cost"))
-        print(f"  {k}x   B1 {b1:.0%}   unchanged {x:.0%}   cost / k {y:.0%}   no cost {z:.0%}"
-              f"   given back {(y - x) / (b1 - x):.0%}")
+        b1, b1_strong = (np.mean([mean[layout, k, v, "B1"][1] for layout in FOUR]) for v in ("unchanged", "strong_trap"))
+        x = {v: np.mean([share(layout, k, v) for layout in FOUR]) for v in versions(k)}
+        print(f"  {k}x   " + "   ".join(f"{v} {y:.0%}" for v, y in x.items()) + f"   B1 {b1:.0%}, with trap -10 {b1_strong:.0%}")
+        print(f"       cost / k gives back {(x['cost_div_k'] - x['unchanged']) / (b1 - x['unchanged']):.0%} of the loss against B1")
     strong = np.array([s.trap <= -5 for s in winners.values()])         # -5 is the hand-made value
     print(f"  4x, {strong.sum()} winners with a trap penalty of at least 5 against the {(~strong).sum()} weaker ones:")
     for v in ("unchanged", "cost_div_k"):

@@ -8,7 +8,7 @@
 #
 # The trainings of the two research questions. Submit from the repository folder:
 #   qsub -v TEST=rq1 hpc/tests.pbs             90 winners on 200 new seeds, about 1 minute
-#   qsub -v TEST=rq2 hpc/tests.pbs             60 winners on bigger mazes, about 20 minutes
+#   qsub -v TEST=rq2 hpc/tests.pbs             60 winners on bigger mazes, about 40 minutes
 #   qsub -v TEST=rq1,QUICK=1 hpc/tests.pbs     try the code first
 # Result: results/new/<TEST>.csv, report: logs/<TEST>.log.
 # A stopped job can be submitted again: finished trainings are kept.
