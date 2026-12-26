@@ -30,8 +30,7 @@ We ask:
 | `tune_handmade.py` | the grid of 121 combinations for the tuned hand-made scheme |
 | `rq1.py` | question 1: winners on new seeds, comparison of the algorithms |
 | `rq2.py` | question 2: bigger mazes, and two repairs (step cost, trap penalty) |
-| `trap_test_plan.md` | the plan of the trap penalty test, written before it was run |
-| `trap_rule.py` | does dying in a trap pay more than reaching the goal? |
+| `trap_test_plan.md` | the test of the trap penalty: the plan, written before it was run, and the results |
 | `figures.py` | the four figures of the report |
 | `tests/`, `hpc/` | unit tests; scripts for the university cluster (PBS) |
 | `results/` | all data used in the report |
@@ -43,9 +42,8 @@ Python 3.11 (other versions can break rare ties differently); `pip install -r re
 ```bash
 python -m unittest tests/test_code.py                               # quick check of the code
 python run_evolution.py --algo mapelites --run 0 --budget 200 --out results/new   # a short evolution run
-python rq1.py report                                           # numbers of question 1 from the stored data
-python rq2.py report                                           # numbers of question 2
-python trap_rule.py                                                 # the trap-vs-goal check, about 3 minutes
+python rq1.py report                                                # numbers of question 1 from the stored data
+python rq2.py report                                                # numbers of question 2
 python figures.py --out figures                                     # the figures
 ```
 
@@ -57,11 +55,11 @@ evolution runs were made on the university cluster (`hpc/`).
 - `results/evolution_runs_30-59/`: the 90 runs of question 1. `rq1_retest.csv`: their winners and the hand-made schemes on 200 new seeds.
 - `results/evolution_runs_00-29/`: 90 earlier runs. The winners of runs 0-9 were used in a pilot that suggested the step-cost rule;
   the winners of runs 10-29 test it (`rq2_step_cost.csv`). The rule and the four tests were written down before the test
-  (commit 8bc237b, 25 December 2026).
-- `tuning_grid.csv`, `rq2_trap_rule.csv`, and the printed reports (`*_report.txt`).
+  (commit 8bc237b, 25 December 2026). The same winners, and the same file, test the stronger trap penalty (commit 979f311, 26 December 2026).
+- `tuning_grid.csv`, and the printed reports (`*_report.txt`).
 
 ## What is not here
 
 We tried more than the report shows: other gene ranges, evolution on several mazes, a smaller budget, other discount factors, delays in bigger mazes,
-a comparison with the best schemes we know (a planned test for question 1, also confirmed), published reward schemes, and three more versions of the step-cost test. All of it, with plans and results, is in the
+a comparison with the best schemes we know (a planned test for question 1, also confirmed), published reward schemes, three more versions of the step-cost test, and a check whether dying in a trap pays more than reaching the goal. All of it, with plans and results, is in the
 branch `variants`. This branch keeps only what the report uses.

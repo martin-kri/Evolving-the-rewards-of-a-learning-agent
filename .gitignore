@@ -7,5 +7,4 @@ results/*
 !results/evolution_runs_30-59/
 !results/rq1_*
 !results/rq2_*
-!results/trap_rule_report.txt
 !results/tuning_grid.csv

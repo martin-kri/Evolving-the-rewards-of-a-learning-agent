@@ -1,4 +1,4 @@
 # Use Python 3.11. The evolution and the Q-learning need only the standard library.
-numpy>=1.24        # rq1.py, rq2.py, trap_rule.py
+numpy>=1.24        # rq1.py, rq2.py
 scipy>=1.10        # statistics in rq1.py and rq2.py
 matplotlib>=3.7    # figures

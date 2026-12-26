@@ -14,7 +14,6 @@ from gridmaze import LAYOUTS, TRAIN_MAZE, Maze, get_maze, scale_layout  # noqa: 
 from qlearning import train  # noqa: E402
 from rewards import HAND_MADE, TUNED, RewardScheme  # noqa: E402
 from rq2 import variant  # noqa: E402
-from trap_rule import best_return, wrong_incentive  # noqa: E402
 
 
 def fake_batch(genomes):
@@ -103,15 +102,6 @@ class TestSearch(unittest.TestCase):
 
 
 class TestAnalysis(unittest.TestCase):
-    def test_trap_rule(self):
-        """From S the trap is 2 steps away and the goal 4."""
-        maze = Maze("tiny", ["S.T", ".#.", "..G"])
-        for step, flagged in ((-0.5, False), (-10, True)):
-            s = RewardScheme("s", trap=-5, step=step)
-            self.assertAlmostEqual(best_return(maze, s, "trap"), step * (1 + .95) - .95 * 5)
-            self.assertAlmostEqual(best_return(maze, s, "goal"), step * (1 + .95 + .95**2 + .95**3) + .95**3 * 10)
-            self.assertEqual(wrong_incentive(maze, s), flagged)
-
     def test_holm(self):
         for p, wanted in zip(holm([0.01, 0.04, 0.03]), (0.03, 0.06, 0.06)):     # 3 x 0.01, 2 x 0.03, not below 0.06
             self.assertAlmostEqual(p, wanted)

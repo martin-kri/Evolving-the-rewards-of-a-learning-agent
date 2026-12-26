@@ -109,7 +109,7 @@ def report(path):
         print(f"\n{title}: paired Wilcoxon test over the winners, Holm correction over the {len(tests)} tests")
         for (name, sign, x, y), p, p_holm in zip(tests, ps, holm(ps)):
             gain = sign * (y - x)
-            print(f"  {name}\n      mean {np.mean(x):.2f} -> {np.mean(y):.2f}   better in {(gain > 0).sum()}, "
+            print(f"  {name}\n      mean {np.mean(x):.3f} +- {sem(x):.3f} -> {np.mean(y):.3f} +- {sem(y):.3f}   better in {(gain > 0).sum()}, "
                   f"worse in {(gain < 0).sum()} of {len(x)}   p = {p:.2g}   Holm p = {p_holm:.2g}")
 
     planned_tests("Planned tests of the step-cost rule", [
@@ -131,28 +131,28 @@ def report(path):
         ("T2 five other mazes, share learned: cost / k -> strong trap penalty", +1,
          other_mazes("cost_div_k"), other_mazes("strong_trap"))])
 
-    # How much of the loss does the rule give back? Loss = compared with B1, which has no step cost.
+    # How much of the lost lead does the step-cost rule give back? Lead = compared with B1.
     lead = {k: np.mean(relative(TRAIN_MAZE, k, "unchanged")) for k in SIZES}
     back = {k: (lead[k] - np.mean(relative(TRAIN_MAZE, k, "cost_div_k"))) / (lead[k] - lead[1]) for k in (2, 3, 4)}
     print("\nTraining maze, episodes relative to B1:", {k: round(float(x), 2) for k, x in lead.items()})
     print("  part of the lost lead that the rule gives back:", {k: f"{x:.0%}" for k, x in back.items()})
-    print("Four other mazes (without unseen_12x10), share of seeds that learn")
+    print("\nFour other mazes (without unseen_12x10), share of seeds that learn")
     for k in (2, 3, 4):
         b1, b1_strong = (np.mean([mean[layout, k, v, "B1"][1] for layout in FOUR]) for v in ("unchanged", "strong_trap"))
         x = {v: np.mean([share(layout, k, v) for layout in FOUR]) for v in versions(k)}
         print(f"  {k}x   " + "   ".join(f"{v} {y:.0%}" for v, y in x.items()) + f"   B1 {b1:.0%}, with trap -10 {b1_strong:.0%}")
-        print(f"       cost / k gives back {(x['cost_div_k'] - x['unchanged']) / (b1 - x['unchanged']):.0%} of the loss against B1")
-    strong = np.array([s.trap <= -5 for s in winners.values()])         # -5 is the hand-made value
-    print(f"  4x, {strong.sum()} winners with a trap penalty of at least 5 against the {(~strong).sum()} weaker ones:")
-    for v in ("unchanged", "cost_div_k"):
-        x = np.mean([share(layout, 4, v) for layout in FOUR], axis=0)
-        rho = spearmanr([-s.trap for s in winners.values()], x)[0]
-        print(f"      {v:10s} {np.mean(x[strong]):.1%} and {np.mean(x[~strong]):.1%}   Spearman rho = {rho:+.2f}")
-    x = episodes(TRAIN_MAZE, 1, "unchanged")
-    print(f"      training maze 1x: {np.mean(x[strong]):.0f} and {np.mean(x[~strong]):.0f} episodes")
-    for v in ("cost_div_k", "unchanged"):
-        x = np.mean([relative(layout, k, v) for layout in NEW[:2] for k in (3, 4)])
-        print(f"New mazes 9x7 and 11x8 at 3x and 4x, {v}: {x:.2f} times the episodes of B1")
+    print("Four other mazes, episodes relative to the unchanged B1, with a trap penalty of at least 10")
+    for name, schemes in (("winners", list(winners)), ("B1", ["B1"]), ("tuned B1", ["tunedB1"])):
+        x = {k: np.mean([mean[layout, k, "strong_trap", w][0] / mean[layout, k, "unchanged", "B1"][0]
+                         for layout in FOUR for w in schemes]) for k in (2, 3, 4)}
+        print(f"  {name:9s}", "   ".join(f"{k}x {y:.2f}" for k, y in x.items()))
+
+    x = np.mean([share(layout, 4, "unchanged") for layout in FOUR], axis=0)
+    y = episodes(TRAIN_MAZE, 1, "unchanged")
+    weak = np.array([s.trap > -5 for s in winners.values()])            # -5 is the hand-made value
+    print(f"\n{weak.sum()} winners have a trap penalty below 5. Four other mazes at 4x, share learned: "
+          f"{np.mean(x[weak]):.0%}, the others {np.mean(x[~weak]):.0%}")
+    print(f"  training maze 1x: {np.mean(y[weak]):.0f} episodes, the others {np.mean(y[~weak]):.0f}")
     slower = np.sum(episodes(TRAIN_MAZE, 1, "no_cost") > episodes(TRAIN_MAZE, 1, "unchanged"))
     print(f"Training maze 1x: {slower} of {len(winners)} winners are slower without their step cost")
 
@@ -162,11 +162,9 @@ def report(path):
 
     print("\nTraining maze: Spearman correlation between the evolved step cost and the episodes")
     cost = [-s.step for s in winners.values()]
-    for v in ("unchanged", "cost_div_k"):
-        for k in SIZES:
-            if v in versions(k):
-                rho, p = spearmanr(cost, episodes(TRAIN_MAZE, k, v))
-                print(f"  {v:11s} {k}x   rho = {rho:+.2f}   p = {p:.2g}")
+    for k in SIZES:
+        rho, p = spearmanr(cost, episodes(TRAIN_MAZE, k, "unchanged"))
+        print(f"  {k}x   rho = {rho:+.2f}   p = {p:.2g}")
 
 
 if __name__ == "__main__":

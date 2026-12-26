@@ -147,7 +147,7 @@ def figure_maps(runs):
 # ---------------------------------------------------------------- figure 4
 def figure_size(path):
     # version, label, colour, marker, marker size, marker fill (None = the colour), line style
-    versions = [("no_cost", "evolved, no step cost", "#d9601a", "s", 6, "white", ":"),
+    versions = [("strong_trap", "evolved, trap penalty ≥ 10", "#d9601a", "s", 6, "white", ":"),
                 ("unchanged", "evolved", "#2a6fbb", "o", 3.6, None, "-"),
                 ("cost_div_k", "evolved, step cost / k", "#1b8a6b", "^", 3.6, None, "-"),
                 ("hand", "hand-made", "#333333", "D", 3.6, None, "--")]
@@ -177,7 +177,7 @@ def figure_size(path):
     ax[0].set_ylim(90, 335)
     ax[1].set_title("(b) Four other mazes")
     ax[1].set_ylabel("Seeds that learn (%)")
-    ax[1].set_ylim(30, 104)
+    ax[1].set_ylim(55, 104)
     for a in ax:
         a.set_xticks(sizes, ["1×", "2×", "3×", "4×"])
         a.set_xlim(0.7, 4.3)
