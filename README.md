@@ -37,7 +37,7 @@ We ask:
 
 ## How to run
 
-Python 3.11 (other versions can break rare ties differently); `pip install -r requirements.txt` (needed for the tests, the statistics and the figures).
+Python 3.11 (newer versions round an average of exactly 90% differently, which moves N90 in about 5% of the trainings); `pip install -r requirements.txt` (needed for the tests, the statistics and the figures).
 
 ```bash
 python -m unittest tests/test_code.py                               # quick check of the code

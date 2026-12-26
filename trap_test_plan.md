@@ -87,9 +87,9 @@ Run on the cluster on 26 December 2026, after this plan was committed (979f311).
 Without a test:
 - The price on the training maze at 1x is small: 128 instead of 120 episodes.
 - On the four other mazes at 4x, 63% of the seeds learn unchanged, 85% with the step cost divided, 99% with the stronger trap penalty.
-- `both` is best on the training maze at 4x (277 episodes against 313 unchanged), but on the largest maze it fails: at 2x only 2% learn,
+- `both` is as good as the step-cost rule on the training maze at 4x (277 and 276 episodes, 313 unchanged), but on the largest maze it fails: at 2x only 2% learn,
   against 70% with the stronger trap penalty alone.
 - With the stronger trap penalty the winners need 40% fewer episodes than the hand-made scheme on the four other mazes at 4x. The tuned
-  hand-made scheme with the same penalty is as good (45% fewer).
+  hand-made scheme with the same penalty is at least as good (45% fewer).
 
 To repeat the test, the commands above work without the `cp` line (about 40 minutes).

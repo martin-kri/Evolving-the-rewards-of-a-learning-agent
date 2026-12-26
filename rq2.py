@@ -3,7 +3,7 @@
 Repair 1, the step cost: it is paid on every step, so on a longer path it adds up. The rule: on a k times
 bigger maze (k times longer path), divide the step cost by k.
 Repair 2, the trap penalty (plan: trap_test_plan.md): make it at least as large as the goal reward, 10.
-We train the 60 winners of runs 10-29 on six mazes at 1x to 4x, unchanged and with these repairs.
+We train the 60 winners of runs 10-29 on six mazes at 1x to 4x, unchanged, with these repairs, and without any step cost.
 
     python rq2.py run          # 136,560 trainings, meant for the cluster (hpc/tests.pbs) -> results/new/
     python rq2.py report       # tables and tests from the stored results/rq2_step_cost.csv
@@ -22,8 +22,8 @@ from qlearning import train
 from rewards import HAND_MADE, TUNED
 
 FOLDER, RUNS = "results/evolution_runs_00-29", range(10, 30)
-NEW = ["unseen_9x7", "unseen_11x8", "unseen_12x10"]       # for the tests H2 and H3
-SEEN = ["unseen_7x7", "unseen_6x8"]                       # used in the pilot, so only described
+NEW = ["unseen_9x7", "unseen_11x8", "unseen_12x10"]       # for the tests H2 and H3, and in T1 and T2
+SEEN = ["unseen_7x7", "unseen_6x8"]                       # used in the pilot, so not in H2 and H3, but in T1 and T2
 FOUR = SEEN + NEW[:2]                                     # the mazes of Fig. 4b, without the largest one
 SIZES = (1, 2, 3, 4)
 MAZES = {(name, k): get_maze(name, k) for name in [TRAIN_MAZE] + NEW + SEEN for k in SIZES}
